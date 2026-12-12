@@ -69,7 +69,7 @@ function sembrarCatalogo() {
     commit(); commitLogosEq(); commitLogosTor();
   }).catch(() => { sembrando = false; });
 }
-const conn = connectRoom(room!, {
+const conn = ESPERA ? null : connectRoom(room!, {
   onAjeno: (sub, dev, at, guardado) => PVA_UI.cambioAjeno(sub, dev, at, guardado),
   onState: (s, retained, at) => { ready = true; if (!remoteWins('state', at)) { resend('state'); paint(); return; } S = s; lockSync(); paint(); },
   onLogos: (l, at) => { logosVistos = true; if (!remoteWins('logos', at)) { resend('logos'); return; } L = Object.assign(l, { eq: L.eq, tor: L.tor }); revisarLogos(); paint(); },

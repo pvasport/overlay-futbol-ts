@@ -26,7 +26,7 @@ function paintSummaries() {
   set('holograma', (S.show.holo ? 'En pantalla: ' + eqS(S.show.holo).name : 'Oculto') + (S.holoPlayer !== false ? ' · con jugador 3D' : ''));
   set('textos', S.subtitle || '');
   set('campeon', S.show.champ ? '🏆 En pantalla: ' + eqS(S.show.champ).name : 'Oculto');
-  set('sala', 'Sala ' + room);
+  set('sala', ESPERA ? '' : 'Sala ' + room);
   set('rendimiento', S.lite ? '⚡ Modo liviano activado' : 'Normal');
   paintClockSummary();
 }

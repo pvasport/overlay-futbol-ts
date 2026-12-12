@@ -7,7 +7,10 @@
   import { estado, panel, cadaSegundo, seguir, cambiar } from '../panel/contexto.svelte';
   import { reducirImagen } from '../panel/util';
   import { nombreArchivo, usoTxt } from '../panel/biblioteca';
+  import { acceso } from '../panel/acceso.svelte';
   let { tipo }: { tipo: 'eq' | 'tor' } = $props();
+  /** Catálogo compartido (con la nube): solo el administrador lo modifica. */
+  const soloLectura = $derived(!!acceso.usuario && !acceso.admin);
   const MAX = $derived(tipo === 'eq' ? 80 : 25), ID = $derived(tipo === 'eq' ? 'bibLogos' : 'bibLogosTor'), SUBIR = $derived(tipo === 'eq' ? 'bibLogoUp' : 'bibLogoTorUp');
   const S = $derived(estado());
   const lista = (L: Logos): LogoBib[] => { if (!Array.isArray(L[tipo])) L[tipo] = []; return L[tipo] as LogoBib[]; };
@@ -117,6 +120,8 @@
   <input class="bibnuevo" data-bibnuevo={a} maxlength="40" placeholder={tipo === 'eq' ? '＋ Agregar equipo (nombre) y Enter' : '＋ Agregar asociación o torneo (nombre) y Enter'}
     onkeydown={e => { if (e.key === 'Enter' && agregar(e.currentTarget.value, a)) e.currentTarget.value = ''; }}>
 {/snippet}
+{#if soloLectura}<div class="hint" data-catlectura>🔒 Catálogo compartido: solo el administrador agrega, cambia o quita asociaciones, equipos y logos.</div>{/if}
+<fieldset class="sinmarco" disabled={soloLectura}>
 <div id={ID}>
   {#if tipo === 'eq'}
     {#each vista.grupos as g (g.a.id)}{#if g.a.id || g.items.length}
@@ -133,3 +138,4 @@
   {/if}
 </div>
 <div class="row">{#if tipo === 'eq'}<select data-bibdestino value={destino} title="Asociación de los logos que subas" onchange={e => (destino = e.currentTarget.value)}><option value="">Sin asociación</option>{#each vista.asoc as a (a.id)}<option value={a.id}>{a.n}</option>{/each}</select>{/if}<label class="filebtn">＋ Subir logos<input type="file" id={SUBIR} accept="image/*" multiple hidden onchange={subir}></label><span class="hint" style="margin:0">Se reducen a {tipo === 'eq' ? 300 : 240} px en WebP (mantienen la transparencia). Hasta {MAX}. El nombre sale del archivo: cámbialo al del {tipo === 'eq' ? 'equipo' : 'torneo'}. Si ya existe con ese nombre y sin imagen, se le pone el logo.</span></div>
+</fieldset>

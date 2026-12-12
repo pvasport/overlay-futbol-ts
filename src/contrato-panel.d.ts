@@ -80,6 +80,8 @@ interface ContextoPanel {
   entrar(email: string, clave: string): Promise<string>;
   /** Cierra la sesión (lo pendiente se guarda antes). */
   salir(): Promise<void>;
+  /** Cambia a otra sala (Recrear sala): se recarga el panel. */
+  cambiarSala(r: string): void;
 }
 interface RespaldoPanel {
   app?: string;

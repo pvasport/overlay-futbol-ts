@@ -24,6 +24,7 @@ PVA_UI.conectar({
   bloquear: lockSet,
   sinBloqueo: NOLOCK,
   sala: room!,
+  cambiarSala,
   fijarConfig: lockSync,
   conexion: () => ({ sync: SY, ack: CXACK, desde: CX_T0, claves: SYNC_KEYS, red: CXRED.resumen, obs: MST, servidores: conn ? conn.brokers() : [] }),
   reenviarTodo: resendAll,

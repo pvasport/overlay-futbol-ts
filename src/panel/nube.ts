@@ -3,7 +3,7 @@
 // se aplica como si lo entregara el servidor (gana lo más nuevo). La sala queda ligada al usuario:
 // en cualquier navegador, al entrar se abre la misma sala (los links de OBS no cambian).
 // Las secciones del panel se unen en orden en un solo bloque al compilar (ver orden.json).
-const NUBE = conn && Nube.activa() ? new Nube() : null;
+const NUBE = NUBE_ACTIVA ? new Nube() : null;
 let nubeLista = false;
 if (NUBE) {
   Conexion.alGuardar = (t, raw) => { if (nubeLista) NUBE.guardar(t, raw); };
@@ -20,33 +20,41 @@ async function nubeEntrar(email: string, clave: string): Promise<string> {
 }
 async function nubeSalir(): Promise<void> {
   if (!NUBE) return;
-  await NUBE.escribir(); NUBE.salir(); nubeLista = false;
-  PVA_UI.acceso({ ver: true, usuario: '', nube: '' });
+  await NUBE.escribir(); NUBE.salir(); location.reload();   // vuelve a la espera, sin sala
+}
+/** Cambia la sala (Recrear sala): con la nube pasa a ser la de la cuenta; sin nube, la de este navegador. */
+function cambiarSala(r: string): void {
+  sessionStorage.setItem('pva2_salaelegida', r);
+  if (NUBE && NUBE.sesion) { Almacen.guardar('nube_sala_' + NUBE.sesion.uid, r); location.reload(); return; }
+  Almacen.guardar('room', r);
+  const q = new URLSearchParams(location.search); q.set('sala', r); location.search = '?' + q.toString();
 }
 async function nubeIniciar(): Promise<void> {
-  const N = NUBE!;
+  const N = NUBE!, uid = N.sesion!.uid;
   PVA_UI.acceso({ ver: false, usuario: N.sesion!.email, admin: N.admin, error: '' });
   try {
-    // sala del usuario: la guardada gana, salvo que se acabe de elegir una (Sala nueva / Mover todo)
-    const p = await N.leer('/perfil'), sala = p ? String(JSON.parse(p).room || '') : '';
-    const elegida = sessionStorage.getItem('pva2_salaelegida') === room;
-    if (sala && sala !== room && !elegida) {
-      Almacen.guardar('room', sala);
-      const q = new URLSearchParams(location.search); q.set('sala', sala); location.replace('?' + q.toString()); return;
+    // la sala de la cuenta (perfil); una recién recreada en este navegador pasa a ser la de la cuenta
+    const p = await N.leer('/perfil');
+    let sala = p ? String(JSON.parse(p).room || '') : '';
+    if (!ESPERA && sessionStorage.getItem('pva2_salaelegida') === room) { sessionStorage.removeItem('pva2_salaelegida'); sala = ''; }
+    if (!sala) {   // cuenta sin sala: la de este navegador (de antes de la nube) o una nueva con código seguro
+      sala = ESPERA ? Almacen.leerTexto('room') || randomRoom() : room!;
+      Almacen.borrar('room'); N.guardar('/perfil', JSON.stringify({ room: sala })); await N.escribir();
     }
-    sessionStorage.removeItem('pva2_salaelegida');
+    if (sala !== room) { Almacen.guardar('nube_sala_' + uid, sala); location.reload(); return; }
     const temas = await Promise.all(Conexion.GUARDADOS.map(async t => [t, await N.leer(t)] as const));
     nubeLista = true;
-    if (sala !== room) N.guardar('/perfil', JSON.stringify({ room }));
-    if (!temas.some(([t, raw]) => raw && t === '/state')) {
-      // primera vez: se sube todo lo de este panel (cuando ya tenga lo del servidor MQTT)
+    const primera = !temas.some(([t, raw]) => raw && t === '/state');
+    // lo de la nube se aplica como si lo entregara el servidor; la primera vez, solo el catálogo compartido
+    for (const [t, raw] of temas) if (raw && (!primera || Nube.CATALOGO.includes(t))) conn!.cargar(t, raw);
+    if (primera) {   // se sube todo lo de este panel (cuando ya tenga lo del servidor MQTT)
       const subir = () => { if (!ready) { setTimeout(subir, 500); return; } conn!.completo(); SYNC_KEYS.forEach(resend); toast('Tus datos se copiaron a la nube', true); };
       subir();
-    } else for (const [t, raw] of temas) if (raw) conn!.cargar(t, raw);
-    NUBE!.alCambiar('☁ Guardado en la nube', true);
+    }
+    N.alCambiar('☁ Guardado en la nube', true);
   } catch (e) {
-    if (!NUBE!.sesion) return;   // la sesión venció (ya se pidió entrar de nuevo)
-    NUBE!.alCambiar('☁ No se pudo leer la nube: ' + Nube.mensaje(e) + ' · se reintenta', false);
+    if (!N.sesion) return;   // la sesión venció (ya se pidió entrar de nuevo)
+    N.alCambiar('☁ No se pudo leer la nube: ' + Nube.mensaje(e) + ' · se reintenta', false);
     setTimeout(nubeIniciar, 15000);
   }
 }

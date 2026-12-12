@@ -271,3 +271,9 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - Catálogo compartido (bibliotecas de logos de equipos y de asociaciones): `catalogo/…`, lo leen todos y solo lo guarda el administrador.
 - Sin la librería de Firebase (se usan sus servicios web directo): el panel sube ~3 KB.
 - Pendiente (etapa 2): overlay de OBS con su usuario de solo lectura y copia diaria del catálogo en GitHub.
+
+## Una URL de panel, una sala por cuenta (20261212-27)
+- Con la nube, el panel tiene una sola URL (`control.html`, sin `?sala=`): sin sesión no se conecta a ninguna sala; al entrar abre la sala guardada en la cuenta (`perfil`).
+- Cuenta sin sala: toma la que ya usaba ese navegador (así el link de OBS no cambia) o crea una con código seguro.
+- "Recrear sala (código nuevo)" reemplaza a "Mover todo": lleva los datos al código nuevo y lo guarda en la cuenta; los demás navegadores de la cuenta pasan solos a la nueva. "Crear sala nueva (vacía)" ya no aparece con la nube.
+- Usuario nuevo: ya en su primer ingreso carga el catálogo compartido; si no es administrador, la Biblioteca de logos queda de solo lectura.
