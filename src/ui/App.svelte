@@ -9,6 +9,7 @@
   import Seccion from './componentes/Seccion.svelte';
   import AvisoBloqueo from './componentes/AvisoBloqueo.svelte';
   import Confirmacion from './componentes/Confirmacion.svelte';
+  import Acceso from './componentes/Acceso.svelte';
   import Deshacer from './componentes/Deshacer.svelte';
   import Intrusos from './componentes/Intrusos.svelte';
   import VistasPrevias from './componentes/VistasPrevias.svelte';
@@ -61,4 +62,5 @@
   {#if activo === 'tactil'}<NavInferior />{/if}
 </main>
 <Confirmacion />
+<Acceso />
 <Deshacer />

@@ -10,6 +10,6 @@ export async function moverSala(): Promise<void> {
   const r = randomRoom();
   try { sessionStorage.setItem('pva2_mudanza', JSON.stringify({ a: r, datos: c.respaldoDatos() })); }
   catch { c.toast('No hay espacio para copiar los datos: descarga un respaldo y restáuralo en la sala nueva'); return; }
-  Almacen.guardar('room', r);
+  Almacen.guardar('room', r); sessionStorage.setItem('pva2_salaelegida', r);   // (con la nube: esta pasa a ser la sala del usuario)
   const q = new URLSearchParams(location.search); q.set('sala', r); location.search = '?' + q.toString();
 }

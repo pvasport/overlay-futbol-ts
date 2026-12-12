@@ -1,5 +1,6 @@
 <!-- Sección "Sala y links": código de sala, links para OBS y para el panel, crear sala nueva o mover todo a una. -->
 <script lang="ts">
+  import { acceso } from '../panel/acceso.svelte';   // (con la nube, los datos son del usuario: no hay sala vacía)
   import { seguir } from '../panel/contexto.svelte';
   import BotonConfirmar from '../componentes/BotonConfirmar.svelte';
   import { moverSala } from '../panel/sala';
@@ -18,7 +19,7 @@
       .catch(() => { try { document.execCommand('copy'); listo(); } catch (er) { /* sin portapapeles */ } });
   }
   function nueva(): void {
-    const r = randomRoom(); Almacen.guardar('room', r);
+    const r = randomRoom(); Almacen.guardar('room', r); sessionStorage.setItem('pva2_salaelegida', r);
     const q = new URLSearchParams(location.search); q.set('sala', r); location.search = '?' + q.toString();
   }
 </script>
@@ -30,5 +31,5 @@
 {#if RED !== 'publico'}<div class="hint" id="lnkPriv">{obs ? '🔒 Este link incluye la clave de OBS del servidor privado: pégalo solo en OBS y no lo compartas.' : '⚠ Falta el usuario de OBS del servidor privado (Sistema → Conexión con OBS): sin él, OBS no se conecta al privado.'}</div>{/if}
 <label>Panel de control → ábrelo en cualquier navegador, celular o tablet</label>
 <div class="link"><input type="text" id="lnkPanel" readonly value={links.panel}><button data-copy="lnkPanel" onclick={e => copiar('panel', e)}>{copiado === 'panel' ? '¡Copiado!' : 'Copiar'}</button></div>
-<div class="row" style="margin-top:6px"><button id="moverSala" onclick={moverSala}>Mover todo a una sala nueva</button><BotonConfirmar id="newRoom" class="warn" accion={nueva}>Crear sala nueva (vacía)</BotonConfirmar>
+<div class="row" style="margin-top:6px"><button id="moverSala" onclick={moverSala}>Mover todo a una sala nueva</button>{#if !acceso.usuario}<BotonConfirmar id="newRoom" class="warn" accion={nueva}>Crear sala nueva (vacía)</BotonConfirmar>{/if}
 <span class="hint" style="margin:0">Todos los que abran el panel con este link controlan el mismo marcador. No compartas el link del panel con quien no deba controlarlo.</span></div>

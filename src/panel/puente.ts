@@ -44,4 +44,6 @@ PVA_UI.conectar({
   },
   respaldoDatos: makeBackup,
   respaldoAplicar: applyBackup,
+  entrar: nubeEntrar,
+  salir: nubeSalir,
 });

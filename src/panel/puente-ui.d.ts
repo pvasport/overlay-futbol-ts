@@ -23,4 +23,6 @@ declare const PVA_UI: {
   confirmar: (texto: string, op?: { si?: string; no?: string; peligro?: boolean }) => Promise<boolean>;
   /** Aviso de intrusos: un cambio llegó de otro dispositivo. */
   cambioAjeno: (sub: string, dev: string, sentAt: number, guardado: boolean) => void;
+  /** Pantalla de acceso y estado de la nube (src/ui/panel/acceso.svelte.ts). */
+  acceso: (cambio: Partial<{ ver: boolean; usuario: string; admin: boolean; error: string; nube: string; nubeOk: boolean }>) => void;
 };

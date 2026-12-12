@@ -63,7 +63,7 @@
   .vs { font-size:30px; color:var(--muted); }
   .clock { font-size:58px; font-weight:700; text-align:center; font-variant-numeric:tabular-nums; margin:4px 0 10px; }
   label { display:block; font-size:12px; color:var(--muted); margin:8px 0 3px; }
-  input[type=text], select { width:100%; padding:9px 10px; border-radius:8px; border:1px solid var(--line); background:var(--in); color:var(--txt); font:inherit; }
+  input[type=text], input[type=email], input[type=password], select { width:100%; padding:9px 10px; border-radius:8px; border:1px solid var(--line); background:var(--in); color:var(--txt); font:inherit; }
   input[type=color] { width:52px; height:38px; border:0; background:none; padding:0; }
   .two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
   input[type=file] { width:100%; font-size:12px; color:var(--muted); }
@@ -510,6 +510,8 @@ body.locked [data-panel="pre"] section { opacity:.5; pointer-events:none; user-s
   .dlgvelo { position:fixed; inset:0; z-index:90; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; padding:16px; }
   .dlgbox { max-width:520px; width:100%; max-height:90vh; overflow:auto; background:var(--card); color:var(--txt); border:1px solid var(--line); border-radius:14px; padding:20px; box-shadow:0 12px 40px rgba(0,0,0,.4); }
   .dlgbox p { margin:0 0 18px; white-space:pre-line; line-height:1.5; }
+  .accvelo { z-index:95; background:var(--bg); } .accbox { max-width:380px; } .accbox h2 { margin:0 0 6px; } .accbox label { display:block; margin:0 0 12px; } .accbox input { display:block; margin-top:4px; font-size:16px; } .accbox button { width:100%; } .accerr { color:var(--red); margin:0 0 12px; }
+  .accus { font-size:12px; color:var(--muted); display:inline-flex; gap:6px; align-items:center; } .accus.off { color:var(--yel); } .accus button { padding:2px 8px; font-size:12px; }
   .dlgbtns { display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; } .dlgbtns button { min-height:44px; min-width:110px; }
   /* foco visible al usar el teclado (en todos los diseños y modos) */
   button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible, summary:focus-visible { outline:3px solid #4da3ff; outline-offset:2px; }

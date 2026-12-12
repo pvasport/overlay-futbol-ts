@@ -76,6 +76,10 @@ interface ContextoPanel {
   respaldoDatos(): RespaldoPanel;
   /** Aplica un respaldo; mezclarListas: las listas del respaldo ganan a las de este equipo. */
   respaldoAplicar(datos: RespaldoPanel, mezclarListas: boolean): void;
+  /** Inicio de sesión en la nube: devuelve el error en palabras, o '' si entró. */
+  entrar(email: string, clave: string): Promise<string>;
+  /** Cierra la sesión (lo pendiente se guarda antes). */
+  salir(): Promise<void>;
 }
 interface RespaldoPanel {
   app?: string;

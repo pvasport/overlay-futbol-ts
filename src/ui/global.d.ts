@@ -11,6 +11,7 @@ declare global {
       avisarTanda: () => void;
       confirmar: (texto: string, op?: { si?: string; no?: string; peligro?: boolean }) => Promise<boolean>;
       cambioAjeno: (sub: string, dev: string, sentAt: number, guardado: boolean) => void;
+      acceso: (c: Partial<typeof import('./panel/acceso.svelte').acceso>) => void;
     };
   }
 }

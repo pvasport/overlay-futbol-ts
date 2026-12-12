@@ -264,3 +264,10 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - Los logos de torneo se quitan solo en Biblioteca (la galería de Textos ya no tiene ✕).
 - La marca de agua de la tanda se nombra (`lib:id`) como los bloques; las copias antiguas pasan solas a Biblioteca → Imágenes.
 - `{llave}` que no existe en Biblioteca → Datos: ya no se muestra en OBS, y el panel avisa bajo el texto que la usa.
+
+## Nube con Firebase, etapa 1 (20261212-26)
+- Inicio de sesión con correo y contraseña (Firebase Authentication, plan gratis). En la web publicada el panel lo pide siempre; en pruebas locales solo con `?nube`.
+- Todo lo que el panel guarda en el servidor MQTT (estado, logos, listas, tanda) también va a Firestore (`usuarios/{uid}/temas/…`), junto a la sala del usuario (`perfil`). Al entrar en cualquier navegador se abre su sala y se cargan sus datos, aunque el servidor MQTT no tenga nada; después se reenvían a MQTT para OBS.
+- Catálogo compartido (bibliotecas de logos de equipos y de asociaciones): `catalogo/…`, lo leen todos y solo lo guarda el administrador.
+- Sin la librería de Firebase (se usan sus servicios web directo): el panel sube ~3 KB.
+- Pendiente (etapa 2): overlay de OBS con su usuario de solo lectura y copia diaria del catálogo en GitHub.

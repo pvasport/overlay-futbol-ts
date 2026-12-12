@@ -8,6 +8,7 @@ import { conectar, avisar } from './panel/contexto.svelte';
 import { avisarTanda } from './panel/tanda.svelte';
 import { confirmar } from './panel/confirmacion.svelte';
 import { cambioAjeno } from './panel/intrusos.svelte';
+import { acceso } from './panel/acceso.svelte';
 
 window.PVA_UI = {
   estado: ui,
@@ -18,6 +19,7 @@ window.PVA_UI = {
   avisarTanda,
   confirmar,
   cambioAjeno,
+  acceso(c) { Object.assign(acceso, c); },
 };
 
 // Seguridad: el panel no funciona dentro de otro sitio (evita que una página ajena lo incruste y engañe los clics)

@@ -85,6 +85,8 @@ class Conexion {
   /** Espera antes de mandar el estado completo (guardado en el servidor) después de un cambio liviano. */
   static readonly ESPERA_COMPLETO = 1000;
   static readonly GUARDADOS: readonly TemaGuardado[] = ['/state', '/logos', '/logoseq', '/logostor', '/rosters', '/tanda'];   // los que el servidor retiene
+  /** Copia permanente de lo guardado (la nube del panel: src/comun/nube.ts). */
+  static alGuardar: ((tema: string, raw: string) => void) | null = null;
 
   readonly me = 'ofb_' + Math.random().toString(16).slice(2, 10);
   private readonly base: string;
@@ -295,7 +297,7 @@ class Conexion {
   private pub(sub: Tema, obj: Record<string, unknown>, retain: boolean, done?: (err?: unknown) => void): string {
     const mid = this.me + ':' + (++this.n);
     const raw = JSON.stringify(Object.assign({ sentAt: Date.now(), from: this.me, mid, dev: DISPOSITIVO }, obj));
-    if (retain) { const d = JSON.parse(raw); this.newest[sub as TemaGuardado] = { sentAt: d.sentAt, raw }; }
+    if (retain) { const d = JSON.parse(raw); this.newest[sub as TemaGuardado] = { sentAt: d.sentAt, raw }; Conexion.alGuardar?.(sub, raw); }
     let fin = false, errs = 0; const B = this.B;
     B.forEach(b => {
       try {
@@ -327,6 +329,13 @@ class Conexion {
   /** El servidor más rápido (ms); -1 si aún no se mide. */
   rtt(): number { const r = this.B.filter(b => b.connected && b.rtt >= 0).map(b => b.rtt); return r.length ? Math.min(...r) : -1; }
   /** Vuelve a pedir a los servidores todo lo guardado (corrige cualquier cambio que se haya perdido). */
+  /** Aplica un tema guardado que llegó por otra vía (la nube) como si lo entregara el servidor; si es más nuevo, los servidores lo reciben. */
+  cargar(sub: TemaGuardado, raw: string) {
+    let data: Mensaje; try { data = JSON.parse(raw, Conexion.sinClavesPeligrosas); } catch (e) { return; }
+    const id = data.mid || (data.from + ':' + data.sentAt + ':' + sub);
+    if (!this.seen.has(id)) this.process(sub, data, raw, true, id);
+    this.B.forEach(b => { if (b.connected) this.catchUp(b); });
+  }
   resync() { this.B.forEach(b => { if (b.connected) { try { b.client!.subscribe(Conexion.GUARDADOS.map(t => this.base + t), { qos: 1 }); } catch (e) { /* sigue */ } } }); }
   /**
    * Envía el estado. Si ya se envió uno antes, primero sale solo lo que cambió (/delta, liviano: llega rápido
@@ -350,6 +359,8 @@ class Conexion {
     this.baseEnvio = this.pub('/state', { state: copia }, true, done);
     this.enviadoPrevio = copia; this.propio(copia);
   }
+  /** El próximo envío del estado sale completo (y queda guardado), aunque no haya cambios. */
+  completo() { this.enviadoPrevio = null; }
   /** Lo que este equipo envía también es el último estado conocido: los cambios de otros panels encadenan sobre él. */
   private propio(s: Estado) { this.recibido = s; this.baseRecibida = this.baseEnvio; this.recibidoAt = Date.now(); }
   /** Envía ya el estado completo pendiente (al cerrar la página o si no se quiere esperar). */
