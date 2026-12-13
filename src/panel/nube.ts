@@ -30,14 +30,17 @@ function cambiarSala(r: string): void {
   Almacen.guardar('room', r);
   const q = new URLSearchParams(location.search); q.set('sala', r); location.search = '?' + q.toString();
 }
-/** Catálogo del administrador para un usuario: reemplaza asociaciones, equipos y logos (si cambió) y lo pasa a su sala. */
+/** Catálogo compartido (asociaciones, equipos y logos). Usuario: el del administrador reemplaza el suyo y pasa a su sala
+ *  (al entrar siempre; después, solo si cambió). Administrador: se juntan el de la nube y el de su sala (lo que esté en
+ *  uno solo queda en ambos; si está en los dos, gana el de la sala) y el resultado va a la nube y a la sala. */
 async function nubeCatalogo(temas?: readonly (readonly [TemaGuardado, string | null])[]): Promise<void> {
+  if (!CATALOGO_AJENO && !ready) { setTimeout(() => nubeCatalogo(temas), 500); return; }   // (el administrador: con lo de su sala ya recibido)
   try {
     for (const t of Nube.CATALOGO as TemaGuardado[]) {
-      const raw = temas ? temas.find(x => x[0] === t)?.[1] : await NUBE!.leer(t);
-      if (!raw) continue;
-      const items = logosValidos(JSON.parse(raw).items), eq = t === '/logoseq';
-      if (!temas && JSON.stringify(items) === JSON.stringify(eq ? L.eq : L.tor)) continue;   // (al entrar se reenvía siempre: el servidor puede tener otra versión)
+      const raw = temas ? temas.find(x => x[0] === t)?.[1] : await NUBE!.leer(t), eq = t === '/logoseq';
+      const nube = raw ? logosValidos(JSON.parse(raw).items) : [], mio = (eq ? L.eq : L.tor) || [];
+      const items = CATALOGO_AJENO ? nube : mio.concat(nube.filter(x => !mio.some(y => y.id === x.id || normNombre(y.n) === normNombre(x.n))));
+      if (CATALOGO_AJENO ? !raw || (!temas && JSON.stringify(items) === JSON.stringify(mio)) : JSON.stringify(items) === JSON.stringify(nube)) continue;
       if (eq) { L.eq = items; commitLogosEq(); } else { L.tor = items; commitLogosTor(); }
     }
   } catch (e) { /* sin conexión: se queda con el último que recibió */ }
@@ -58,10 +61,10 @@ async function nubeIniciar(): Promise<void> {
     const temas = await Promise.all(Conexion.GUARDADOS.map(async t => [t, await N.leer(t)] as const));
     nubeLista = true;
     const primera = !temas.some(([t, raw]) => raw && t === '/state');
-    // lo de la nube se aplica como si lo entregara el servidor; la primera vez, solo el catálogo compartido
-    // (un usuario que no es administrador recibe el catálogo tal cual: reemplaza lo del navegador y del servidor)
-    for (const [t, raw] of temas) if (raw && (!primera || Nube.CATALOGO.includes(t)) && !(CATALOGO_AJENO && Nube.CATALOGO.includes(t))) conn!.cargar(t, raw);
-    if (CATALOGO_AJENO) nubeCatalogo(temas);
+    // lo de la nube se aplica como si lo entregara el servidor (la primera vez no hay nada propio que traer).
+    // El catálogo aparte: un usuario lo recibe tal cual; el administrador junta el de la nube con el de su sala.
+    if (!primera) for (const [t, raw] of temas) if (raw && !Nube.CATALOGO.includes(t)) conn!.cargar(t, raw);
+    nubeCatalogo(temas);
     if (primera) {   // se sube todo lo de este panel (cuando ya tenga lo del servidor MQTT)
       const subir = () => { if (!ready) { setTimeout(subir, 500); return; } conn!.completo(); SYNC_KEYS.forEach(resend); toast('Tus datos se copiaron a la nube', true); };
       subir();

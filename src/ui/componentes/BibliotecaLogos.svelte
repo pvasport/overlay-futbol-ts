@@ -26,7 +26,7 @@
       return { propios, grupos, asoc, incluidos: tipo === 'tor' ? LOGOS_INCLUIDOS.map((x, i) => ({ x, uso: enUso(x), i })) : [] };   // los incluidos son asociaciones
     }) ?? { propios: [], grupos: [], asoc: [], incluidos: [] };
   });
-  $effect(() => { if (!S) return; const e = document.getElementById(tipo === 'eq' ? 'sum-biblogos' : 'sum-biblogostor'); if (e) e.textContent = vista.propios.length + ' logos'; });
+  $effect(() => { if (!S) return; const e = document.getElementById(tipo === 'eq' ? 'sum-biblogos' : 'sum-biblogostor'); if (e) e.textContent = tipo === 'eq' ? vista.propios.length + ' equipos · ' + vista.asoc.length + ' asociaciones' : vista.propios.length + ' logos'; });   // (para comparar catálogos de un vistazo)
 
   const publicar = (c: ContextoPanel) => (tipo === 'eq' ? c.commitLogosEq() : c.commitLogosTor());
   /** Cambia un dato de un logo propio y lo envía. */

@@ -281,3 +281,7 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 ## Catálogo del administrador para los usuarios (20261212-28)
 - Usuario que no es administrador: su catálogo (asociaciones, equipos, logos) es exactamente el de la nube del administrador; reemplaza lo que tenga el navegador o el servidor MQTT de su sala, y se reenvía a su sala para OBS. No se siembra `catalogo.json` en sus salas.
 - Al volver a la pestaña del panel, el usuario recarga el catálogo (ve los cambios del administrador sin recargar).
+
+## Administrador: catálogo junto (20261213-29)
+- Al entrar, el administrador junta el catálogo de la nube con el de su sala (lo que esté en uno solo queda en ambos; si está en los dos, gana el de la sala) y el resultado va a la nube y a la sala: siempre tiene todo y los usuarios heredan lo mismo.
+- El resumen de Biblioteca → Logos de equipos muestra "N equipos · M asociaciones" para comparar catálogos de un vistazo.

@@ -89,6 +89,15 @@ async def main():
         ok('Un tema largo se reparte en varios documentos', any('~' in k for k in DB), [k for k in DB if '~' in k][:3])
         ok('La cabecera indica que está guardado en la nube', '☁ Guardado en la nube' in (await cp.get_attribute('#accUsuario','title') or ''), await cp.get_attribute('#accUsuario','title'))
         ok('Con la nube no existe "Crear sala nueva (vacía)"', await cp.locator('#newRoom').count()==0 and 'Recrear sala' in await cp.inner_text('#moverSala'))
+        # ---- administrador: la nube tiene equipos que su sala no tiene, y su sala (más nueva) tiene otros ----
+        t=tema('catalogo/logoseq'); t['items'].append({'id':'eqsolonube','n':'EQUIPO SOLO EN NUBE','src':''}); DB['catalogo/logoseq']={'t':{'stringValue':J.dumps(t)},'n':{'integerValue':'1'}}
+        k=next(k for k in retained if k.endswith('nubesala1/logoseq')); d=J.loads(retained[k])
+        d['items']=[x for x in d['items'] if x['id']!='eqsolonube']+[{'id':'eqsolosala','n':'EQUIPO SOLO EN SALA','src':''}]; d['sentAt']+=10**9; d['mid']='sala:1'; retained[k]=J.dumps(d)
+        await cp.evaluate("localStorage.removeItem('pva2_bk_nubesala1')"); await cp.reload(); await cp.wait_for_timeout(5000)
+        nombres=await cp.evaluate("L.eq.map(x=>x.n)")
+        ok('Administrador: junta el catálogo de la nube con el de su sala (no pierde nada)', 'EQUIPO SOLO EN NUBE' in nombres and 'EQUIPO SOLO EN SALA' in nombres, nombres)
+        ok('…y lo deja igual en la nube y en su sala', await esperar(lambda: all(n in J.dumps(tema('catalogo/logoseq')) for n in ('SOLO EN NUBE','SOLO EN SALA')), 8) and all(n in retained[k] for n in ('SOLO EN NUBE','SOLO EN SALA')))
+        ok('El resumen de la Biblioteca cuenta equipos y asociaciones', 'equipos ·' in (await cp.text_content('#sum-biblogos') or '') and 'asociaciones' in (await cp.text_content('#sum-biblogos') or ''), await cp.text_content('#sum-biblogos'))
         # ---- otro navegador, y el servidor MQTT perdió todo ----
         retained.clear()
         cp2=await nuevo(b, 1300); await cp2.goto(U+'/control.html?nube'); await cp2.wait_for_timeout(1500)
