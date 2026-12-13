@@ -51,7 +51,7 @@ function revisarLogos() {
  *  No reemplaza nada: lo que ya existe (mismo id o mismo nombre) se deja como está. */
 let sembrando = false;
 function sembrarCatalogo() {
-  if (sembrando || (S.semilla || 0) >= 1 || typeof fetch !== 'function') return;
+  if (CATALOGO_AJENO || sembrando || (S.semilla || 0) >= 1 || typeof fetch !== 'function') return;   // (los usuarios lo reciben del administrador)
   sembrando = true;
   fetch('datos/catalogo.json').then(r => r.json()).then((c: { v: number; tor: LogoBib[]; eq: LogoBib[] }) => {
     if ((S.semilla || 0) >= c.v) return;
@@ -74,11 +74,12 @@ const conn = ESPERA ? null : connectRoom(room!, {
   onState: (s, retained, at) => { ready = true; if (!remoteWins('state', at)) { resend('state'); paint(); return; } S = s; lockSync(); paint(); },
   onLogos: (l, at) => { logosVistos = true; if (!remoteWins('logos', at)) { resend('logos'); return; } L = Object.assign(l, { eq: L.eq, tor: L.tor }); revisarLogos(); paint(); },
   onLogosEq: (items, at, antigua) => {
-    eqSeen = true; if (!remoteWins('logoseq', at)) { resend('logoseq'); return; }
+    eqSeen = true; if (CATALOGO_AJENO) return;   // (llega solo de la nube)
+    if (!remoteWins('logoseq', at)) { resend('logoseq'); return; }
     if (antigua) { borrarLogosEquiposAntiguos(items); return; }
     L.eq = items; saveLocal(); paint();
   },
-  onLogosTor: (items, at) => { torSeen = true; if (!remoteWins('logostor', at)) { resend('logostor'); return; } L.tor = items; saveLocal(); paint(); },
+  onLogosTor: (items, at) => { torSeen = true; if (CATALOGO_AJENO) return; if (!remoteWins('logostor', at)) { resend('logostor'); return; } L.tor = items; saveLocal(); paint(); },
   onRosters: (r, at) => { if (!remoteWins('rosters', at)) { resend('rosters'); return; } LIB = r || {}; paint(); },
   onTanda: (t, at) => {
     if (!t) return; tdSeen = true;

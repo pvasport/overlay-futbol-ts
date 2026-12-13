@@ -10,6 +10,7 @@ if (NUBE) {
   NUBE.alCambiar = (texto, ok) => PVA_UI.acceso({ nube: texto, nubeOk: ok });
   NUBE.alVencer = () => { nubeLista = false; PVA_UI.acceso({ ver: true, usuario: '', error: 'La sesión ya no es válida: vuelve a entrar.' }); };
   addEventListener('pagehide', () => { NUBE.escribir(); });   // lo pendiente sale antes de cerrar
+  if (CATALOGO_AJENO) document.addEventListener('visibilitychange', () => { if (nubeLista && document.visibilityState === 'visible') nubeCatalogo(); });   // ve los cambios del administrador al volver al panel
   if (NUBE.sesion) nubeIniciar(); else PVA_UI.acceso({ ver: true });
 }
 /** Inicio de sesión (pantalla de acceso). Devuelve el error en palabras, o '' si entró. */
@@ -29,6 +30,18 @@ function cambiarSala(r: string): void {
   Almacen.guardar('room', r);
   const q = new URLSearchParams(location.search); q.set('sala', r); location.search = '?' + q.toString();
 }
+/** Catálogo del administrador para un usuario: reemplaza asociaciones, equipos y logos (si cambió) y lo pasa a su sala. */
+async function nubeCatalogo(temas?: readonly (readonly [TemaGuardado, string | null])[]): Promise<void> {
+  try {
+    for (const t of Nube.CATALOGO as TemaGuardado[]) {
+      const raw = temas ? temas.find(x => x[0] === t)?.[1] : await NUBE!.leer(t);
+      if (!raw) continue;
+      const items = logosValidos(JSON.parse(raw).items), eq = t === '/logoseq';
+      if (!temas && JSON.stringify(items) === JSON.stringify(eq ? L.eq : L.tor)) continue;   // (al entrar se reenvía siempre: el servidor puede tener otra versión)
+      if (eq) { L.eq = items; commitLogosEq(); } else { L.tor = items; commitLogosTor(); }
+    }
+  } catch (e) { /* sin conexión: se queda con el último que recibió */ }
+}
 async function nubeIniciar(): Promise<void> {
   const N = NUBE!, uid = N.sesion!.uid;
   PVA_UI.acceso({ ver: false, usuario: N.sesion!.email, admin: N.admin, error: '' });
@@ -46,7 +59,9 @@ async function nubeIniciar(): Promise<void> {
     nubeLista = true;
     const primera = !temas.some(([t, raw]) => raw && t === '/state');
     // lo de la nube se aplica como si lo entregara el servidor; la primera vez, solo el catálogo compartido
-    for (const [t, raw] of temas) if (raw && (!primera || Nube.CATALOGO.includes(t))) conn!.cargar(t, raw);
+    // (un usuario que no es administrador recibe el catálogo tal cual: reemplaza lo del navegador y del servidor)
+    for (const [t, raw] of temas) if (raw && (!primera || Nube.CATALOGO.includes(t)) && !(CATALOGO_AJENO && Nube.CATALOGO.includes(t))) conn!.cargar(t, raw);
+    if (CATALOGO_AJENO) nubeCatalogo(temas);
     if (primera) {   // se sube todo lo de este panel (cuando ya tenga lo del servidor MQTT)
       const subir = () => { if (!ready) { setTimeout(subir, 500); return; } conn!.completo(); SYNC_KEYS.forEach(resend); toast('Tus datos se copiaron a la nube', true); };
       subir();

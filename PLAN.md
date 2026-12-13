@@ -277,3 +277,7 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - Cuenta sin sala: toma la que ya usaba ese navegador (así el link de OBS no cambia) o crea una con código seguro.
 - "Recrear sala (código nuevo)" reemplaza a "Mover todo": lleva los datos al código nuevo y lo guarda en la cuenta; los demás navegadores de la cuenta pasan solos a la nueva. "Crear sala nueva (vacía)" ya no aparece con la nube.
 - Usuario nuevo: ya en su primer ingreso carga el catálogo compartido; si no es administrador, la Biblioteca de logos queda de solo lectura.
+
+## Catálogo del administrador para los usuarios (20261212-28)
+- Usuario que no es administrador: su catálogo (asociaciones, equipos, logos) es exactamente el de la nube del administrador; reemplaza lo que tenga el navegador o el servidor MQTT de su sala, y se reenvía a su sala para OBS. No se siembra `catalogo.json` en sus salas.
+- Al volver a la pestaña del panel, el usuario recarga el catálogo (ve los cambios del administrador sin recargar).

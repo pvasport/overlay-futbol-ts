@@ -113,6 +113,18 @@ async def main():
         ok('…y no lo puede modificar (solo lectura)', await cp3.is_visible('[data-catlectura]') and await cp3.evaluate("document.querySelector('fieldset.sinmarco').disabled"))
         await cp3.wait_for_timeout(4000)
         ok('…no intenta escribir el catálogo compartido (nada rechazado)', not DENEGADOS, DENEGADOS)
+        # navegador con asociaciones viejas + servidor MQTT con una versión más nueva del catálogo: manda el del administrador
+        sala3=await cp3.inner_text('#roomCode'); k=next(k for k in retained if k.endswith(sala3+'/logoseq'))
+        d=J.loads(retained[k]); d['items']=[{'id':'eqfantasma','n':'EQUIPO FANTASMA','src':''}]; d['sentAt']+=10**9; d['mid']='fantasma:1'; retained[k]=J.dumps(d)
+        await cp3.evaluate("localStorage.setItem('pva2_logos_equipos2', JSON.stringify([{id:'eqviejo',n:'EQUIPO VIEJO',src:''}]))")
+        await cp3.reload(); await cp3.wait_for_timeout(5000)
+        nombres=await cp3.evaluate("L.eq.map(x=>x.n)")
+        ok('Usuario: su catálogo queda igual al del administrador (sin lo del navegador ni lo del servidor)', 'EQUIPO DEL CATALOGO' in nombres and 'EQUIPO FANTASMA' not in nombres and 'EQUIPO VIEJO' not in nombres, nombres)
+        ok('…y su sala (OBS) recibe el catálogo del administrador', 'EQUIPO DEL CATALOGO' in retained[k] and 'FANTASMA' not in retained[k])
+        t=tema('catalogo/logoseq'); t['items'].append({'id':'eqcat2','n':'EQUIPO NUEVO DEL ADMIN','src':''}); t['sentAt']+=1; t['mid']='prueba:2'
+        DB['catalogo/logoseq']={'t':{'stringValue':J.dumps(t)},'n':{'integerValue':'1'}}
+        await cp3.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await cp3.wait_for_timeout(1500)
+        ok('…y ve los cambios del administrador al volver al panel', await cp3.evaluate("L.eq.some(x=>x.n==='EQUIPO NUEVO DEL ADMIN')"))
         # ---- cerrar sesión ----
         await cp.click('#accSalir'); await cp.wait_for_timeout(1500)
         ok('Salir: vuelve a pedir entrar, olvida la sesión y se desconecta', await cp.is_visible('#acceso') and await cp.evaluate("localStorage.getItem('pva2_nube_sesion')") is None and await cp.evaluate("!__mq_clients.length"))
