@@ -285,3 +285,7 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 ## Administrador: catálogo junto (20261213-29)
 - Al entrar, el administrador junta el catálogo de la nube con el de su sala (lo que esté en uno solo queda en ambos; si está en los dos, gana el de la sala) y el resultado va a la nube y a la sala: siempre tiene todo y los usuarios heredan lo mismo.
 - El resumen de Biblioteca → Logos de equipos muestra "N equipos · M asociaciones" para comparar catálogos de un vistazo.
+
+## Catálogo al día y borrados que no vuelven (20261213-30)
+- Con el panel abierto, el catálogo se revisa cada minuto (si la pestaña se ve) y al volver a la pestaña: los usuarios ven los cambios del administrador sin recargar.
+- El administrador junta sala y nube comparando con lo último que su navegador vio igual en ambos (base): lo agregado en cualquiera queda, lo borrado en cualquiera no vuelve, y un logo cambiado solo en la nube gana sobre la copia sin cambios de la sala.

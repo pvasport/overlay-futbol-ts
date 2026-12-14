@@ -97,6 +97,13 @@ async def main():
         nombres=await cp.evaluate("L.eq.map(x=>x.n)")
         ok('Administrador: junta el catálogo de la nube con el de su sala (no pierde nada)', 'EQUIPO SOLO EN NUBE' in nombres and 'EQUIPO SOLO EN SALA' in nombres, nombres)
         ok('…y lo deja igual en la nube y en su sala', await esperar(lambda: all(n in J.dumps(tema('catalogo/logoseq')) for n in ('SOLO EN NUBE','SOLO EN SALA')), 8) and all(n in retained[k] for n in ('SOLO EN NUBE','SOLO EN SALA')))
+        vis="document.dispatchEvent(new Event('visibilitychange'))"
+        await cp.evaluate(vis); await cp.wait_for_timeout(1500)   # (sala y nube ya iguales: queda la base de este navegador)
+        t=tema('catalogo/logoseq'); t['items']=[x for x in t['items'] if x['id']!='eqsolosala']; t['sentAt']+=1; t['mid']='otro:1'; DB['catalogo/logoseq']={'t':{'stringValue':J.dumps(t)},'n':{'integerValue':'1'}}
+        await cp.evaluate(vis); await cp.wait_for_timeout(1500)
+        ok('Administrador: lo borrado en otro navegador (ya no está en la nube) se borra aquí y no vuelve', await cp.evaluate("!L.eq.some(x=>x.id==='eqsolosala')") and 'SOLO EN SALA' not in J.dumps(tema('catalogo/logoseq')))
+        await cp.evaluate("L.eq=L.eq.filter(x=>x.id!=='eqsolonube')"); await cp.evaluate(vis); await cp.wait_for_timeout(1500)
+        ok('…y lo borrado aquí no vuelve desde la nube (se borra también allá)', await cp.evaluate("!L.eq.some(x=>x.id==='eqsolonube')") and await esperar(lambda: 'SOLO EN NUBE' not in J.dumps(tema('catalogo/logoseq')), 8))
         ok('El resumen de la Biblioteca cuenta equipos y asociaciones', 'equipos ·' in (await cp.text_content('#sum-biblogos') or '') and 'asociaciones' in (await cp.text_content('#sum-biblogos') or ''), await cp.text_content('#sum-biblogos'))
         # ---- otro navegador, y el servidor MQTT perdió todo ----
         retained.clear()

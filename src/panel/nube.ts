@@ -10,7 +10,9 @@ if (NUBE) {
   NUBE.alCambiar = (texto, ok) => PVA_UI.acceso({ nube: texto, nubeOk: ok });
   NUBE.alVencer = () => { nubeLista = false; PVA_UI.acceso({ ver: true, usuario: '', error: 'La sesión ya no es válida: vuelve a entrar.' }); };
   addEventListener('pagehide', () => { NUBE.escribir(); });   // lo pendiente sale antes de cerrar
-  if (CATALOGO_AJENO) document.addEventListener('visibilitychange', () => { if (nubeLista && document.visibilityState === 'visible') nubeCatalogo(); });   // ve los cambios del administrador al volver al panel
+  // catálogo al día con el panel abierto: cada minuto (si se ve) y al volver a la pestaña
+  const refrescar = () => { if (nubeLista && document.visibilityState === 'visible') nubeCatalogo(); };
+  document.addEventListener('visibilitychange', refrescar); setInterval(refrescar, 60000);
   if (NUBE.sesion) nubeIniciar(); else PVA_UI.acceso({ ver: true });
 }
 /** Inicio de sesión (pantalla de acceso). Devuelve el error en palabras, o '' si entró. */
@@ -31,19 +33,30 @@ function cambiarSala(r: string): void {
   const q = new URLSearchParams(location.search); q.set('sala', r); location.search = '?' + q.toString();
 }
 /** Catálogo compartido (asociaciones, equipos y logos). Usuario: el del administrador reemplaza el suyo y pasa a su sala
- *  (al entrar siempre; después, solo si cambió). Administrador: se juntan el de la nube y el de su sala (lo que esté en
- *  uno solo queda en ambos; si está en los dos, gana el de la sala) y el resultado va a la nube y a la sala. */
+ *  (al entrar siempre; después, solo si cambió). Administrador: se juntan el de la nube y el de su sala (juntarCatalogo)
+ *  y el resultado va a la nube y a la sala. */
 async function nubeCatalogo(temas?: readonly (readonly [TemaGuardado, string | null])[]): Promise<void> {
   if (!CATALOGO_AJENO && !ready) { setTimeout(() => nubeCatalogo(temas), 500); return; }   // (el administrador: con lo de su sala ya recibido)
   try {
     for (const t of Nube.CATALOGO as TemaGuardado[]) {
       const raw = temas ? temas.find(x => x[0] === t)?.[1] : await NUBE!.leer(t), eq = t === '/logoseq';
-      const nube = raw ? logosValidos(JSON.parse(raw).items) : [], mio = (eq ? L.eq : L.tor) || [];
-      const items = CATALOGO_AJENO ? nube : mio.concat(nube.filter(x => !mio.some(y => y.id === x.id || normNombre(y.n) === normNombre(x.n))));
-      if (CATALOGO_AJENO ? !raw || (!temas && JSON.stringify(items) === JSON.stringify(mio)) : JSON.stringify(items) === JSON.stringify(nube)) continue;
+      if (!raw && CATALOGO_AJENO) continue;
+      const nube = raw ? logosValidos(JSON.parse(raw).items) : [], mio = (eq ? L.eq : L.tor) || [], kb = 'nube_base' + t;
+      const items = CATALOGO_AJENO ? nube : juntarCatalogo(mio, nube, Almacen.leer<Record<string, number>>(kb)), j = JSON.stringify(items);
+      if (!CATALOGO_AJENO && j === JSON.stringify(nube)) Almacen.guardar(kb, Object.fromEntries(items.map(x => [x.id, huellaLogo(x)])));   // sala y nube iguales: la nueva base
+      if (CATALOGO_AJENO ? !temas && j === JSON.stringify(mio) : j === JSON.stringify(mio) && j === JSON.stringify(nube)) continue;
       if (eq) { L.eq = items; commitLogosEq(); } else { L.tor = items; commitLogosTor(); }
     }
   } catch (e) { /* sin conexión: se queda con el último que recibió */ }
+}
+const huellaLogo = (x: LogoBib): number => { let h = 0; for (const c of JSON.stringify(x)) h = (h * 31 + c.charCodeAt(0)) | 0; return h; };
+/** Junta el catálogo de la sala con el de la nube, comparando con lo último que este navegador vio igual en ambos (base):
+ *  lo agregado en cualquiera de los dos queda; lo borrado en cualquiera de los dos no vuelve; si un logo cambió solo en
+ *  la nube, gana la nube; si no, la sala. Sin base (primera vez en este navegador): se juntan sin quitar nada. */
+function juntarCatalogo(mio: LogoBib[], nube: LogoBib[], base: Record<string, number> | null): LogoBib[] {
+  const b = base || {}, enNube = new Map(nube.map(x => [x.id, x])), ids = new Set(mio.map(x => x.id));
+  const out = mio.flatMap(x => { const n = enNube.get(x.id); return !n ? (x.id in b ? [] : [x]) : [b[x.id] === huellaLogo(x) ? n : x]; });
+  return out.concat(nube.filter(n => !ids.has(n.id) && !(n.id in b) && !mio.some(y => normNombre(y.n) === normNombre(n.n))));
 }
 async function nubeIniciar(): Promise<void> {
   const N = NUBE!, uid = N.sesion!.uid;
