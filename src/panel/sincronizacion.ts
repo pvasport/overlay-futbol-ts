@@ -128,8 +128,8 @@ if (conn) conn.onConnect(() => setTimeout(() => {
   }
   logosVistos = true;
   // el servidor no tenía las bibliotecas de logos de esta sala: se envían las de este equipo
-  if (!eqSeen) commitLogosEq();
-  if (!torSeen) commitLogosTor();
+  if (!eqSeen) { eqSeen = true; commitLogosEq(); }
+  if (!torSeen) { torSeen = true; commitLogosTor(); }
   revisarLogos();
   if (!TS) { const local = loadLocal(); tdCargar(local && local.tanda ? local.tanda : null); tdPublish(true); }   // tandas: copia local o ejemplo
   else if (!tdSeen) tdPublish(true);   // el servidor no tenía la tanda: se envía la de este equipo

@@ -36,7 +36,7 @@ function cambiarSala(r: string): void {
  *  (al entrar siempre; después, solo si cambió). Administrador: se juntan el de la nube y el de su sala (juntarCatalogo)
  *  y el resultado va a la nube y a la sala. */
 async function nubeCatalogo(inicio?: readonly (readonly [TemaGuardado, string | null])[]): Promise<void> {
-  if (!CATALOGO_AJENO && !ready) { setTimeout(() => nubeCatalogo(inicio), 500); return; }   // (el administrador: con lo de su sala ya recibido)
+  if (!CATALOGO_AJENO && !(eqSeen && torSeen)) { setTimeout(() => nubeCatalogo(inicio), 500); return; }   // (el administrador: con el catálogo de su sala ya recibido del servidor)
   try {
     const temas: readonly (readonly [TemaGuardado, string | null])[] = inicio || (await NUBE!.leer(Nube.CATALOGO)).map((raw, i) => [Nube.CATALOGO[i] as TemaGuardado, raw] as const);
     for (const t of Nube.CATALOGO as TemaGuardado[]) {
