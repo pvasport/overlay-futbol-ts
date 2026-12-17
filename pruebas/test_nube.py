@@ -157,7 +157,10 @@ async def main():
         # ---- carga: aviso que bloquea, una sola consulta, llave recordada ----
         DEMORA[0]=2; n0=len(PEDIDOS); await cp2.reload(); await cp2.wait_for_timeout(1200)
         ok('Mientras llegan los datos de la nube: aviso "Cargando tus datos…" que tapa el panel', await cp2.is_visible('#accCargando'))
-        await cp2.wait_for_timeout(2500); DEMORA[0]=0
+        DEMORA[0]=0
+        for _ in range(40):   # (hasta ~8 s: la demora simulada vale para cada consulta)
+            if not await cp2.is_visible('#accCargando'): break
+            await cp2.wait_for_timeout(200)
         ok('…y se quita al llegar', not await cp2.is_visible('#accCargando') and await cp2.input_value('[data-f="team1.name"]')=='EQUIPO DE LA NUBE')
         pedidos=PEDIDOS[n0:]
         ok('Al recargar: no pide una llave nueva y lee todo en una sola consulta (más una por las partes largas)', not any('securetoken' in u for u in pedidos) and sum(u.endswith(':batchGet') for u in pedidos)<=2 and not any('/documents/' in u and not u.endswith((':batchGet',':commit')) for u in pedidos), pedidos)
