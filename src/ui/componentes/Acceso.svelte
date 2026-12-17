@@ -1,4 +1,4 @@
-<!-- Pantalla de acceso: correo y contraseña de la nube (Firebase). Tapa el panel hasta entrar. -->
+<!-- Pantalla de acceso: correo y contraseña de la nube (Firebase). Tapa el panel hasta entrar, y mientras cargan sus datos. -->
 <script lang="ts">
   import { acceso } from '../panel/acceso.svelte';
   import { panel } from '../panel/contexto.svelte';
@@ -21,5 +21,9 @@
       {#if acceso.error}<div class="accerr" id="accErr" role="alert">{acceso.error}</div>{/if}
       <button id="accEntrar" class="go" disabled={ocupado}>{ocupado ? 'Entrando…' : 'Entrar'}</button>
     </form>
+  </div>
+{:else if acceso.cargando}
+  <div class="dlgvelo accvelo" id="accCargando" role="status">
+    <div class="dlgbox accbox"><h2>☁ Cargando tus datos…</h2><p>Partidos, tandas, Biblioteca y catálogo desde la nube. Toma unos segundos.</p></div>
   </div>
 {/if}

@@ -20,8 +20,12 @@ class Nube {
   static activa(): boolean { return !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || new URLSearchParams(location.search).has('nube'); }
 
   private s = Almacen.leer<SesionNube>('nube_sesion');
+  // la llave de acceso (dura 1 hora) se recuerda solo mientras la pestaña esté abierta: al recargar no hay que pedirla de nuevo
   private tk = '';
   private vence = 0;
+  constructor() {
+    try { const k = JSON.parse(sessionStorage.getItem('pva2_nube_tk') || 'null'); if (k && this.s && k.uid === this.s.uid) { this.tk = k.tk; this.vence = k.vence; } } catch (e) { /* sin llave guardada */ }
+  }
   private readonly pend = new Map<string, string>();
   private t: ReturnType<typeof setTimeout> | 0 = 0;
   /** Estado del guardado en la nube (texto para la cabecera). */
@@ -38,14 +42,15 @@ class Nube {
     this.s = { uid: d.localId, email: d.email, rt: d.refreshToken }; this.usar(d.idToken, d.expiresIn);
     Almacen.guardar('nube_sesion', this.s);
   }
-  salir(): void { this.s = null; this.tk = ''; this.pend.clear(); Almacen.borrar('nube_sesion'); }
+  salir(): void { this.s = null; this.tk = ''; this.pend.clear(); Almacen.borrar('nube_sesion'); sessionStorage.removeItem('pva2_nube_tk'); }
 
-  /** Lee un tema guardado (texto tal como lo publicó el panel) o null si no existe. */
-  async leer(tema: string): Promise<string | null> {
-    const ruta = this.ruta(tema), d = await this.doc(ruta);
-    if (!d) return null;
-    const n = +(d.n?.integerValue || 1), partes = n > 1 ? await Promise.all(Array.from({ length: n - 1 }, (_, k) => this.doc(ruta + '~' + (k + 1)))) : [];
-    return (d.t?.stringValue || '') + partes.map(p => p?.t?.stringValue || '').join('');
+  /** Lee temas guardados (texto tal como lo publicó el panel, o null si no existe) en una sola consulta; si alguno es
+   *  largo y está repartido en varios documentos, sus partes van todas juntas en una segunda consulta. */
+  async leer(temas: readonly string[]): Promise<(string | null)[]> {
+    const rutas = temas.map(t => this.ruta(t)), docs = await this.lote(rutas), n = docs.map(d => +(d?.n?.integerValue || 1));
+    const partes = await this.lote(rutas.flatMap((r, i) => Array.from({ length: n[i] - 1 }, (_, k) => r + '~' + (k + 1))));
+    let j = 0;
+    return docs.map((d, i) => d ? (d.t?.stringValue || '') + Array.from({ length: n[i] - 1 }, () => partes[j++]?.t?.stringValue || '').join('') : null);
   }
   /** Guarda un tema (unos segundos después: los cambios seguidos van en una sola escritura). */
   guardar(tema: string, raw: string): void {
@@ -75,10 +80,17 @@ class Nube {
   }
 
   private ruta(tema: string): string { return (Nube.CATALOGO.includes(tema) ? 'catalogo/' : 'usuarios/' + this.s!.uid + '/temas/') + tema.slice(1); }
-  private usar(tk: string, seg: string | number): void { this.tk = tk; this.vence = Date.now() + (+seg - 60) * 1000; }
-  private async doc(ruta: string): Promise<Record<string, { stringValue?: string; integerValue?: string }> | null> {
-    const d = await this.pedir('https://firestore.googleapis.com/v1/' + Nube.PROYECTO + '/' + ruta, {}, true, true);
-    return d ? d.fields || {} : null;
+  private usar(tk: string, seg: string | number): void {
+    this.tk = tk; this.vence = Date.now() + (+seg - 60) * 1000;
+    if (this.s) sessionStorage.setItem('pva2_nube_tk', JSON.stringify({ uid: this.s.uid, tk, vence: this.vence }));
+  }
+  /** Varios documentos en una sola consulta (batchGet): sus campos, o null si no existe. */
+  private async lote(rutas: string[]): Promise<(Record<string, { stringValue?: string; integerValue?: string }> | null)[]> {
+    if (!rutas.length) return [];
+    const r: { found?: { name: string; fields?: Record<string, { stringValue?: string; integerValue?: string }> } }[] =
+      await this.pedir('https://firestore.googleapis.com/v1/' + Nube.PROYECTO + ':batchGet', { method: 'POST', body: JSON.stringify({ documents: rutas.map(x => Nube.PROYECTO + '/' + x) }) }, true);
+    const m = new Map(r.filter(x => x.found).map(x => [x.found!.name, x.found!.fields || {}]));
+    return rutas.map(x => m.get(Nube.PROYECTO + '/' + x) || null);
   }
   private async token(): Promise<string> {
     if (!this.s) throw new Error('SIN_SESION');
@@ -90,12 +102,11 @@ class Nube {
     }
     return this.tk;
   }
-  /** Pedido a Firebase. Error con el código de Firebase (o SIN_RED); null si no existe y se pidió así. */
-  private async pedir(url: string, o: RequestInit, conToken = false, nuloSiFalta = false): Promise<any> {
+  /** Pedido a Firebase. Error con el código de Firebase (o SIN_RED). */
+  private async pedir(url: string, o: RequestInit, conToken = false): Promise<any> {
     if (conToken) o.headers = Object.assign({ Authorization: 'Bearer ' + await this.token() }, o.headers);
     let r: Response;
     try { r = await fetch(url, o); } catch (e) { throw new Error('SIN_RED'); }
-    if (r.status === 404 && nuloSiFalta) return null;
     const d = await r.json().catch(() => ({}));
     if (r.ok) return d;
     const cod = String((d.error && (d.error.message || d.error.status)) || r.status);

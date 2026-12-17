@@ -11,7 +11,7 @@ def ok(n,c,x=''):
 # ---- Firebase simulado (inicio de sesión + Firestore con las mismas reglas que el proyecto real) ----
 ADMIN='vGNzNwbkZnYahwAnwt4jqUTEM3h1'; OBS='ADXcgCabUrgxuOv7pFYxUqBgBfp2'
 USERS={'admin@pva.cl':('clave-admin',ADMIN),'obs@pvasport.cl':('clave-obs',OBS),'otro@pva.cl':('clave-otro','uidOTRO123')}
-DB={}; DENEGADOS=[]; PEDIDOS=[]
+DB={}; DENEGADOS=[]; PEDIDOS=[]; DEMORA=[0]   # (DEMORA: segundos de espera de la consulta conjunta, para ver el aviso de carga)
 PRE='projects/pva-marcador/databases/(default)/documents/'
 def puede(uid, ruta, escribir):
     if not uid: return False
@@ -34,6 +34,14 @@ async def firebase(route):
         if not rt.startswith('rt-'): return await resp(400,{'error':{'message':'INVALID_REFRESH_TOKEN'}})
         return await resp(200,{'id_token':'tk-'+rt[3:],'refresh_token':rt,'expires_in':'3600'})
     uid=(r.headers.get('authorization') or '').replace('Bearer tk-','') or None
+    if url.endswith(':batchGet'):
+        if DEMORA[0]: await asyncio.sleep(DEMORA[0])
+        nombres=J.loads(r.post_data)['documents']; out=[]
+        for nom in nombres:
+            ruta=nom.split('/documents/',1)[1]
+            if not puede(uid,ruta,False): DENEGADOS.append(ruta); return await resp(403,{'error':{'status':'PERMISSION_DENIED'}})
+            out.append({'found':{'name':nom,'fields':DB[ruta]}} if ruta in DB else {'missing':nom})
+        return await resp(200,out)
     if url.endswith(':commit'):
         ws=J.loads(r.post_data)['writes']
         for w in ws:
@@ -146,6 +154,23 @@ async def main():
         ok('Salir: vuelve a pedir entrar, olvida la sesión y se desconecta', await cp.is_visible('#acceso') and await cp.evaluate("localStorage.getItem('pva2_nube_sesion')") is None and await cp.evaluate("!__mq_clients.length"))
         await cp2.reload(); await cp2.wait_for_timeout(2500)
         ok('Sesión recordada: al recargar no pide entrar de nuevo', not await cp2.is_visible('#acceso') and await cp2.input_value('[data-f="team1.name"]')=='EQUIPO DE LA NUBE')
+        # ---- carga: aviso que bloquea, una sola consulta, llave recordada ----
+        DEMORA[0]=2; n0=len(PEDIDOS); await cp2.reload(); await cp2.wait_for_timeout(1200)
+        ok('Mientras llegan los datos de la nube: aviso "Cargando tus datos…" que tapa el panel', await cp2.is_visible('#accCargando'))
+        await cp2.wait_for_timeout(2500); DEMORA[0]=0
+        ok('…y se quita al llegar', not await cp2.is_visible('#accCargando') and await cp2.input_value('[data-f="team1.name"]')=='EQUIPO DE LA NUBE')
+        pedidos=PEDIDOS[n0:]
+        ok('Al recargar: no pide una llave nueva y lee todo en una sola consulta (más una por las partes largas)', not any('securetoken' in u for u in pedidos) and sum(u.endswith(':batchGet') for u in pedidos)<=2 and not any('/documents/' in u and not u.endswith((':batchGet',':commit')) for u in pedidos), pedidos)
+        # ---- varias cuentas en el mismo navegador ----
+        await cp2.click('#accSalir'); await cp2.wait_for_timeout(1500)
+        ok('Salir borra también la llave recordada', await cp2.evaluate("sessionStorage.getItem('pva2_nube_tk')") is None)
+        await entrar(cp2,'otro@pva.cl','clave-otro'); await cp2.wait_for_timeout(5000)
+        ok('Mismo navegador, otra cuenta: abre su sala y sus datos (nada del administrador)', await cp2.inner_text('#roomCode') not in (nueva,'nubesala1') and await cp2.input_value('[data-f="team1.name"]')!='EQUIPO DE LA NUBE')
+        await cp2.fill('[data-f="team1.name"]','EQUIPO DEL OTRO'); await cp2.wait_for_timeout(5000)
+        await cp2.click('#accSalir'); await cp2.wait_for_timeout(1500)
+        await entrar(cp2,'admin@pva.cl','clave-admin'); await cp2.wait_for_timeout(5000)
+        ok('…y al volver el administrador, todo lo suyo intacto (aquí y en la nube)', await cp2.inner_text('#roomCode')==nueva and await cp2.input_value('[data-f="team1.name"]')=='EQUIPO DE LA NUBE'
+           and (tema(st+'state') or {}).get('state',{}).get('team1',{}).get('name')=='EQUIPO DE LA NUBE' and (tema('usuarios/uidOTRO123/temas/state') or {}).get('state',{}).get('team1',{}).get('name')=='EQUIPO DEL OTRO')
         ok('Sin errores de página', not ERRS, ERRS[:3])
         await b.close()
     print(f'\nRESUMEN nube: ok={sum(RES)} falla={len(RES)-sum(RES)}')

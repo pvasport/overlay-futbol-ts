@@ -8,7 +8,7 @@ let nubeLista = false;
 if (NUBE) {
   Conexion.alGuardar = (t, raw) => { if (nubeLista) NUBE.guardar(t, raw); };
   NUBE.alCambiar = (texto, ok) => PVA_UI.acceso({ nube: texto, nubeOk: ok });
-  NUBE.alVencer = () => { nubeLista = false; PVA_UI.acceso({ ver: true, usuario: '', error: 'La sesión ya no es válida: vuelve a entrar.' }); };
+  NUBE.alVencer = () => { nubeLista = false; PVA_UI.acceso({ ver: true, cargando: false, usuario: '', error: 'La sesión ya no es válida: vuelve a entrar.' }); };
   addEventListener('pagehide', () => { NUBE.escribir(); });   // lo pendiente sale antes de cerrar
   // catálogo al día con el panel abierto: cada minuto (si se ve) y al volver a la pestaña
   const refrescar = () => { if (nubeLista && document.visibilityState === 'visible') nubeCatalogo(); };
@@ -35,16 +35,17 @@ function cambiarSala(r: string): void {
 /** Catálogo compartido (asociaciones, equipos y logos). Usuario: el del administrador reemplaza el suyo y pasa a su sala
  *  (al entrar siempre; después, solo si cambió). Administrador: se juntan el de la nube y el de su sala (juntarCatalogo)
  *  y el resultado va a la nube y a la sala. */
-async function nubeCatalogo(temas?: readonly (readonly [TemaGuardado, string | null])[]): Promise<void> {
-  if (!CATALOGO_AJENO && !ready) { setTimeout(() => nubeCatalogo(temas), 500); return; }   // (el administrador: con lo de su sala ya recibido)
+async function nubeCatalogo(inicio?: readonly (readonly [TemaGuardado, string | null])[]): Promise<void> {
+  if (!CATALOGO_AJENO && !ready) { setTimeout(() => nubeCatalogo(inicio), 500); return; }   // (el administrador: con lo de su sala ya recibido)
   try {
+    const temas: readonly (readonly [TemaGuardado, string | null])[] = inicio || (await NUBE!.leer(Nube.CATALOGO)).map((raw, i) => [Nube.CATALOGO[i] as TemaGuardado, raw] as const);
     for (const t of Nube.CATALOGO as TemaGuardado[]) {
-      const raw = temas ? temas.find(x => x[0] === t)?.[1] : await NUBE!.leer(t), eq = t === '/logoseq';
+      const raw = temas.find(x => x[0] === t)?.[1], eq = t === '/logoseq';
       if (!raw && CATALOGO_AJENO) continue;
       const nube = raw ? logosValidos(JSON.parse(raw).items) : [], mio = (eq ? L.eq : L.tor) || [], kb = 'nube_base' + t;
       const items = CATALOGO_AJENO ? nube : juntarCatalogo(mio, nube, Almacen.leer<Record<string, number>>(kb)), j = JSON.stringify(items);
       if (!CATALOGO_AJENO && j === JSON.stringify(nube)) Almacen.guardar(kb, Object.fromEntries(items.map(x => [x.id, huellaLogo(x)])));   // sala y nube iguales: la nueva base
-      if (CATALOGO_AJENO ? !temas && j === JSON.stringify(mio) : j === JSON.stringify(mio) && j === JSON.stringify(nube)) continue;
+      if (CATALOGO_AJENO ? !inicio && j === JSON.stringify(mio) : j === JSON.stringify(mio) && j === JSON.stringify(nube)) continue;
       if (eq) { L.eq = items; commitLogosEq(); } else { L.tor = items; commitLogosTor(); }
     }
   } catch (e) { /* sin conexión: se queda con el último que recibió */ }
@@ -60,10 +61,12 @@ function juntarCatalogo(mio: LogoBib[], nube: LogoBib[], base: Record<string, nu
 }
 async function nubeIniciar(): Promise<void> {
   const N = NUBE!, uid = N.sesion!.uid;
-  PVA_UI.acceso({ ver: false, usuario: N.sesion!.email, admin: N.admin, error: '' });
+  // mientras llegan los datos de la nube no se edita (lo editado antes ganaría a lo guardado); sin internet, se suelta a los 10 s
+  PVA_UI.acceso({ ver: false, usuario: N.sesion!.email, admin: N.admin, error: '', cargando: true });
+  const soltar = setTimeout(() => PVA_UI.acceso({ cargando: false }), 10000);
   try {
-    // la sala de la cuenta (perfil); una recién recreada en este navegador pasa a ser la de la cuenta
-    const p = await N.leer('/perfil');
+    // la sala de la cuenta (perfil) y todos los temas, en una sola consulta; una sala recién recreada aquí pasa a ser la de la cuenta
+    const [p, ...raws] = await N.leer(['/perfil', ...Conexion.GUARDADOS]);
     let sala = p ? String(JSON.parse(p).room || '') : '';
     if (!ESPERA && sessionStorage.getItem('pva2_salaelegida') === room) { sessionStorage.removeItem('pva2_salaelegida'); sala = ''; }
     if (!sala) {   // cuenta sin sala: la de este navegador (de antes de la nube) o una nueva con código seguro
@@ -71,7 +74,7 @@ async function nubeIniciar(): Promise<void> {
       Almacen.borrar('room'); N.guardar('/perfil', JSON.stringify({ room: sala })); await N.escribir();
     }
     if (sala !== room) { Almacen.guardar('nube_sala_' + uid, sala); location.reload(); return; }
-    const temas = await Promise.all(Conexion.GUARDADOS.map(async t => [t, await N.leer(t)] as const));
+    const temas = Conexion.GUARDADOS.map((t, i) => [t, raws[i]] as const);
     nubeLista = true;
     const primera = !temas.some(([t, raw]) => raw && t === '/state');
     // lo de la nube se aplica como si lo entregara el servidor (la primera vez no hay nada propio que traer).
@@ -83,9 +86,11 @@ async function nubeIniciar(): Promise<void> {
       subir();
     }
     N.alCambiar('☁ Guardado en la nube', true);
+    clearTimeout(soltar); PVA_UI.acceso({ cargando: false });
   } catch (e) {
     if (!N.sesion) return;   // la sesión venció (ya se pidió entrar de nuevo)
     N.alCambiar('☁ No se pudo leer la nube: ' + Nube.mensaje(e) + ' · se reintenta', false);
+    clearTimeout(soltar); PVA_UI.acceso({ cargando: false });
     setTimeout(nubeIniciar, 15000);
   }
 }

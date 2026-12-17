@@ -289,3 +289,9 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 ## Catálogo al día y borrados que no vuelven (20261213-30)
 - Con el panel abierto, el catálogo se revisa cada minuto (si la pestaña se ve) y al volver a la pestaña: los usuarios ven los cambios del administrador sin recargar.
 - El administrador junta sala y nube comparando con lo último que su navegador vio igual en ambos (base): lo agregado en cualquiera queda, lo borrado en cualquiera no vuelve, y un logo cambiado solo en la nube gana sobre la copia sin cambios de la sala.
+
+## Carga desde la nube más rápida y segura (20261217-31)
+- Aviso "☁ Cargando tus datos…" que tapa el panel hasta que llegan los datos de la nube (se suelta a los 10 s sin internet): una edición hecha antes ya no puede ganarle a lo guardado.
+- Perfil y todos los temas en una sola consulta a Firestore (batchGet); las partes de los temas largos, juntas en una segunda.
+- La llave de acceso (1 hora) se recuerda mientras la pestaña esté abierta (sessionStorage): al recargar no se pide de nuevo. "Salir" la borra.
+- Prueba: varias cuentas en el mismo navegador, cada una con su sala y sus datos.
