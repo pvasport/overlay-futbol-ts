@@ -295,3 +295,9 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - Perfil y todos los temas en una sola consulta a Firestore (batchGet); las partes de los temas largos, juntas en una segunda.
 - La llave de acceso (1 hora) se recuerda mientras la pestaña esté abierta (sessionStorage): al recargar no se pide de nuevo. "Salir" la borra.
 - Prueba: varias cuentas en el mismo navegador, cada una con su sala y sus datos.
+
+## Overlay inferior "Lower" con 6 diseños (20261218-32)
+- Botón "Lower" en Durante el partido → Mostrar, Consola y Táctil: 1er toque = Pre-visualización, 2º = al aire, un toque lo oculta; "Sacar todo" también. Se oculta solo mientras sale una tanda y vuelve al terminar.
+- Sección "Lower" en cada partido: 6 diseños con miniatura (Barra clásica, Tarjeta de vidrio, Diagonal colores de equipo, Escudos grandes, Estilo TV, Cinta con logo PVA). Campeonato = título de la Presentación, división = subtítulo, nombres y escudos de los equipos; cada campo se puede cambiar solo para el partido y ↺ vuelve a heredar.
+- Colores: paleta del partido; los diseños 3 y 5 usan además un color por equipo (automático: el dominante del escudo; se puede elegir).
+- Un solo gráfico (#lower, data-d) con los datos del partido (clave `lower` del estado, sin temas MQTT nuevos); salas antiguas toman el diseño 1 y todo heredado.

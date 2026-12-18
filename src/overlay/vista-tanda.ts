@@ -92,7 +92,7 @@ function tandaUpdate() {
     clearTimeout(tPowT);
     tPowT = setTimeout(() => {
       tOn = tTarget; document.querySelectorAll<ElementoUI>('#tblocks .blk').forEach(b => b.classList.remove('on', 'leave')); tVideos(null); if (!tOn) tChampHide();
-      $('tanda').classList.toggle('off', !tOn); $('tbg').classList.remove('show'); $('strip').classList.remove('show'); tKey = ''; tIdx = -1;
+      $('tanda').classList.toggle('off', !tOn); lowerSync(); $('tbg').classList.remove('show'); $('strip').classList.remove('show'); tKey = ''; tIdx = -1;
       tandaUpdate();
     }, 480);
     return;

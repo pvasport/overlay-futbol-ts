@@ -289,7 +289,7 @@ function withDefaults(s?: Partial<Estado> | null): Estado {
 // ---- partidos de la jornada ----
 const CLAVES_PARTIDO: readonly ClavePartido[] = ['team1', 'team2', 'leagueLogoId', 'subtitle', 'introTitle', 'introSub', 'resultTitle', 'halfTitle',
   'stadium', 'champTitle', 'champSub', 'added', 'period', 'clock', 'pens',
-  'colors', 'palette', 'holoPos', 'holoStyle', 'holoRows', 'holoPlayer', 'lineupMode', 'lineupFans'];
+  'colors', 'palette', 'holoPos', 'holoStyle', 'holoRows', 'holoPlayer', 'lineupMode', 'lineupFans', 'lower'];
 const MINUTOS_TIEMPO: readonly number[] = [10, 15, 20, 25, 30, 35, 40, 45];
 const MINUTOS_EXTRA: readonly number[] = [10, 12, 15];
 function datosNuevos(): DatosPartido {
@@ -344,6 +344,43 @@ function botonHabilitado(S: Estado, id: string): boolean {
   return !k || (partidoActivo(S) as unknown as Record<string, unknown>)[k] !== false;
 }
 /** Elegir un equipo (o una asociación como equipo) del catálogo: pone su logo, su nombre y su abreviatura. */
+// ---- overlay inferior "Lower" ----
+const LOWER_DISENOS: readonly string[] = ['Barra clásica', 'Tarjeta de vidrio', 'Diagonal colores de equipo', 'Escudos grandes', 'Estilo TV (esquina)', 'Cinta con logo PVA'];
+const LOWER_PIE = 'TRANSMITE PVA SPORT';
+/** Lo que muestra el Lower: lo cambiado para el partido o lo heredado (c1/c2 vacíos = color automático del escudo). */
+function datosLower(S: Estado) {
+  const x: Partial<AjustesLower> = S.lower || {}, t = (v: unknown, def: string) => typeof v === 'string' ? v : def;
+  return { d: Math.min(6, Math.max(1, Math.round(+(x.d as number)) || 1)), camp: t(x.camp, S.introTitle), div: t(x.div, S.introSub),
+    n1: t(x.n1, S.team1.name), n2: t(x.n2, S.team2.name), c1: x.c1 ? colorSeguro(x.c1) : '', c2: x.c2 ? colorSeguro(x.c2) : '', pie: t(x.pie, LOWER_PIE) };
+}
+const COLOR_ESCUDO = new Map<string, string>();
+/** Color dominante de un escudo (promedio de lo más saturado; oscurecido si es muy claro, para leer texto blanco encima).
+ *  Devuelve '' mientras lo calcula y llama a listo() cuando lo tiene. */
+function colorEscudo(src: string, listo: () => void): string {
+  if (!src) return '';
+  const c = COLOR_ESCUDO.get(src); if (c !== undefined) return c;
+  COLOR_ESCUDO.set(src, '');
+  const im = new Image();
+  im.onload = () => {
+    try {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 24;
+      const g = cv.getContext('2d')!; g.drawImage(im, 0, 0, 24, 24);
+      const d = g.getImageData(0, 0, 24, 24).data, s = [0, 0, 0, 0];
+      for (let i = 0; i < d.length; i += 4) {
+        const mx = Math.max(d[i], d[i + 1], d[i + 2]), sat = mx ? (mx - Math.min(d[i], d[i + 1], d[i + 2])) / mx : 0;
+        if (d[i + 3] < 200 || sat < .3 || mx < 40) continue;
+        const k = sat * sat; s[0] += d[i] * k; s[1] += d[i + 1] * k; s[2] += d[i + 2] * k; s[3] += k;
+      }
+      if (!s[3]) return;
+      let [r, gg, b] = s.slice(0, 3).map(v => v / s[3]);
+      const luz = (.299 * r + .587 * gg + .114 * b) / 255, f = luz > .6 ? .6 / luz : 1;
+      [r, gg, b] = [r, gg, b].map(v => Math.round(v * f));
+      COLOR_ESCUDO.set(src, '#' + [r, gg, b].map(v => v.toString(16).padStart(2, '0')).join('')); listo();
+    } catch (e) { /* imagen de otro origen: queda el color de la paleta */ }
+  };
+  im.src = src;
+  return '';
+}
 function elegirEquipo(t: EquipoConfig, x: LogoBib): void { t.logoId = x.id; t.name = x.n; t.abbr = x.ab || abreviar(x.n); }
 /** Equipos de una asociación (o los que no tienen asociación, con a = ''). */
 function equiposDe(L: Logos | null | undefined, a: string): LogoBib[] {

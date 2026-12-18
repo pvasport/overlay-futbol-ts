@@ -53,7 +53,10 @@ type Equipo = EquipoConfig & EquipoVivo;
 interface Colores { main: Color; dark: Color; accent: Color }
 interface PaletaGuardada { n: string; main: Color; dark: Color; accent: Color }
 interface Reloj { running: boolean; startedAt: number; baseMs: number }
-interface EnPantalla { bug: boolean; intro: boolean; result: boolean; half: boolean; pens: boolean; lineup: number; holo: number; champ: number }
+interface EnPantalla { bug: boolean; intro: boolean; result: boolean; half: boolean; pens: boolean; lineup: number; holo: number; champ: number; lower: boolean }
+/** Overlay inferior "Lower" del partido: diseño (1–6) y lo cambiado solo para este partido. Lo que falta se hereda:
+ *  campeonato = título de la Presentación, división = su subtítulo, nombres de los equipos, color del escudo, pie de omisión. */
+interface AjustesLower { d: number; camp?: string; div?: string; n1?: string; n2?: string; c1?: Color; c2?: Color; pie?: string }
 interface FilaHolo { k: 'path' | 'scorers' | 'staff'; on: boolean }
 type PerfilTanda = 'ini' | 'ent' | 'fin';
 interface Musica {
@@ -67,7 +70,7 @@ interface Penales { t1: string[]; t2: string[]; slots: number }
 /** Lo propio de cada partido. El partido activo lo tiene en el estado; los demás guardan aquí su copia. */
 type ClavePartido = 'team1' | 'team2' | 'leagueLogoId' | 'subtitle' | 'introTitle' | 'introSub' | 'resultTitle' | 'halfTitle'
   | 'stadium' | 'champTitle' | 'champSub' | 'added' | 'period' | 'clock' | 'pens'
-  | 'colors' | 'palette' | 'holoPos' | 'holoStyle' | 'holoRows' | 'holoPlayer' | 'lineupMode' | 'lineupFans';
+  | 'colors' | 'palette' | 'holoPos' | 'holoStyle' | 'holoRows' | 'holoPlayer' | 'lineupMode' | 'lineupFans' | 'lower';
 type DatosPartido = Pick<Estado, ClavePartido>;
 /** Un partido de la jornada (Pre-partido → Partidos). */
 interface Partido {
@@ -102,6 +105,7 @@ interface Estado {
   lite: boolean; lineupFans: boolean; lineupMode: 'list' | 'pitch';
   holoPos: 'left' | 'center' | 'right'; holoStyle: 'glass' | 'solid'; holoRows: FilaHolo[]; holoPlayer: boolean;
   pensStyle: 'duel' | 'bar';
+  lower: AjustesLower;
   // en vivo
   added: number; period: string; clock: Reloj; show: EnPantalla;
   goal: { team: number; id: number }; cardEv: { team: number; type: string; id: number };

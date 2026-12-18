@@ -414,3 +414,90 @@
   #np.show .disc { animation-play-state:running; } @keyframes npspin { to { transform:rotate(360deg); } }
   #np .tx small { display:block; font-size:16px; letter-spacing:4px; color:var(--accent); font-weight:700; } #np .tx b { font-size:32px; font-weight:800; white-space:nowrap; }
   #np .eq { display:flex; align-items:flex-end; gap:5px; height:60px; margin-left:8px; } #np .eq i { width:8px; height:10px; border-radius:3px; background:var(--accent); transition:height .1s; }
+
+  /* ---------- 8. LOWER (overlay inferior): un marcado, 6 diseños por data-d. --c1/--c2 = colores de los equipos ---------- */
+  #lower { position:absolute; left:0; right:0; bottom:70px; display:flex; flex-direction:column; align-items:center; filter:drop-shadow(0 10px 22px rgba(0,0,0,.45)); }
+  #lower .lwbar { position:relative; display:flex; align-items:center; }
+  #lower .lwt { display:flex; align-items:center; gap:22px; min-width:0; }
+  #lower .t2 { flex-direction:row-reverse; }
+  #lower .esc { display:flex; flex:none; border-radius:50%; overflow:hidden; }
+  #lower .esc img { width:100%; height:100%; }
+  #lower .nm { min-width:0; white-space:nowrap; overflow:hidden; font-weight:800; text-transform:uppercase; line-height:1.15; }
+  #lower .lwm { display:flex; flex-direction:column; align-items:center; flex:none; }
+  #lower .cmp, #lower .dv { white-space:nowrap; overflow:hidden; max-width:640px; font-weight:700; letter-spacing:3px; text-transform:uppercase; line-height:1.4; }
+  #lower .cmp:empty, #lower .dv:empty { display:none; }
+  #lower .vs { font-style:italic; font-weight:900; }
+  #lower .lwpie, #lower .lwpva { display:none; }
+  #lower.in  { animation:lwIn .7s cubic-bezier(.2,1.3,.4,1) both; }
+  #lower.out { animation:lwOut .45s ease-in both; }
+  @keyframes lwIn  { from { transform:translateY(240px); opacity:0 } to { transform:none; opacity:1 } }
+  @keyframes lwOut { to { transform:translateY(240px); opacity:0 } }
+  /* 1 · Barra clásica */
+  #lower[data-d="1"] .lwbar { width:1440px; height:72px; border-radius:36px; color:var(--ink); background:linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 72%, #000)); }
+  #lower[data-d="1"] .lwt { flex:1; height:100%; }
+  #lower[data-d="1"] .nm { flex:1; text-align:center; font-size:36px; }
+  #lower[data-d="1"] .esc { width:130px; height:130px; background:#fff; border:7px solid var(--accent); margin:0 -34px; }
+  #lower[data-d="1"] .lwm { position:relative; isolation:isolate; justify-content:center; width:230px; height:100px; }
+  #lower[data-d="1"] .lwm::before { content:''; position:absolute; inset:0; z-index:-1; background:var(--dark); clip-path:polygon(9% 0,91% 0,100% 50%,91% 100%,9% 100%,0 50%); }
+  #lower[data-d="1"] .vs { font-size:48px; color:var(--accent); }
+  #lower[data-d="1"] .cmp, #lower[data-d="1"] .dv { position:absolute; background:var(--dark); border:3px solid var(--accent); color:#fff; font-size:18px; padding:0 16px; }
+  #lower[data-d="1"] .cmp { bottom:calc(100% - 8px); } #lower[data-d="1"] .dv { top:calc(100% - 8px); }
+  /* 2 · Tarjeta de vidrio */
+  #lower[data-d="2"] .lwbar { display:grid; grid-template-columns:1fr auto 1fr; column-gap:26px; row-gap:12px; width:1100px; padding:20px 40px 26px; border-radius:30px; color:var(--ink); background:rgba(238,242,238,.9); backdrop-filter:blur(8px); }
+  #lower[data-d="2"] .lwm { display:contents; }
+  #lower[data-d="2"] .cmp, #lower[data-d="2"] .dv { grid-row:1; padding:2px 20px; border-radius:20px; font-size:18px; letter-spacing:2px; }
+  #lower[data-d="2"] .cmp { grid-column:1; justify-self:end; margin-right:-60px; background:var(--dark); color:#fff; }
+  #lower[data-d="2"] .dv { grid-column:3; justify-self:start; margin-left:-60px; background:var(--accent); color:var(--ink); }
+  #lower[data-d="2"] .vs { grid-area:2/2; font-size:30px; font-style:normal; color:#999; }
+  #lower[data-d="2"] .t1 { grid-area:2/1; } #lower[data-d="2"] .t2 { grid-area:2/3; }
+  #lower[data-d="2"] .esc { width:90px; height:90px; }
+  #lower[data-d="2"] .nm { font-size:40px; font-weight:700; text-transform:none; }
+  /* 3 · Diagonal colores de equipo */
+  #lower[data-d="3"] .lwbar { width:1560px; height:120px; padding:0 40px; background:linear-gradient(105deg, var(--c1) 50%, var(--c2) 50%); }
+  #lower[data-d="3"] .lwt { flex:1; }
+  #lower[data-d="3"] .esc { width:96px; height:96px; border:5px solid #fff; }
+  #lower[data-d="3"] .nm { font-size:44px; }
+  #lower[data-d="3"] .lwm { width:150px; }
+  #lower[data-d="3"] .vs { background:#fff; color:var(--ink); border:4px solid var(--ink); transform:skewX(-18deg); font-size:44px; padding:6px 26px; }
+  #lower[data-d="3"] .cmp, #lower[data-d="3"] .dv { position:absolute; top:100%; background:#111; font-size:24px; letter-spacing:6px; padding:4px 0; }
+  #lower[data-d="3"] .cmp { right:50%; padding-left:30px; color:#fff; }
+  #lower[data-d="3"] .dv { left:50%; padding-right:30px; color:var(--accent); }
+  #lower[data-d="3"] .dv::before { content:'\00a0·\00a0'; color:#fff; }
+  /* 4 · Escudos grandes */
+  #lower[data-d="4"] .lwbar { width:1240px; height:72px; background:#121212; border-top:5px solid var(--accent); }
+  #lower[data-d="4"] .lwt { flex:1; }
+  #lower[data-d="4"] .esc { width:200px; height:200px; background:#fff; border:9px solid #fff; margin:0 -40px; box-shadow:0 8px 20px rgba(0,0,0,.4); }
+  #lower[data-d="4"] .nm { flex:1; text-align:center; font-size:36px; }
+  #lower[data-d="4"] .vs { color:var(--accent); font-style:normal; font-size:30px; padding:0 20px; }
+  #lower[data-d="4"] .cmp, #lower[data-d="4"] .dv { position:absolute; left:50%; transform:translateX(-50%); color:var(--ink); }
+  #lower[data-d="4"] .cmp { bottom:calc(100% + 5px); background:var(--accent); font-size:24px; padding:6px 34px; }
+  #lower[data-d="4"] .dv { top:100%; background:#fff; font-size:18px; letter-spacing:8px; padding:2px 26px; }
+  /* 5 · Estilo TV (esquina) */
+  #lower[data-d="5"] { align-items:flex-start; left:70px; }
+  #lower[data-d="5"] .lwbar { display:grid; grid-template-columns:1fr auto; width:620px; }
+  #lower[data-d="5"] .lwm { display:contents; }
+  #lower[data-d="5"] .vs { display:none; }
+  #lower[data-d="5"] .cmp, #lower[data-d="5"] .dv { grid-row:1; background:var(--accent); color:var(--ink); font-size:21px; padding:8px 20px; }
+  #lower[data-d="5"] .cmp { grid-column:1; } #lower[data-d="5"] .dv { grid-column:2; }
+  #lower[data-d="5"] .lwt { grid-column:1/-1; flex-direction:row; gap:18px; padding:10px 20px; }
+  #lower[data-d="5"] .t1 { grid-row:2; background:linear-gradient(90deg, var(--c1), color-mix(in srgb, var(--c1) 75%, #000)); }
+  #lower[data-d="5"] .t2 { grid-row:3; background:linear-gradient(90deg, var(--c2), color-mix(in srgb, var(--c2) 75%, #000)); }
+  #lower[data-d="5"] .esc { width:58px; height:58px; border:3px solid #fff; }
+  #lower[data-d="5"] .nm { font-size:34px; font-weight:700; text-transform:none; }
+  #lower[data-d="5"] .lwpie { display:block; width:620px; background:#111; color:#ccc; font-size:16px; letter-spacing:5px; padding:6px 20px; text-transform:uppercase; }
+  #lower[data-d="5"] .lwpie:empty { display:none; }
+  #lower[data-d="5"].in { animation-name:lwInIzq; }
+  @keyframes lwInIzq { from { transform:translateX(-760px); opacity:0 } to { transform:none; opacity:1 } }
+  /* 6 · Cinta con logo PVA */
+  #lower[data-d="6"] .lwbar { width:1920px; height:90px; background:linear-gradient(90deg, transparent, var(--dark) 12%, var(--dark) 88%, transparent); }
+  #lower[data-d="6"] .lwt { flex:1; flex-direction:row; }
+  #lower[data-d="6"] .t1 { flex-direction:row-reverse; }
+  #lower[data-d="6"] .esc { width:104px; height:104px; background:#fff; border:5px solid var(--accent); }
+  #lower[data-d="6"] .nm { font-size:40px; }
+  #lower[data-d="6"] .vs { width:88px; height:88px; margin:0 14px; border-radius:50%; background:var(--accent); color:var(--dark); display:flex; align-items:center; justify-content:center; font-size:34px; }
+  #lower[data-d="6"] .cmp, #lower[data-d="6"] .dv { position:absolute; left:50%; transform:translateX(-50%); z-index:1; font-size:20px; padding:2px 30px; }
+  #lower[data-d="6"] .cmp { bottom:calc(100% - 12px); background:var(--accent); color:var(--ink); border-radius:16px 16px 0 0; }
+  #lower[data-d="6"] .dv { top:calc(100% - 12px); background:var(--main); color:#fff; border-radius:0 0 16px 16px; }
+  #lower[data-d="6"] .lwpva { display:block; position:absolute; right:110px; top:50%; transform:translateY(-50%); height:64px; width:auto; }
+  #lower[data-d="6"].in { animation-name:lwInCinta; }
+  @keyframes lwInCinta { from { clip-path:inset(0 50%); opacity:0 } to { clip-path:inset(-60px 0); opacity:1 } }

@@ -6,7 +6,7 @@
   import { pre, presionar, alAire, cuenta } from '../panel/previsualizacion.svelte';
   const S = $derived(estado());
   const clase = (id: string) => 'grow' + (S ? (alAire(S, id) ? ' on' : ' off') : '') + (pre.id === id ? ' pv' : '');
-  const SIMPLES = [['tBug', 'Marcador'], ['tIntro', 'Presentación'], ['tHalf', 'Entretiempo'], ['tResult', 'Resultado'], ['tPens', 'Penales']] as const;
+  const SIMPLES = [['tBug', 'Marcador'], ['tIntro', 'Presentación'], ['tHalf', 'Entretiempo'], ['tResult', 'Resultado'], ['tPens', 'Penales'], ['tLower', 'Lower']] as const;
   const POR_EQUIPO = [['tLu', 'Formación'], ['tHg', 'Holograma'], ['tChM', '🏆 Campeón']] as const;
 </script>
 

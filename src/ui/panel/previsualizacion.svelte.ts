@@ -7,10 +7,10 @@ import { panel } from './contexto.svelte';
 type Clave = keyof EnPantalla;
 /** Qué cambia cada botón: un gráfico, o un gráfico de un equipo. */
 export const BOTONES: Record<string, Clave | [Clave, Lado]> = {
-  tBug: 'bug', tIntro: 'intro', tHalf: 'half', tResult: 'result', tPens: 'pens',
+  tBug: 'bug', tIntro: 'intro', tHalf: 'half', tResult: 'result', tPens: 'pens', tLower: 'lower',
   tLu1: ['lineup', 1], tLu2: ['lineup', 2], tHg1: ['holo', 1], tHg2: ['holo', 2], tChM1: ['champ', 1], tChM2: ['champ', 2],
 };
-const NOMBRES: Record<string, string> = { bug: 'Marcador', intro: 'Presentación', half: 'Entretiempo', result: 'Resultado', pens: 'Penales', lineup: 'Formación', holo: 'Holograma', champ: 'Campeón' };
+const NOMBRES: Record<string, string> = { bug: 'Marcador', intro: 'Presentación', lower: 'Lower', half: 'Entretiempo', result: 'Resultado', pens: 'Penales', lineup: 'Formación', holo: 'Holograma', champ: 'Campeón' };
 export const ESPERA_MS = 10000;
 
 /** Botón preparado (1er toque) y cuándo. */

@@ -45,6 +45,7 @@ export const TECLAS: readonly { id: string; txt: string; equipo?: Lado }[] = [
   { id: 'tResult', txt: 'Resultado' },
   { id: 'tHalf', txt: 'Entretiempo' },
   { id: 'tPens', txt: 'Penales' },
+  { id: 'tLower', txt: 'Lower' },
   { id: 'tLu1', txt: 'Formación', equipo: 1 },
   { id: 'tLu2', txt: 'Formación', equipo: 2 },
   { id: 'tHg1', txt: 'Holograma', equipo: 1 },
@@ -61,7 +62,7 @@ export function sacarTodo(): void {
   const c = panel(); if (!c) return;
   const habia = Object.keys(BOTONES).some(id => id !== 'tBug' && alAire(c.S, id));
   cancelarPrevio();
-  conDeshacer('Sacar todo', () => cambiar(S => { if (!habia) return false; S.show = Object.assign({}, S.show, { intro: false, half: false, result: false, pens: false, lineup: 0, holo: 0, champ: 0 }); }));
+  conDeshacer('Sacar todo', () => cambiar(S => { if (!habia) return false; S.show = Object.assign({}, S.show, { intro: false, half: false, result: false, pens: false, lineup: 0, holo: 0, champ: 0, lower: false }); }));
 }
 
 // ---- música ----

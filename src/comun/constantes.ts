@@ -2,7 +2,7 @@
 // Constantes: valores que nunca cambian mientras corre la aplicación.
 // =====================================================================================
 
-const STATE_VERSION = '20261217-31';   // debe coincidir con ?v= en control.html y overlay.html
+const STATE_VERSION = '20261218-32';   // debe coincidir con ?v= en control.html y overlay.html
 
 // ---- Servidores MQTT ----
 // Públicos (gratis, abiertos: cualquiera puede escuchar) y uno privado (EMQX Serverless, con usuario y clave).
@@ -72,7 +72,8 @@ const DEFAULT_STATE: Estado = {
   palette: 'ARFA', palettes: [],   // paleta activa y paletas guardadas por el usuario ({ n, main, dark, accent })
   sys: { purge: 0 },               // orden "borrar archivos guardados en OBS" (marca de tiempo)
   clock: { running: false, startedAt: 0, baseMs: 0 },
-  show: { bug: true, intro: false, result: false, half: false, pens: false, lineup: 0, holo: 0, champ: 0 },
+  show: { bug: true, intro: false, result: false, half: false, pens: false, lineup: 0, holo: 0, champ: 0, lower: false },
+  lower: { d: 1 },      // overlay inferior: diseño 1 y todo heredado
   lite: false,          // modo liviano: sin efectos continuos en holograma e hinchas
   lineupFans: true,     // hinchas animados junto a la formación
   lineupMode: 'list',   // 'list' = lista con posición · 'pitch' = cancha con esquema

@@ -4,7 +4,7 @@ import { cambiar, estado } from './contexto.svelte';
 import { ui, guardarUI } from '../estado.svelte';
 
 /** Subsecciones de cada partido (dentro de su fila). */
-const SUBSECCIONES = ['ptajustes', 'equipos', 'formaciones', 'holograma', 'textos', 'colores'] as const;
+const SUBSECCIONES = ['ptajustes', 'equipos', 'formaciones', 'holograma', 'textos', 'lower', 'colores'] as const;
 
 /** Fila abierta (= partido que se edita); '' = todas cerradas. Solo una a la vez. La primera vez, la del activo. */
 export const partidoAbierto = (): string => (ui.partidoEdit === undefined ? estado()?.partidoActivo || '' : (ui.partidoEdit as string) || '');

@@ -16,6 +16,7 @@
   import Formaciones from './Formaciones.svelte';
   import Holograma from './Holograma.svelte';
   import Textos from './Textos.svelte';
+  import Lower from './Lower.svelte';
   import Colores from './Colores.svelte';
   import { LADOS } from '../panel/util';
   const S = $derived(estado());
@@ -132,6 +133,7 @@
       {#if p.form !== false}<Seccion clave="formaciones" titulo="Formaciones" clase="wide"><Formaciones /></Seccion>{/if}
       {#if p.holo !== false}<Seccion clave="holograma" titulo="Holograma (camino a la final)" clase="wide"><Holograma /></Seccion>{/if}
       <Seccion clave="textos" titulo="Textos" clase="wide"><Textos /></Seccion>
+      <Seccion clave="lower" titulo="Lower (overlay inferior)" clase="wide"><Lower /></Seccion>
       <Seccion clave="colores" titulo="Colores" clase="wide"><Colores /></Seccion>
     </FilaPlegable>
   {/each}

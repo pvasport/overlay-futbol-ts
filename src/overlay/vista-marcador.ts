@@ -52,6 +52,7 @@ function render(fresh?: boolean) {
   safe(() => renderHolo(P));
   safe(syncPlayer);
   safe(tandaSync);
+  safe(lowerSync);
   safe(() => {
     const ad = $('added'), was = P ? P.added : 0;
     if (S!.added > 0) { ad.textContent = '+' + S!.added; if (!(was > 0)) { ad.classList.remove('hidden', 'show'); void ad.offsetWidth; ad.classList.add('show'); } }

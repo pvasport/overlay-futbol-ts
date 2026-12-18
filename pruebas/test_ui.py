@@ -16,7 +16,7 @@ async def main():
         tabs=await cp.eval_on_selector_all('.tabs [data-tab]','es=>es.map(e=>e.textContent.trim())')
         ok('6 pestañas en orden (con Biblioteca)', tabs==['📋 Pre-partido','🔴 Durante el partido','📺 Tanda','🎵 Música','📚 Biblioteca','⚙️ Sistema'], tabs)
         secs=await cp.eval_on_selector_all('.tabpanel','ps=>ps.map(p=>[p.dataset.panel,[...p.querySelectorAll("section")].map(s=>s.dataset.sec)])')
-        ok('Secciones por pestaña', secs==[['pre',['partidos','ptajustes','equipos','formaciones','holograma','textos','colores']],['live',['mostrar','marcador','crono','goles','penales','campeon']],['tanda',['tandas','tanda']],['musica',['musica']],['bib',['biblogos','biblogostor','bibdatos','bibimgs','bibvideos','bibtpl']],['sys',['diseno','conexion','sala','respaldo','rendimiento']]], secs)
+        ok('Secciones por pestaña', secs==[['pre',['partidos','ptajustes','equipos','formaciones','holograma','textos','lower','colores']],['live',['mostrar','marcador','crono','goles','penales','campeon']],['tanda',['tandas','tanda']],['musica',['musica']],['bib',['biblogos','biblogostor','bibdatos','bibimgs','bibvideos','bibtpl']],['sys',['diseno','conexion','sala','respaldo','rendimiento']]], secs)
         ok('Primera vez: pestaña Pre-partido', await cp.is_visible('#ro1') and not await cp.is_visible('[data-goal="1"]') and 'on' in await cp.get_attribute('[data-tab="pre"]','class'))
         pv=await cp.eval_on_selector('#pv','e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]}')
         ok('Vista previa arriba a la derecha', pv[0]>1000 and pv[1]<160 and 380<pv[2]<450 and abs(pv[3]-pv[2]*9/16)<3, pv)
