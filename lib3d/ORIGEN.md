@@ -8,7 +8,7 @@ Copias de **three.js r160** (paquete npm `three@0.160.0`), verificadas el 2026-1
 | GLTFLoader.js | examples/jsm/loaders/GLTFLoader.js | solo las rutas de `import` (líneas 67–68) | 95704824dd747f9c6c114931414a932575348dd4c496351f7639aa2afe3ec360 |
 | BufferGeometryUtils.js | examples/jsm/utils/BufferGeometryUtils.js | solo la ruta de `import` (línea 12) | b724892ed90fe1bddddf8d23bd68d6975a738805f55c82fe488098a5d8040352 |
 
-Propios del proyecto: `player3d.js` (7976e3f4…) y `jugador.glb` (62d856cd…).
+Propios del proyecto: `player3d.js` (8d74e6d6…) y `jugador.glb` (745644a7…, animaciones de Mixamo: Offensive Idle, Kick Up Soccerball, Receive Soccerball y Victory).
 
 Para revisar: `npm pack three@0.160.0`, descomprimir y comparar con `sha256sum` / `diff`.
 La prueba `pruebas/test_seguridad.py` comprueba estas sumas en cada batería.

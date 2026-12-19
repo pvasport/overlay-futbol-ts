@@ -313,3 +313,8 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - 10 plantillas de jugador (img/jugadores: N.webp sin fondo, generadas con IA en Canva; Nm.webp con las zonas cuerpo / cuello y puños), giradas de lado y mirando a cámara.
 - Formaciones → "Foto de jugador", por equipo (se guarda por su nombre en los logos de la sala: `cam:<NOMBRE>`, auspiciador `aus:<NOMBRE>`): diseño (sin foto, 1 Lateral, 2 Al otro lado, 4 Cancha + halo, 6 Panel de color), rostro 1–10 o al azar (fijo por partido), camiseta (colores sacados del logo o propios con ↺, liso / líneas / franjas / mitades / banda, escudo y auspiciador opcional) y vista previa.
 - El panel arma la imagen (src/ui/panel/camiseta.ts: la tela toma la luz y las sombras de la foto; fondo del diseño y bordes difuminados) y la deja en `fj1`/`fj2` (diseño en `fjd1`/`fjd2`); el overlay solo la muestra y corre la tarjeta al otro lado. Panel: presupuesto 145 → 150 KB.
+
+## Jugador 3D con pelota (20261219-35)
+- `lib3d/jugador.glb`: el mismo personaje con 4 animaciones de Mixamo: espera (Offensive Idle), recepción (Receive Soccerball, sin la carrera inicial y en el lugar), dominadas (Kick Up Soccerball) y celebración (Victory). 13,4 → 13,9 MB.
+- `lib3d/player3d.js`: secuencia general en vez de "espera + celebración": recibe un pase → conduce → 3 dominadas (la última manda la pelota fuera de cuadro) → celebra sin pelota → vuelve a empezar.
+- Pelota dibujada en el código (sin archivos): pase y dominadas guionados con los puntos medidos del pie al cargar; al conducirla, física simple (gravedad, piso, roce y empuje de pies y canillas) sin alejarse del jugador. Respeta el portal de entrada/salida y el modo liviano (sin sombra).

@@ -1,4 +1,5 @@
 // Jugador 3D (Mixamo) junto al holograma. Se carga solo cuando se usa.
+// Pelota dibujada aquí: llega con un pase, se conduce (física simple con los pies) y hace dominadas.
 // API: P3D.set({ team, kit, crest, side, lite, verde })  ·  team 0 = ocultar
 import * as THREE from './three.module.min.js';
 import { GLTFLoader } from './GLTFLoader.js';
@@ -86,18 +87,113 @@ function applyKit(kit, src) {
   crest.visible = !!src && !!crestMat.map;
 }
 
-// animaciones: espera y celebración cada pocos segundos
+// animaciones: espera (Offensive Idle) y, cada pocos segundos, recepción → dominadas → celebración
 const mixer = new THREE.AnimationMixer(model), acts = {};
 for (const c of gltf.animations) acts[c.name] = mixer.clipAction(c);
-let cur = 'idle', T = 0, nextCele = 2.5;
-acts.idle.play();
+const SEQ = ['receive', 'kick', 'victory'], KICKS = 3;
+let cur = 'idle', T = 0, paso = 0, nextAt = 2.8, pend = null;
 function go(name, fade = .5) {
   const a = acts[name], b = acts[cur];
-  a.reset(); a.setLoop(name === 'idle' ? THREE.LoopRepeat : THREE.LoopOnce); a.clampWhenFinished = true; a.play();
+  a.reset(); a.setLoop(THREE.LoopRepeat, name === 'idle' ? Infinity : name === 'kick' ? KICKS : 1); a.clampWhenFinished = true; a.play();
   if (b && b !== a) a.crossFadeFrom(b, fade, true);
   cur = name;
 }
-mixer.addEventListener('finished', e => { if (e.action === acts.victory) { go('idle', .5); nextCele = T + 5.5; } });
+mixer.addEventListener('finished', () => { if (cur !== 'idle') { go('idle', .5); nextAt = T + 3.5; } });
+
+// pelota: dibujada aquí (sin archivos), en el espacio del modelo (cm)
+const R = 11, G = 980, v3 = () => new THREE.Vector3();
+const ball = (() => {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const x = c.getContext('2d'); x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, 512, 256); x.fillStyle = '#151515';
+  const f = (1 + Math.sqrt(5)) / 2;
+  for (const [a, b, d] of [[0, 1, f], [0, -1, f], [0, 1, -f], [0, -1, -f], [1, f, 0], [-1, f, 0], [1, -f, 0], [-1, -f, 0], [f, 0, 1], [-f, 0, 1], [f, 0, -1], [-f, 0, -1]]) {
+    const n = Math.hypot(a, b, d), lat = Math.asin(b / n), lon = Math.atan2(a, d);
+    for (const off of [-2 * Math.PI, 0, 2 * Math.PI]) {   // pentágonos (también al cruzar el borde de la textura)
+      const cx = (lon + off + Math.PI) / (2 * Math.PI) * 512, cy = (Math.PI / 2 - lat) / Math.PI * 256, rx = 26 / Math.max(.25, Math.cos(lat)), ry = 26;
+      x.beginPath(); for (let i = 0; i < 5; i++) { const t = i * 2 * Math.PI / 5 - Math.PI / 2; x.lineTo(cx + rx * Math.cos(t), cy + ry * Math.sin(t)); } x.fill();
+    }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(R, 24, 16), new THREE.MeshStandardMaterial({ map: t, roughness: .45, clippingPlanes: [clip] }));
+  m.castShadow = true; m.frustumCulled = false; m.visible = false; model.add(m); return m;
+})();
+const B = { st: 'off', p: v3(), v: v3(), t0: 0, a: v3(), b: v3(), rep: 0, kt: 0 };
+const bone = re => { let r; model.traverse(o => { if (!r && o.isBone && re.test(o.name)) r = o; }); return r; };
+const hips = bone(/Hips$/), toeL = bone(/LeftToeBase$/);
+const SEGS = ['Left', 'Right'].flatMap(l => [[l + 'Leg$', l + 'Foot$', 6], [l + 'Foot$', l + 'ToeBase$', 5], [l + 'ToeBase$', l + 'Toe_End$', 4]])
+  .map(([a, b, r]) => ({ a: bone(new RegExp(a)), b: bone(new RegExp(b)), r, pa: v3(), pb: v3(), va: v3(), vb: v3() })).filter(s => s.a && s.b);
+const pos = (o, out) => model.worldToLocal(o.getWorldPosition(out));
+const ON = new THREE.Vector3(0, 14, 3);   // pelota sobre el empeine
+// puntos clave de cada animación (se miden una vez, al cargar)
+function medir(name, ts) {
+  const a = acts[name]; a.reset().play(); const out = ts.map(t => { mixer.setTime(t); model.updateMatrixWorld(true); return pos(toeL, v3()).add(ON); });
+  a.stop(); return out;
+}
+const [K05, K07, K113, K12, K127] = medir('kick', [.533, .7, 1.133, 1.2, 1.267]);
+const [RC] = medir('receive', [.333]);
+const K0 = new THREE.Vector3(K05.x, R, K05.z);
+const G127 = new THREE.Vector3(K127.x, R, K127.z + 8);
+mixer.setTime(0); acts.idle.play();
+
+const lerpV = (out, a, b, k) => out.copy(a).lerp(b, k), ss = k => k * k * (3 - 2 * k);
+function vuelo(out, a, b, t0, t1, t) { const u = Math.min(1, Math.max(0, (t - t0) / (t1 - t0))); lerpV(out, a, b, u); out.y += G / 2 * (t - t0) * (t1 - t); return out; }
+function lanzar(st, desde, hasta, dur) { B.st = st; B.a.copy(desde); B.b.copy(hasta); B.t0 = T; B.kt = dur; B.p.copy(desde); ball.visible = true; }
+const tmp = v3(), q = v3(), n = v3(), prev = v3();
+const segsAhora = () => { for (const s of SEGS) { pos(s.a, s.pa); pos(s.b, s.pb); s.va.set(0, 0, 0); s.vb.set(0, 0, 0); } };
+function fisica(dt, libre) {
+  for (const s of SEGS) { pos(s.a, tmp); s.va.subVectors(tmp, s.pa).divideScalar(dt || 1); s.pa.copy(tmp); pos(s.b, tmp); s.vb.subVectors(tmp, s.pb).divideScalar(dt || 1); s.pb.copy(tmp); }
+  const h = dt / 4;
+  for (let i = 0; i < 4; i++) {
+    B.v.y -= G * h; B.p.addScaledVector(B.v, h);
+    for (const s of SEGS) {   // pies y canillas empujan la pelota
+      n.subVectors(s.pb, s.pa); const L2 = n.lengthSq(); const k = L2 ? Math.min(1, Math.max(0, tmp.subVectors(B.p, s.pa).dot(n) / L2)) : 0;
+      q.copy(s.pa).addScaledVector(n, k); n.subVectors(B.p, q); const d = n.length(), m = R + s.r;
+      if (d < m && d > 1e-4) {
+        n.divideScalar(d); B.p.copy(q).addScaledVector(n, m);
+        const rel = tmp.copy(B.v).sub(lerpV(q, s.va, s.vb, k)).dot(n); if (rel < 0) B.v.addScaledVector(n, -1.3 * rel);
+      }
+    }
+    if (B.p.y < R) { B.p.y = R; B.v.y = B.v.y < -60 ? -B.v.y * .35 : 0; }
+    if (B.p.y <= R + .5) { const f = Math.exp(-2.2 * h); B.v.x *= f; B.v.z *= f; }
+    if (!libre) {   // no se aleja del jugador (como al conducirla)
+      pos(hips, tmp); tmp.y = B.p.y; n.subVectors(tmp, B.p); const d = n.length();
+      if (d > 45) B.v.addScaledVector(n.divideScalar(d), 900 * h * (d - 45) / 30);
+    }
+    const sp = B.v.length(); if (sp > 900) B.v.multiplyScalar(900 / sp);
+  }
+}
+function pelota(dt) {
+  if (B.st === 'off') return;
+  prev.copy(B.p); let t;
+  model.updateMatrixWorld(true);
+  if (B.st === 'pase') {   // llega por el aire desde fuera de cuadro hasta el empeine izquierdo
+    vuelo(B.p, B.a, B.b, B.t0, B.t0 + B.kt, T);
+    if (T >= B.t0 + B.kt) { B.st = 'pie'; B.v.set(0, 0, 0); segsAhora(); }
+  } else if (B.st === 'kick' && cur === 'kick') {
+    t = acts.kick.time; if (t < B.kt - .5) B.rep++; B.kt = t;
+    if (t < .533) lerpV(B.p, B.a, K0, ss(t / .533));
+    else if (t < .7) pos(toeL, B.p).add(ON);
+    else if (B.rep >= KICKS - 1) { B.st = 'lejos'; B.v.set(260, 520, 430); B.t0 = T; segsAhora(); }   // la última la manda fuera de cuadro
+    else if (t < 1.133) vuelo(B.p, K07, K113, .7, 1.133, t);
+    else if (t < 1.2) pos(toeL, B.p).add(ON);
+    else if (t < 1.267) { const u = (t - 1.2) / .067; lerpV(B.p, K12, G127, u); B.p.y = K12.y + (R - K12.y) * u * u; }
+    else lerpV(B.p, G127, K0, ss((t - 1.267) / .066));
+  } else {
+    if (B.st === 'kick') { B.st = 'pie'; segsAhora(); }
+    fisica(dt, B.st === 'lejos');
+    if (B.st === 'lejos' && T - B.t0 > 1.6) { B.st = 'off'; ball.visible = false; return; }
+  }
+  if (B.st !== 'pie' && B.st !== 'lejos') B.v.subVectors(B.p, prev).divideScalar(dt || 1);
+  ball.position.copy(B.p);
+  const vx = B.p.x - prev.x, vz = B.p.z - prev.z, d = Math.hypot(vx, vz);   // gira al rodar
+  if (d > 1e-3) ball.rotateOnWorldAxis(n.set(vz / d, 0, -vx / d), d / R);
+}
+function siguiente() {
+  const name = SEQ[paso++ % SEQ.length];
+  if (name === 'receive') { pos(hips, tmp); lanzar('pase', q.set(tmp.x - 330, 150, tmp.z + 190), RC, .63); pend = { at: T + .3, name }; nextAt = Infinity; return; }
+  if (name === 'kick') { if (B.st === 'off') return siguiente(); B.st = 'kick'; B.a.copy(B.p); B.rep = 0; B.kt = 0; }
+  go(name, .5); nextAt = Infinity;
+}
 
 // entrada: portal de luz cian (se materializa de abajo hacia arriba); la salida es la misma en reversa
 const ring = new THREE.Mesh(new THREE.RingGeometry(.32, .46, 64), new THREE.MeshBasicMaterial({ color: 0x5fe3ff, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -127,8 +223,9 @@ function loop(now) {
     if (prog >= 1) { prog = 1; dir = 0; }
     if (prog <= 0) { prog = 0; dir = 0; shown = { team: 0 }; reconcile(); }
   }
-  if (cur === 'idle' && T > nextCele && prog === 1) go('victory', .5);
-  mixer.update(dt); applyFx(prog);
+  if (cur === 'idle' && T > nextAt && prog === 1 && !pend) siguiente();
+  if (pend && T >= pend.at) { go(pend.name, .35); pend = null; }
+  mixer.update(dt); pelota(dt); applyFx(prog);
   renderer.render(scene, camera);
   if (prog === 0 && !dir && !shown.team) { running = false; cv.style.display = 'none'; return; }   // oculto: sin gastar GPU
   requestAnimationFrame(loop);
@@ -138,7 +235,7 @@ function reconcile() {
   if (shown.team && (!w.team || w.team !== shown.team || w.kit !== shown.kit)) { dir = -1; startLoop(); return; }   // primero sale
   if (!shown.team && w.team) {
     applyKit(w.kit, w.crest); place(w);
-    shown = { team: w.team, kit: w.kit }; prog = 0; dir = 1; delay = w.delay || 0; T = 0; nextCele = 2.8; go('idle', 0);
+    shown = { team: w.team, kit: w.kit }; prog = 0; dir = 1; delay = w.delay || 0; T = 0; nextAt = 2.8; paso = 0; pend = null; B.st = 'off'; ball.visible = false; go('idle', 0);
     cv.style.display = 'block'; startLoop(); return;
   }
   if (shown.team && w.team === shown.team) { applyKit(w.kit, w.crest); place(w); if (prog < 1 && dir <= 0) { dir = 1; startLoop(); } }
@@ -148,7 +245,7 @@ function place(w) {
   const lite = !!w.lite;
   shadowOn = !w.verde;
   renderer.shadowMap.enabled = !lite;
-  key.castShadow = !lite;
+  key.castShadow = !lite; ball.castShadow = !lite;
   const dpr = lite ? 1 : Math.min(window.devicePixelRatio || 1, 2);
   if (renderer.getPixelRatio() !== dpr || cv.width !== Math.round(W * dpr)) { renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); }
 }
@@ -156,7 +253,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setS
 
 export const P3D = {
   set(w) { want = { ...w }; reconcile(); },
-  state: () => ({ shown: shown.team, kit: shown.kit, prog, dir, anim: cur, left: cv.style.left, display: cv.style.display, crest: crest.visible, shirt: '#' + mats.shirt.color.getHexString() })
+  state: () => ({ shown: shown.team, kit: shown.kit, prog, dir, anim: cur, ball: B.st, left: cv.style.left, display: cv.style.display, crest: crest.visible, shirt: '#' + mats.shirt.color.getHexString() })
 };
 window.P3D = P3D;
 window.P3D_STATUS = 'listo';
