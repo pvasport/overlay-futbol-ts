@@ -32,15 +32,7 @@ export function rostroDe(cam: FotoEquipo, partido: string, nombre: string): numb
   return h % ROSTROS + 1;
 }
 
-const imagenes = new Map<string, Promise<HTMLImageElement>>();
-function cargar(src: string): Promise<HTMLImageElement> {
-  let p = imagenes.get(src);
-  if (!p) {
-    p = new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error('imagen')); i.src = src; });
-    imagenes.set(src, p); p.catch(() => imagenes.delete(src));
-  }
-  return p;
-}
+const cargar = cargarImagen;
 const lienzo = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
 /** Dos colores del logo (src/comun/colores.ts). */

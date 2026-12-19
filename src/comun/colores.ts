@@ -36,6 +36,16 @@ function colores3dFinales(x: Colores3D, logo: readonly [string, string]): Colore
   return { c1, c2: x.c2 || logo[1] || '#FFFFFF', c3: x.c3 || colSombra(c1, .55), g: x.g, a: x.a };
 }
 
+const colImagenes = new Map<string, Promise<HTMLImageElement>>();
+/** Imagen cargada (una vez por dirección; si falla, se vuelve a intentar la próxima vez). */
+function cargarImagen(src: string): Promise<HTMLImageElement> {
+  let p = colImagenes.get(src);
+  if (!p) {
+    p = new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error('imagen')); i.src = src; });
+    colImagenes.set(src, p); p.catch(() => colImagenes.delete(src));
+  }
+  return p;
+}
 const colDeLogos = new Map<string, Promise<[string, string]>>();
 /** Dos colores del logo: el tono que más aparece (saturado) y el siguiente de otro tono; si no hay, blanco o negro
  *  (el que contraste). Se calcula una vez por logo. */
@@ -47,7 +57,7 @@ function coloresDelLogo(src: string): Promise<[string, string]> {
   return p;
 }
 async function colLeerLogo(src: string): Promise<[string, string] | null> {
-  const im = await new Promise<HTMLImageElement>((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error('imagen')); i.src = src; });
+  const im = await cargarImagen(src);
   const cv = document.createElement('canvas'); cv.width = cv.height = 48;
   const g = cv.getContext('2d', { willReadFrequently: true }); if (!g) return null;
   g.drawImage(im, 0, 0, 48, 48);

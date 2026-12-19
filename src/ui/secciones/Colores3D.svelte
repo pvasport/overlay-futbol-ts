@@ -25,13 +25,11 @@
   }
   const CAMPOS = [['c1', 'Camiseta'], ['c2', 'Detalles (cuello y puños)'], ['c3', 'Short y medias']] as const;
   const DIRS = [[0, '⬇ Vertical'], [90, '➡ Horizontal'], [45, '↘ Diagonal'], [135, '↗ Diagonal']] as const;
-  const RAPIDOS = [['ANFA Quillota', { c1: '#2F62D0', c2: '#F2DA45', c3: '#1B3F93' }], ['Los Placeres', { c1: '#FFD21F', c2: '#1E8E3E', c3: '#1E8E3E' }]] as const;
 </script>
 
 {#if x && fin}
   <div class="c3d fjcfg" data-c3d={n}>
     <div class="fjc"><span class="ol">Colores del jugador 3D</span>
-      {#each RAPIDOS as [t, p] (t)}<button class="mini" data-c3dpre={t + '-' + n} onclick={() => { malo = {}; guardar({ ...p }); }}>{t}</button>{/each}
       {#if x.c1 || x.c2 || x.c3}<button class="mini" title="Volver a los colores del logo" data-c3dlogo={n} onclick={() => { malo = {}; guardar({ c1: '', c2: '', c3: '' }); }}>↺ Del logo</button>{/if}</div>
     {#each CAMPOS as [k, t] (k)}
       <label class="fjc c3dlbl">{t}{#if !x[k]}<small>{k === 'c3' ? 'según la camiseta' : 'del logo'}</small>{/if}
