@@ -59,6 +59,9 @@ async def main():
         op=await ov.eval_on_selector_all('#hg .hg-rw','es=>es.map(e=>getComputedStyle(e).opacity)')
         ok('Cambios en vivo no hacen parpadear el holograma', op and all(x=='1' for x in op), op)
         await cp.click('[data-hgpos="center"]'); await w(1200); C=await bb()
+        for _ in range(10):   # en un computador lento el panel puede seguir deslizándose
+            if abs((C[0]+C[1])/2-960)<30: break
+            await w(300); C=await bb()
         ok('Posición centro', abs((C[0]+C[1])/2-960)<30, C)
         await cp.click('[data-hgpos="left"]'); await w(1200)
         ok('Marcador no tapado por el holograma', (await bb())[0]>=0 and (await ov.eval_on_selector('#hg .hg-panel','e=>e.getBoundingClientRect().top'))>180)
