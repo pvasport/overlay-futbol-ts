@@ -11,7 +11,7 @@ export const ROSTROS = PLANT.length;
 export const FJ_DISENOS: readonly (readonly [number, string])[] = [[0, 'Sin foto'], [1, '1 · Lateral'], [2, '2 · Al otro lado'], [4, '4 · Cancha + halo'], [6, '6 · Panel de color']];
 export const FJ_PATRONES: readonly (readonly [string, string])[] = [['liso', 'Liso'], ['lineas', 'Líneas finas'], ['franjas', 'Franjas'], ['mitades', 'Mitades'], ['banda', 'Banda']];
 
-export const claveEq = (n: string): string => (n || '').trim().toLocaleUpperCase('es-CL');
+export const claveEq = claveEquipo;
 const HEX = /^#[0-9a-f]{6}$/i;
 /** Camiseta guardada de un equipo, siempre válida (sin guardar: sin foto, rostro al azar, colores del logo, lisa, con escudo). */
 export function camDe(L: Logos, nombre: string): FotoEquipo {
@@ -42,33 +42,9 @@ function cargar(src: string): Promise<HTMLImageElement> {
   return p;
 }
 const lienzo = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const rgb = (c: string) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-const hex = (v: number[]) => '#' + v.map(x => Math.round(x).toString(16).padStart(2, '0')).join('').toUpperCase();
-const luz = (c: string) => { const [r, g, b] = rgb(c); return .299 * r + .587 * g + .114 * b; };
 
-/** Dos colores del logo: el tono que más aparece (saturado) y el siguiente de otro tono; si no hay, blanco o negro (el que contraste). */
-export async function coloresLogo(src: string): Promise<[string, string]> {
-  const def: [string, string] = ['#1E4FB8', '#FFFFFF'];
-  if (!src) return def;
-  try {
-    const im = await cargar(src), cv = lienzo(48, 48), g = cv.getContext('2d', { willReadFrequently: true })!;
-    g.drawImage(im, 0, 0, 48, 48);
-    const d = g.getImageData(0, 0, 48, 48).data, cubos: number[][][] = Array.from({ length: 12 }, () => []);
-    let n = 0;
-    for (let i = 0; i < d.length; i += 4) {
-      const r = d[i], gg = d[i + 1], b = d[i + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
-      if (d[i + 3] < 200 || !mx || (mx - mn) / mx < .35 || mx < 50) continue;
-      const dl = mx - mn; let h = mx === r ? (gg - b) / dl : mx === gg ? 2 + (b - r) / dl : 4 + (r - gg) / dl; h = (h * 60 + 360) % 360;
-      cubos[Math.floor(h / 30) % 12].push([r, gg, b]); n++;
-    }
-    const orden = cubos.map((c, k) => ({ k, c })).filter(x => x.c.length).sort((a, b) => b.c.length - a.c.length);
-    if (!orden.length) return def;
-    const mediana = (c: number[][]) => [0, 1, 2].map(j => c.map(p => p[j]).sort((a, b) => a - b)[c.length >> 1]);
-    const c1 = hex(mediana(orden[0].c));
-    const otro = orden.slice(1).find(x => { const dk = Math.abs(x.k - orden[0].k); return Math.min(dk, 12 - dk) >= 2 && x.c.length > n * .08; });
-    return [c1, otro ? hex(mediana(otro.c)) : luz(c1) < 150 ? '#FFFFFF' : '#111111'];
-  } catch { return def; }
-}
+/** Dos colores del logo (src/comun/colores.ts). */
+export const coloresLogo = coloresDelLogo;
 
 export interface PedidoFoto { rostro: number; d: number; c1: string; c2: string; pat: string; escudo: string; aus: string; lg: AjusteLogo; au: AjusteLogo }
 
@@ -112,7 +88,7 @@ export async function armarFoto(p: PedidoFoto): Promise<string> {
   const T = tela(w, h, vx, vy, p, esp, p.escudo ? escudo : null, aus).getContext('2d')!.getImageData(0, 0, w, h).data;
   const sol = lienzo(w, h), gs = sol.getContext('2d', { willReadFrequently: true })!;   // logos sólidos: sin sombras
   logos(gs, vx, vy, p, esp, p.escudo ? escudo : null, aus, false);
-  const SL = gs.getImageData(0, 0, w, h).data, [r2, g2, b2] = rgb(p.c2);
+  const SL = gs.getImageData(0, 0, w, h).data, [r2, g2, b2] = colRgb(p.c2);
   for (let i = 0; i < d.length; i += 4) {   // la tela toma la luz y las sombras de la foto; los sólidos van encima (solo sobre la tela)
     const cu = M[i] / 255, ri = M[i + 1] / 255, m = Math.min(1, cu + ri); if (!m) continue;
     const s = Math.pow(Math.min(1.25, (d[i] + d[i + 1] + d[i + 2]) / 3 / ref), 1.15), q = cu / m, a = SL[i + 3] / 255 * cu;
@@ -123,7 +99,7 @@ export async function armarFoto(p: PedidoFoto): Promise<string> {
   }
   const per2 = lienzo(w, h); per2.getContext('2d')!.putImageData(P, 0, 0);
   // fondo del diseño, jugador y bordes difuminados (abajo = cintura, y hacia afuera de la pantalla)
-  const out = lienzo(w, h), g = out.getContext('2d')!, [r1, g1, b1] = rgb(p.c1), col = (a: number) => `rgba(${r1},${g1},${b1},${a})`;
+  const out = lienzo(w, h), g = out.getContext('2d')!, [r1, g1, b1] = colRgb(p.c1), col = (a: number) => `rgba(${r1},${g1},${b1},${a})`;
   if (p.d === 6) {
     const pn = lienzo(w, h), q = pn.getContext('2d')!, gr = q.createLinearGradient(0, h * .15, 0, h), bo = q.createLinearGradient(0, 0, w, 0);
     gr.addColorStop(0, col(0)); gr.addColorStop(.45, col(.85)); gr.addColorStop(1, col(.95)); q.fillStyle = gr; q.fillRect(0, 0, w, h);

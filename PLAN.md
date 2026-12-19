@@ -320,3 +320,10 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - Pelota dibujada en el código (sin archivos): pase y dominadas guionados con los puntos medidos del pie al cargar; al conducirla, física simple (gravedad, piso, roce y empuje de pies y canillas) sin alejarse del jugador. Respeta el portal de entrada/salida y el modo liviano (sin sombra).
 ## Foto de jugador: escudo y auspiciador ajustables (20261219-36)
 - Por equipo y por separado para el escudo y el auspiciador: "Estampado en la tela" (toma pliegues y sombras; si no, va sólido encima), transparencia 0–70 % (por omisión estampado y 15 %), corrimiento horizontal y vertical, tamaño 50–200 % y ↺ "A su lugar". En el diseño 2 la posición se refleja sola.
+
+## Colores del jugador 3D por equipo (20261219-37)
+- Pre-partido → Equipos: "Colores del jugador 3D" con camiseta, detalles (cuello y puños) y short y medias; cada uno con selector o escrito (#RRGGBB, #RGB, R,G,B o rgb(R,G,B); lo inválido avisa y no se guarda), botones rápidos (ANFA Quillota, Los Placeres), ↺ Del logo y degradado de la camiseta (vertical, horizontal, dos diagonales o ángulo libre).
+- Se guardan por el nombre del equipo en `L['c3d:' + NOMBRE]` (viajan con los logos y sirven en todos sus partidos); lo que no se define sale del logo.
+- `src/comun/colores.ts`: lectura de colores escritos, colores del logo (antes en `src/ui/panel/camiseta.ts`, ahora compartido con el overlay) y colores 3D de un equipo.
+- `lib3d/player3d.js`: sin los dos kits fijos ni la cruz de Quillota; los colores cambian en el lugar (el jugador no sale y vuelve a entrar).
+- El selector de 2 opciones queda solo para Campeón, Penales y Formación ("Colores de Campeón, Penales y Formación").

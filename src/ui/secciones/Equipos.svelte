@@ -1,8 +1,9 @@
-<!-- Sección "Equipos": nombre, abreviatura, logo y colores 3D de cada equipo (heredado de la biblioteca de equipos); intercambiar local / visita. -->
+<!-- Sección "Equipos": nombre, abreviatura, logo, colores de Campeón/Penales/Formación y del jugador 3D de cada equipo (heredado de la biblioteca de equipos); intercambiar local / visita. -->
 <script lang="ts">
   import { edicion as estado, seguir, cambiarEdicion as cambiar, panel, vistaPartido } from '../panel/contexto.svelte';
   import { LADOS } from '../panel/util';
   import Campo from '../componentes/Campo.svelte';
+  import Colores3D from './Colores3D.svelte';
   const S = $derived(estado());
   const logo = (n: Lado) => seguir(c => teamLogo(vistaPartido(c.S), c.L, n)) ?? undefined;
   /** Logos que puede usar un equipo (los de equipos y las asociaciones que también son equipo) y de dónde sale el de cada uno. */
@@ -39,7 +40,8 @@
         {#if bib?.sin.length}<optgroup label="Equipos sin asociación">{#each bib.sin as x (x.id)}<option value={x.id}>{x.n}</option>{/each}</optgroup>{/if}
         {#if bib?.asociaciones.length}<optgroup label="Asociaciones (también equipos)">{#each bib.asociaciones as x (x.id)}<option value={x.id}>{x.n}</option>{/each}</optgroup>{/if}
       </select><small class="lgorg" data-lgorg={n}>{origen(n)}</small></div>
-      <div class="fld"><label>Colores 3D (holograma, campeón, penales)</label><select data-kit={n} value={S ? (n === 1 ? S.team1 : S.team2).kit || 'qui' : 'qui'} onchange={e => { const v = e.currentTarget.value; cambiar(S => { (n === 1 ? S.team1 : S.team2).kit = v; }); }}>{#each KITS as [v, txt] (v)}<option value={v}>{txt}</option>{/each}</select></div>
+      <div class="fld"><label>Colores de Campeón, Penales y Formación</label><select data-kit={n} value={S ? (n === 1 ? S.team1 : S.team2).kit || 'qui' : 'qui'} onchange={e => { const v = e.currentTarget.value; cambiar(S => { (n === 1 ? S.team1 : S.team2).kit = v; }); }}>{#each KITS as [v, txt] (v)}<option value={v}>{txt}</option>{/each}</select></div>
+      <Colores3D {n} />
     </div>
   </div>
 {/snippet}

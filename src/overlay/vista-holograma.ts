@@ -34,10 +34,16 @@ function fillHolo(n: number) {
   }).join('');
 }
 // ---------- jugador 3D junto al holograma (módulo aparte, se carga solo al usarlo) ----------
-let p3dW: { team: number; kit?: string; [k: string]: unknown } = { team: 0 }, p3dLoad: Promise<unknown> | null = null;
+let p3dW: { team: number; [k: string]: unknown } = { team: 0 }, p3dLoad: Promise<unknown> | null = null;
+/** Colores sacados de cada logo (por logo), para lo que el equipo no definió. */
+const p3dLogo = new Map<string, readonly [string, string]>();
 function syncPlayer() {
   const n = S!.show.holo || 0, on = !!n && S!.holoPlayer !== false;
-  p3dW = on ? { team: n, kit: eqS(n).kit || (n === 1 ? 'qui' : 'aflp'), crest: teamLogo(S, L, n as Lado), side: S!.holoPos || 'left', lite: !!S!.lite, verde: VERDE, delay: .55 } : { team: 0 };
+  if (on) {
+    const x = colores3dDe(L, eqS(n).name), cr = teamLogo(S, L, n as Lado), a = p3dLogo.get(cr);
+    if (!a && !(x.c1 && x.c2)) coloresDelLogo(cr).then(v => { p3dLogo.set(cr, v); if (S) syncPlayer(); });
+    p3dW = { team: n, col: colores3dFinales(x, a || ['', '']), crest: cr, side: S!.holoPos || 'left', lite: !!S!.lite, verde: VERDE, delay: .55 };
+  } else p3dW = { team: 0 };
   if (window.P3D) { window.P3D.set(p3dW); return; }
   if (S!.holoPlayer === false || p3dLoad) return;
   if (on) loadPlayer();

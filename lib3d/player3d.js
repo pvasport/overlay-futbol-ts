@@ -1,13 +1,9 @@
 // Jugador 3D (Mixamo) junto al holograma. Se carga solo cuando se usa.
 // Pelota dibujada aquí: llega con un pase, se conduce (física simple con los pies) y hace dominadas.
-// API: P3D.set({ team, kit, crest, side, lite, verde })  ·  team 0 = ocultar
+// API: P3D.set({ team, col: { c1 camiseta, c2 detalles, c3 short y medias, g degradado, a ángulo }, crest, side, lite, verde })  ·  team 0 = ocultar
 import * as THREE from './three.module.min.js';
 import { GLTFLoader } from './GLTFLoader.js';
 
-const KITS = {
-  qui:  { shirt: 0x2f62d0, trim: 0xf2da45, shorts: 0x1b3f93, socks: 0xf2da45, cross: 1 },
-  aflp: { shirt: 0xffd21f, trim: 0x1e8e3e, shorts: 0x1e8e3e, socks: 0x1e8e3e, cross: 0 }
-};
 const W = 560, H = 800;              // tamaño del recuadro en el lienzo 1920×1080
 const SIDE_X = { left: 1110, center: 1460, right: 250 };   // según la posición del holograma (el jugador va en el espacio libre)
 
@@ -37,7 +33,7 @@ const rim2 = new THREE.DirectionalLight(0xfff1c8, 1.0); rim2.position.set(4, 1.5
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: .38 }));
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 99);
-const U = { uTrim: { value: new THREE.Color(0xf2da45) }, uCross: { value: 1 } };
+const U = { uC2: { value: new THREE.Color(0xffffff) }, uG: { value: 0 }, uDir: { value: new THREE.Vector2(0, -1) } };
 
 const root = new THREE.Group(); scene.add(root);
 const mats = {};
@@ -53,15 +49,13 @@ model.traverse(o => {
   o.material = m;
   if (/Shirt/.test(o.name)) {
     mats.shirt = m;
-    m.onBeforeCompile = sh => {   // cruz de Quillota pintada sobre la camiseta
-      sh.uniforms.uTrim = U.uTrim; sh.uniforms.uCross = U.uCross;
+    m.onBeforeCompile = sh => {   // camiseta: color o degradado hacia los detalles, más cuello y puños con el color de detalles
+      Object.assign(sh.uniforms, U);
       sh.vertexShader = 'varying vec3 vBind;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBind = position;');
-      sh.fragmentShader = 'varying vec3 vBind;\nuniform vec3 uTrim;\nuniform float uCross;\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );',
-        `float tor = 1.0 - smoothstep(18.0, 20.0, abs(vBind.x));
-         float v = (1.0 - smoothstep(4.2, 5.2, abs(vBind.x))) * step(96.0, vBind.y);
-         float h = 1.0 - smoothstep(3.6, 4.6, abs(vBind.y - 128.0));
-         float k = uCross * max(v, h * tor);
-         vec4 diffuseColor = vec4( mix(diffuse, uTrim, k), opacity );`);
+      sh.fragmentShader = 'varying vec3 vBind;\nuniform vec3 uC2;\nuniform float uG;\nuniform vec2 uDir;\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );',
+        `float t = clamp(dot(vBind.xy - vec2(0.0, 121.5), uDir) / (63.0 * abs(uDir.y) + 40.0 * abs(uDir.x)) + 0.5, 0.0, 1.0);
+         float det = max(smoothstep(149.0, 150.5, vBind.y) * (1.0 - smoothstep(10.0, 12.0, abs(vBind.x))), smoothstep(66.5, 67.5, abs(vBind.x)));
+         vec4 diffuseColor = vec4( mix(mix(diffuse, uC2, uG * t), uC2, det), opacity );`);
     };
   }
   if (/Shorts/.test(o.name)) mats.shorts = m;
@@ -79,10 +73,13 @@ if (spine) {
 }
 const texL = new THREE.TextureLoader();
 let crestSrc = '';
-function applyKit(kit, src) {
-  const K = KITS[kit] || KITS.qui;
-  mats.shirt.color.setHex(K.shirt); mats.shorts.color.setHex(K.shorts); mats.socks.color.setHex(K.socks);
-  U.uTrim.value.setHex(K.trim); U.uCross.value = K.cross;
+const HEX = /^#[0-9a-f]{6}$/i, hex = (c, def) => HEX.test(c || '') ? c : def;
+function applyKit(col, src) {
+  const c = col || {}, c1 = hex(c.c1, '#1E4FB8'), a = (+c.a || 0) * Math.PI / 180;
+  mats.shirt.color.set(c1); U.uC2.value.set(hex(c.c2, '#FFFFFF'));
+  const c3 = hex(c.c3, '#' + mats.shirt.color.clone().multiplyScalar(.3).getHexString());
+  mats.shorts.color.set(c3); mats.socks.color.set(c3);
+  U.uG.value = c.g ? 1 : 0; U.uDir.value.set(Math.sin(a), -Math.cos(a));
   if (src && src !== crestSrc) { crestSrc = src; texL.load(src, t => { t.colorSpace = THREE.SRGBColorSpace; crestMat.map = t; crestMat.needsUpdate = true; crest.visible = true; }, undefined, () => { crest.visible = false; }); }
   crest.visible = !!src && !!crestMat.map;
 }
@@ -232,13 +229,13 @@ function loop(now) {
 }
 function reconcile() {
   const w = want;
-  if (shown.team && (!w.team || w.team !== shown.team || w.kit !== shown.kit)) { dir = -1; startLoop(); return; }   // primero sale
+  if (shown.team && (!w.team || w.team !== shown.team)) { dir = -1; startLoop(); return; }   // primero sale (los colores cambian en el lugar)
   if (!shown.team && w.team) {
-    applyKit(w.kit, w.crest); place(w);
-    shown = { team: w.team, kit: w.kit }; prog = 0; dir = 1; delay = w.delay || 0; T = 0; nextAt = 2.8; paso = 0; pend = null; B.st = 'off'; ball.visible = false; go('idle', 0);
+    applyKit(w.col, w.crest); place(w);
+    shown = { team: w.team }; prog = 0; dir = 1; delay = w.delay || 0; T = 0; nextAt = 2.8; paso = 0; pend = null; B.st = 'off'; ball.visible = false; go('idle', 0);
     cv.style.display = 'block'; startLoop(); return;
   }
-  if (shown.team && w.team === shown.team) { applyKit(w.kit, w.crest); place(w); if (prog < 1 && dir <= 0) { dir = 1; startLoop(); } }
+  if (shown.team && w.team === shown.team) { applyKit(w.col, w.crest); place(w); if (prog < 1 && dir <= 0) { dir = 1; startLoop(); } }
 }
 function place(w) {
   cv.style.left = (SIDE_X[w.side] ?? SIDE_X.left) + 'px';
@@ -259,7 +256,7 @@ export const P3D = {
     if (name === 'kick' && B.st === 'off') { B.p.copy(K0); B.v.set(0, 0, 0); B.st = 'pie'; ball.visible = true; segsAhora(); }
     pend = null; paso = SEQ.indexOf(name); siguiente(); return true;
   },
-  state: () => ({ shown: shown.team, kit: shown.kit, prog, dir, anim: cur, ball: B.st, left: cv.style.left, display: cv.style.display, crest: crest.visible, shirt: '#' + mats.shirt.color.getHexString() })
+  state: () => ({ shown: shown.team, prog, dir, anim: cur, ball: B.st, left: cv.style.left, display: cv.style.display, crest: crest.visible, shirt: '#' + mats.shirt.color.getHexString(), det: '#' + U.uC2.value.getHexString(), shorts: '#' + mats.shorts.color.getHexString(), grad: U.uG.value ? Math.round(Math.atan2(U.uDir.value.x, -U.uDir.value.y) * 180 / Math.PI + 360) % 360 : -1 })
 };
 window.P3D = P3D;
 window.P3D_STATUS = 'listo';
