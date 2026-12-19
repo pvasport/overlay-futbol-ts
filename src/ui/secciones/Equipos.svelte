@@ -41,8 +41,8 @@
         {#if bib?.asociaciones.length}<optgroup label="Asociaciones (también equipos)">{#each bib.asociaciones as x (x.id)}<option value={x.id}>{x.n}</option>{/each}</optgroup>{/if}
       </select><small class="lgorg" data-lgorg={n}>{origen(n)}</small></div>
       <div class="fld"><label>Colores de Campeón, Penales y Formación</label><select data-kit={n} value={S ? (n === 1 ? S.team1 : S.team2).kit || 'qui' : 'qui'} onchange={e => { const v = e.currentTarget.value; cambiar(S => { (n === 1 ? S.team1 : S.team2).kit = v; }); }}>{#each KITS as [v, txt] (v)}<option value={v}>{txt}</option>{/each}</select></div>
-      <Colores3D {n} />
     </div>
+    <Colores3D {n} />
   </div>
 {/snippet}
 
