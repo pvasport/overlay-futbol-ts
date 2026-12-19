@@ -51,7 +51,7 @@ async def main():
         ok('Color escrito (R,G,B) cambia la camiseta en el lugar, sin salir', s['shirt']=='#c1121f' and s['shown']==1 and s['prog']==1, s)
         await tocar('[data-c3dg="1"]'); await cp.wait_for_timeout(400); await tocar('[data-c3da="90-1"]'); s=await hasta(ov, lambda s: s['grad']==90)
         ok('Degradado horizontal hacia el color de detalles', s['grad']==90 and s['det']=='#f2da45' and s['shorts']=='#1b3f93', s)
-        ok('Muestra del panel con el degradado', 'linear-gradient(90deg' in (await cp.get_attribute('[data-c3dm="1"] .cam','style') or ''))
+        ok('Muestra del panel con el degradado', 'linear-gradient(90deg' in (await cp.get_attribute('[data-c3dm="1"]','style') or ''))
         await cp.evaluate("""()=>{const e=document.querySelector('[data-c3dang="1"]'); e.value='135'; e.dispatchEvent(new Event('change',{bubbles:true}))}""")
         ok('Ángulo libre', (await hasta(ov, lambda s: s['grad']==135))['grad']==135)
         await tocar('[data-c3dg="1"]'); await tocar('[data-c3dpre="ANFA Quillota-1"]'); s=await hasta(ov, lambda s: s['grad']==-1 and s['shirt']=='#2f62d0')

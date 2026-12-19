@@ -514,18 +514,7 @@ body.locked [data-panel="pre"] section { opacity:.5; pointer-events:none; user-s
   .lwdis { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-bottom:12px; } .lwdi { display:flex; flex-direction:column; gap:4px; padding:4px; font-size:12px; text-align:left; border:2px solid transparent; } .lwdi.on { border-color:var(--yel); } .lwdi img { width:100%; aspect-ratio:4/1; object-fit:cover; border-radius:6px; }
   .lwgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:10px; } .lwin { display:flex; gap:6px; align-items:center; } .lwin input[type=text] { flex:1; min-width:0; } .lwor { color:var(--muted); font-weight:400; } .lwor.on { color:var(--yel); }
   .fjcfg { display:flex; flex-direction:column; gap:8px; } .fjcfg select { width:100%; } .fjcol { display:flex; gap:12px; } .fjc { display:flex; gap:6px; align-items:center; } .fjc input[type=color] { width:56px; height:34px; padding:2px; }
-  .c3d { display:flex; flex-direction:column; gap:8px; margin-top:6px; padding-top:8px; border-top:1px solid var(--sf2); }
-  .c3dhead { display:flex; flex-wrap:wrap; gap:6px; align-items:center; } .c3dhead .ol { flex:1 1 100%; }
-  .c3dcuerpo { display:flex; gap:12px; align-items:flex-start; } .c3dcampos { flex:1; display:flex; flex-direction:column; gap:6px; min-width:0; }
-  .c3drow { display:grid; grid-template-columns:1fr 48px 112px; gap:6px; align-items:center; } .c3dlbl small { opacity:.7; }
-  .c3drow input[type=color] { width:48px; height:32px; padding:2px; } .c3drow input[type=text] { width:100%; font-family:monospace; text-transform:uppercase; }
-  .c3drow input.malo { border-color:#e63946; outline:2px solid #e63946; } .c3derr { color:#e63946; }
-  .c3ddir { display:flex; flex-wrap:wrap; gap:6px; align-items:center; } .c3ddir .fjrg { flex:1 1 160px; }
-  .c3dm { position:relative; flex:none; width:84px; height:104px; }
-  .c3dm i { position:absolute; display:block; }
-  .c3dm .cam { left:0; top:0; width:84px; height:66px; clip-path:polygon(32% 0,68% 0,100% 20%,90% 44%,78% 38%,78% 100%,22% 100%,22% 38%,10% 44%,0 20%); }
-  .c3dm .cue { left:33px; top:0; width:18px; height:5px; border-radius:0 0 9px 9px; }
-  .c3dm .sho { left:18px; top:68px; width:48px; height:34px; clip-path:polygon(0 0,100% 0,100% 100%,56% 100%,50% 40%,44% 100%,0 100%); }
+  .c3d { margin-top:6px; } .c3dlbl input[type=text] { width:104px; font-family:monospace; } .c3d .malo { color:#e63946; outline:2px solid #e63946; } .c3dm { display:block; height:14px; border-radius:7px; }
   .fjaj { display:grid; grid-template-columns:1fr 1fr; gap:4px 12px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; } .fjaj .chk, .fjaj .mini { grid-column:1 / -1; justify-self:start; }
   .fjrg { display:flex; flex-direction:column; font-size:12px; } .fjrg b { color:var(--yel); } .fjrg input { width:100%; }
   .fjaus { display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .fjaus img { height:32px; max-width:120px; object-fit:contain; background:#fff; border-radius:4px; padding:2px; }
