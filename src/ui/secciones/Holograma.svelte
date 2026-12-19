@@ -138,4 +138,4 @@
     </div>
   {/each}
 </div>
-<div class="hint">El jugador 3D aparece en el espacio libre junto al holograma, con la camiseta y el escudo del equipo (según "Camiseta de los hinchas"). GF y GC son los goles del equipo y del rival; en "Penales" escribe el resultado de la tanda (ej. 4-3) solo si se definió así. Cuerpo técnico: pega la lista (una persona por línea); el cargo se detecta solo si viene en la línea (también DT, PF, AT, PA, Kine) y si no, lo eliges. Los goleadores se eligen de la formación. Con "Orden de las filas" eliges qué va arriba y qué abajo, y puedes ocultar una fila.</div>
+<div class="hint">El jugador 3D aparece en el espacio libre junto al holograma, con la camiseta y el escudo del equipo (según sus "Colores 3D" en Equipos). GF y GC son los goles del equipo y del rival; en "Penales" escribe el resultado de la tanda (ej. 4-3) solo si se definió así. Cuerpo técnico: pega la lista (una persona por línea); el cargo se detecta solo si viene en la línea (también DT, PF, AT, PA, Kine) y si no, lo eliges. Los goleadores se eligen de la formación. Con "Orden de las filas" eliges qué va arriba y qué abajo, y puedes ocultar una fila.</div>

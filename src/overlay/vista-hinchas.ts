@@ -1,6 +1,5 @@
-// Vista de los hinchas animados junto a la formación.
+// Dibujo de los hinchas y de sus banderas que flamean (los usa el banner de campeón).
 // Todos los archivos del overlay comparten el mismo ámbito global (se cargan en orden en overlay.html).
-// ---- hinchas: 6 del equipo cuya formación se muestra (3 a cada lado de la tarjeta) ----
 /** Colores de los hinchas por camiseta. */
 interface KitHincha { base: string[]; trim: string; cross: boolean; chant: string }
 const FAN_KIT: Record<string, KitHincha> = {
@@ -109,7 +108,7 @@ return `<svg viewBox="0 0 330 470" class="fbob${f.jump ? ' fjump' : ''}" style="
   </g></svg>`;
 }
 
-let fansTeam = 0, fansTimer: ReturnType<typeof setTimeout> | undefined, pyroTimer: ReturnType<typeof setInterval> | undefined, flagUid = 0;
+let flagUid = 0;
 // bandera/lienzo que flamea: el contenido se corta en franjas verticales que ondulan con desfase
 function waveFlag(x0: number, y0: number, w: number, h: number, kit: KitHincha, crest: string, text: string, amp: number, tf = .64) {
   const id = 'wf' + (++flagUid), N = 18, sw = w / N, G = kit.trim, Y = kit.base[1];
@@ -126,96 +125,4 @@ function waveFlag(x0: number, y0: number, w: number, h: number, kit: KitHincha, 
   }
   return `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${content}</defs></svg>${strips}`;
 }
-const ANIMS: Animation[] = [];
-function anim(el: Element, kf: Keyframe[], opt: KeyframeAnimationOptions) { try { const a = el.animate(kf, opt); ANIMS.push(a); return a; } catch (e) { return null; } }
-function stopAnims() { ANIMS.splice(0).forEach(a => { try { a.cancel(); } catch (e) {} }); }
-function waveStrips(root: Element) {
-  if (S!.lite) return;
-  root.querySelectorAll<HTMLElement>('.fs').forEach(st => {
-    const a = Number(st.dataset.a), d = -Number(st.dataset.d) * 1000;
-    anim(st, [{ transform: `translateY(${-a}px)` }, { transform: `translateY(${a}px)` }, { transform: `translateY(${-a}px)` }], { duration: 1150, iterations: Infinity, easing: 'ease-in-out', delay: d });
-    const fsh = st.querySelector('.fsh'); if (fsh) anim(fsh, [{ opacity: 0 }, { opacity: .17 }, { opacity: 0 }], { duration: 1150, iterations: Infinity, easing: 'ease-in-out', delay: d - 280 });
-  });
-}
-// papel picado cayendo sobre un grupo de hinchas
-function confetti(box: HTMLElement, left: number, width: number, kit: KitHincha, count: number) {
-  const z = document.createElement('div'); z.className = 'cfz'; z.style.left = left + 'px'; z.style.width = width + 'px';
-  const cols = [kit.base[1], kit.trim, '#ffffff', kit.base[0]];
-  for (let i = 0; i < count; i++) {
-    const c = document.createElement('i'); c.className = 'cf';
-    const d = 3.2 + Math.random() * 2.6;
-    c.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;background:${cols[i % cols.length]};width:${(8 + Math.random() * 6).toFixed(1)}px;height:${(12 + Math.random() * 8).toFixed(1)}px`;
-    z.appendChild(c);
-    const dx = (Math.random() * 120 - 60).toFixed(0), r = (Math.random() * 900 - 450).toFixed(0);
-    anim(c, [{ transform: 'translate(0,0) rotate(0deg) rotateY(0deg)' }, { transform: `translate(${dx}px,800px) rotate(${r}deg) rotateY(900deg)` }], { duration: d * 1000, iterations: Infinity, delay: -Math.random() * d * 1000 });
-  }
-  box.appendChild(z);
-}
-// fuegos artificiales sobre los hinchas (cohete que sube y estalla), alternando lados
-function startPyro(box: HTMLElement, zone: number, kit: KitHincha) {
-  const P = document.createElement('div'); P.className = 'pyro'; box.appendChild(P);
-  const cols = [kit.base[1], '#ffffff', kit.trim, kit.base[0]];   // colores del equipo
-  let side = 0;
-  const burst = () => {
-    if (!P.isConnected) return clearInterval(pyroTimer);
-    const x0 = 120 + Math.random() * Math.max(10, zone - 240), x = side ? 1920 - x0 : x0, y = 330 + Math.random() * 200; side = 1 - side;
-    const col = cols[Math.floor(Math.random() * cols.length)], col2 = cols[Math.floor(Math.random() * cols.length)];
-    const g = document.createElement('div'); g.style.cssText = `position:absolute;left:${x}px;top:${y}px`;
-    const up = 380 + Math.random() * 120;
-    g.innerHTML = `<i class="rk" style="background:${col}"></i>` + Array.from({ length: 24 }, (_, i) => `<i class="pp" style="background:${i % 3 ? col : col2}"></i>`).join('');
-    P.appendChild(g);
-    g.querySelector<ElementoUI>('.rk')!.animate([{ transform: `translateY(${up}px)`, opacity: 1 }, { transform: 'translateY(0)', opacity: 1, offset: .9 }, { transform: 'translateY(0)', opacity: 0 }], { duration: 500, easing: 'ease-out', fill: 'forwards' });
-    g.querySelectorAll<ElementoUI>('.pp').forEach((pp, i) => {
-      const a = i / 24 * Math.PI * 2, r = 95 + Math.random() * 45, tx = Math.cos(a) * r, ty = Math.sin(a) * r;
-      pp.animate([{ opacity: 1, transform: 'translate(0,0) scale(1.2)' }, { opacity: 1, transform: `translate(${tx}px,${ty}px) scale(.9)`, offset: .75 }, { opacity: 0, transform: `translate(${tx}px,${ty + 45}px) scale(.4)` }],
-        { duration: 1150, delay: 450, easing: 'cubic-bezier(.15,.7,.3,1)', fill: 'forwards' });
-    });
-    setTimeout(() => g.remove(), 1800);
-  };
-  clearInterval(pyroTimer); setTimeout(burst, 900); pyroTimer = setInterval(burst, 850);
-}
 function fanKit(t: Equipo): KitHincha { const k = FAN_KIT[t.kit] || FAN_KIT.qui; return VERDE && k.trim === '#1E8E3E' ? Object.assign({}, k, { trim: '#0B3A1C' }) : k; }
-function paintFans(n: number) {
-  const box = $('fans'), t = eqS(n), kit = fanKit(t), crest = teamLogo(S, L, n as Lado);
-  const zone = S!.lineupMode === 'pitch' ? 430 : 550;   // ancho libre a cada lado de la tarjeta
-  // orden de afuera hacia adentro: izquierda = joven con bandera, niña, abuelo · derecha = señora con bufanda, chica, papá
-  const ORDER = [[2, 1, 0], [3, 4, 5]], f = zone / 550;
-  const party = !!kit.chant;   // lienzos con el grito del equipo, papel picado y fuegos artificiales
-  clearTimeout(fansTimer); clearInterval(pyroTimer); stopAnims(); box.classList.remove('out'); box.innerHTML = ''; fanUid = 0; flagUid = 0;
-  const placed: Record<string, { left: number; w: number; h: number; sc: number }> = {};
-  ORDER.forEach((ids, side) => ids.forEach((id, j) => {
-    const fan = Object.assign({}, FANS[id], party && j !== 1 ? { prop: 'hold' } : {}), sc = (j === 1 ? .64 : .86) * f;
-    const el = document.createElement('div'); el.className = 'fan rise';
-    const w = 330 * sc, h = 470 * sc;
-    el.style.width = w + 'px'; el.style.height = h + 'px';
-    const x = j === 0 ? -15 : j === 1 ? zone * .5 - w / 2 : zone - w + 25;
-    el.style.left = (side ? 1920 - x - w : x) + 'px';
-    el.style.animationDelay = (.25 + j * .14 + side * .07) + 's';
-    el.style.zIndex = j === 1 ? '3' : '2';
-    el.innerHTML = fanSVG(fan, kit, crest);
-    box.appendChild(el); placed[id] = { left: side ? 1920 - x - w : x, w, h, sc };
-  }));
-  if (party) {
-    [[2, 0], [3, 5]].forEach(([a, c], side) => {   // lienzo entre el hincha de afuera y el de adentro
-      const A = placed[side ? c : a], C = placed[side ? a : c];   // A = el de la izquierda en pantalla
-      const x1 = A.left + 62 * A.sc, x2 = C.left + 268 * C.sc, W = x2 - x1, H = 118 * f, top = 1120 - A.h + 150 * A.sc - H * .95;
-      const lz = document.createElement('div'); lz.className = 'lz'; lz.style.cssText += `left:${x1}px;top:${top}px;width:${W}px;height:${H}px;animation-delay:${.65 + side * .07}s,${.65 + side * .07 + .6}s`;
-      lz.innerHTML = waveFlag(0, 0, W, H, kit, crest, kit.chant, 5);
-      box.appendChild(lz); waveStrips(lz);
-      confetti(box, side ? 1920 - zone : 0, zone, kit, S!.lite ? 10 : 34);
-    });
-    if (!S!.lite) startPyro(box, zone, kit);
-  }
-  fansTeam = n;
-}
-function hideFans() {
-  const box = $('fans'); if (!fansTeam) return;
-  box.classList.add('out'); fansTeam = 0; clearTimeout(fansTimer); clearInterval(pyroTimer);
-  fansTimer = setTimeout(() => { if (!fansTeam) { stopAnims(); box.innerHTML = ''; box.classList.remove('out'); } }, 550);
-}
-function renderFans(P: Estado | null) {
-  const lu = S!.show.lineup || 0, on = lu && S!.lineupFans !== false;
-  if (!on) { hideFans(); return; }
-  const p: Partial<Estado> = P ? P : {}, pt: Partial<Equipo> = (P && eqDe(P, lu)) || {}, t = eqS(lu);
-  if (fansTeam !== lu || !P || p.lineupMode !== S!.lineupMode || pt.kit !== t.kit || !!p.lite !== !!S!.lite || pt.logo !== t.logo || (P.lineupFans === false)) paintFans(lu);
-}

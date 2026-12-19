@@ -136,7 +136,7 @@
     .hgpath .gr input:nth-child(n+3) { flex: 1 1 0 !important; width: auto !important; }
   }
   .hpstat { font-size:13px; opacity:.85; } .hpstat.err { color:#ff8a80; opacity:1; font-weight:700; } .hpstat.okk { color:#7be495; }
-  #tHg1.on, #tHg2.on, #tChM1.on, #tChM2.on, #hgGlass.on, #hgSolid.on, #hpOn.on, #hpOff.on, [data-hgpos].on, [data-lumode].on, [data-form].on, #fansTg.on, [data-pstyle].on, [data-bsize].on, [data-bshape].on { background:var(--green); }
+  #tHg1.on, #tHg2.on, #tChM1.on, #tChM2.on, #hgGlass.on, #hgSolid.on, #hpOn.on, #hpOff.on, [data-hgpos].on, [data-lumode].on, [data-form].on, [data-pstyle].on, [data-bsize].on, [data-bshape].on { background:var(--green); }
   .room { font-size:28px; font-weight:700; letter-spacing:3px; color:var(--acct); }
   /* ── pestaña Tanda ── */
   #tdk .tdtabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; } #tdk .tdtabs button { flex:1; } #tdk .tdtabs button.on { background:var(--green); }
@@ -513,7 +513,10 @@ body.locked [data-panel="pre"] section { opacity:.5; pointer-events:none; user-s
   .accvelo { z-index:95; background:var(--bg); } .accbox { max-width:380px; } .accbox h2 { margin:0 0 6px; } .accbox label { display:block; margin:0 0 12px; } .accbox input { display:block; margin-top:4px; font-size:16px; } .accbox button { width:100%; } .accerr { color:var(--red); margin:0 0 12px; }
   .lwdis { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-bottom:12px; } .lwdi { display:flex; flex-direction:column; gap:4px; padding:4px; font-size:12px; text-align:left; border:2px solid transparent; } .lwdi.on { border-color:var(--yel); } .lwdi img { width:100%; aspect-ratio:4/1; object-fit:cover; border-radius:6px; }
   .lwgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:10px; } .lwin { display:flex; gap:6px; align-items:center; } .lwin input[type=text] { flex:1; min-width:0; } .lwor { color:var(--muted); font-weight:400; } .lwor.on { color:var(--yel); }
-  .perlst { display:flex; flex-direction:column; gap:8px; margin:10px 0; } .pe { display:flex; flex-wrap:wrap; gap:8px; align-items:center; } .pe input[type=text] { flex:1 1 150px; min-width:0; } .pe .chk, .perop .chk { display:inline-flex; gap:6px; align-items:center; } .pe .chk input, .perop .chk input { width:auto; }
+  .fjcfg { display:flex; flex-direction:column; gap:8px; } .fjcfg select { width:100%; } .fjcol { display:flex; gap:12px; } .fjc { display:flex; gap:6px; align-items:center; } .fjc input[type=color] { width:56px; height:34px; padding:2px; }
+  .fjaus { display:flex; gap:8px; align-items:center; flex-wrap:wrap; } .fjaus img { height:32px; max-width:120px; object-fit:contain; background:#fff; border-radius:4px; padding:2px; }
+  .fjprev { width:100%; max-width:220px; align-self:center; border-radius:10px; background:repeating-conic-gradient(#2a3340 0 25%, #222a35 0 50%) 0 0/20px 20px; }
+  .perlst { display:flex; flex-direction:column; gap:8px; margin:10px 0; } .pe { display:flex; flex-wrap:wrap; gap:8px; align-items:center; } .pe input[type=text] { flex:1 1 150px; min-width:0; } .pe .chk, .perop .chk, .fjcfg .chk { display:inline-flex; gap:6px; align-items:center; } .pe .chk input, .perop .chk input, .fjcfg .chk input { width:auto; }
   .pef { flex:none; width:44px; height:44px; border-radius:50%; overflow:hidden; display:flex; align-items:center; justify-content:center; background:var(--line); cursor:pointer; font-weight:700; } .pef img { width:100%; height:100%; object-fit:cover; }
   fieldset.sinmarco { border:0; padding:0; margin:0; min-width:0; }
   .accus { font-size:12px; color:var(--muted); display:inline-flex; gap:6px; align-items:center; } .accus.off { color:var(--yel); } .accus button { padding:2px 8px; font-size:12px; }

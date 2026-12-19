@@ -1,8 +1,9 @@
-<!-- Sección "Formaciones": vista en pantalla, hinchas, plantel (nómina), camiseta de los hinchas,
+<!-- Sección "Formaciones": vista en pantalla, plantel (nómina), foto de jugador con la camiseta del equipo,
      once titular por esquema, suplentes y biblioteca de listas guardadas. -->
 <script lang="ts">
   import { edicion as estado, seguir, cambiarEdicion as cambiar, panel, vistaPartido } from '../panel/contexto.svelte';
   import { equipo, LADOS, XIK, CTK, capital, sinMoverPagina } from '../panel/util';
+  import FotoJugador from './FotoJugador.svelte';
   const S = $derived(estado());
 
   /** Jugadores del plantel (de la nómina pegada). */
@@ -101,7 +102,6 @@
       try { const x = JSON.parse((c.LIB[XIK + nm] as string) || 'null'); if (x) { t.formation = x.formation; t.xi = x.xi; t.subs = x.subs; ensureXI(t); } } catch { /* lista antigua: solo el plantel */ }
     });
   }
-  const KITS = [['qui', 'ANFA Quillota (azul y amarillo)'], ['aflp', 'Los Placeres (amarillo y verde)']] as const;
 </script>
 
 {#snippet fila(n: Lado, t: EquipoConfig, x: Puesto, u: Ubic, pref: string)}
@@ -117,7 +117,6 @@
 
 <div class="optbar">
   <div class="opt"><span class="ol">Vista en pantalla</span><div class="seg">{#each [['list', '☰ Lista (N°, nombre, posición)'], ['pitch', '⚽ Cancha (line up)']] as const as [k, txt] (k)}<button data-lumode={k} class={(S?.lineupMode || 'list') === k ? 'on' : ''} onclick={() => cambiar(S => { S.lineupMode = k; })}>{txt}</button>{/each}</div></div>
-  <div class="opt"><span class="ol">Hinchas</span><div class="seg"><button id="fansTg" class={S && S.lineupFans !== false ? 'on' : ''} onclick={() => cambiar(S => { S.lineupFans = S.lineupFans === false; })}>🙌 Hinchas animados</button></div></div>
 </div>
 <div class="cats">
   <div class="cat head">{#each LADOS as n (n)}<div class="cc"><b id="fn{n}">{S ? equipo(S, n).name : ''}</b></div>{/each}</div>
@@ -137,8 +136,8 @@
       </div>
     {/each}
   </div>
-  <div class="cat"><div class="cath">Camiseta de los hinchas</div>
-    {#each LADOS as n (n)}<div class="cc"><span class="ctn" data-n={n}>{S ? equipo(S, n).name : ''}</span><select data-kit={n} value={S ? equipo(S, n).kit || 'qui' : 'qui'} onchange={e => { const v = e.currentTarget.value; cambiar(S => { equipo(S, n).kit = v; }); }}>{#each KITS as [v, txt] (v)}<option value={v}>{txt}</option>{/each}</select></div>{/each}
+  <div class="cat"><div class="cath">Foto de jugador <small style="font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)">· al costado de la formación, con la camiseta del equipo</small></div>
+    {#each LADOS as n (n)}<div class="cc"><span class="ctn" data-n={n}>{S ? equipo(S, n).name : ''}</span><FotoJugador {n} /></div>{/each}
   </div>
   <div class="cat"><div class="cath">2 · Once titular <small style="font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)">· 💾 Guardar / Cargar: plantel, once y suplentes del equipo</small></div>
     {#each LADOS as n (n)}
@@ -163,4 +162,4 @@
     {/each}
   </div>
 </div>
-<div class="hint"><b>1 · Plantel:</b> pega la nómina, un jugador por línea con número, nombre y (opcional) posición, por ejemplo "10 Juan Pérez - Delantero" (sirve copiar desde WhatsApp o Excel). Esta lista es solo para cargar los datos: no decide quién juega. <b>2 · Once titular:</b> elige el esquema y llena cada puesto eligiendo al jugador del plantel; el número y el nombre se completan solos y los puedes corregir. La posición la da el puesto. <b>Hinchas:</b> con "🙌 Hinchas animados" activo, al mostrar la formación aparecen 6 hinchas del equipo a los costados, con la camiseta elegida. <b>3 · Suplentes:</b> agrégalos a mano desde el plantel. "Guardar" deja el plantel, el once y los suplentes en la biblioteca con el nombre del equipo para reutilizarlos en otro partido o dispositivo.</div>
+<div class="hint"><b>1 · Plantel:</b> pega la nómina, un jugador por línea con número, nombre y (opcional) posición, por ejemplo "10 Juan Pérez - Delantero" (sirve copiar desde WhatsApp o Excel). Esta lista es solo para cargar los datos: no decide quién juega. <b>2 · Once titular:</b> elige el esquema y llena cada puesto eligiendo al jugador del plantel; el número y el nombre se completan solos y los puedes corregir. La posición la da el puesto. <b>Foto de jugador:</b> por equipo (se guarda con su nombre y sirve en todos sus partidos) elige el diseño, un rostro o "al azar", y la camiseta: sus colores salen del logo (↺ vuelve a ellos si los cambias), el diseño, el escudo y el auspiciador (si no hay, queda vacío). La formación se corre al otro lado para no taparse. <b>3 · Suplentes:</b> agrégalos a mano desde el plantel. "Guardar" deja el plantel, el once y los suplentes en la biblioteca con el nombre del equipo para reutilizarlos en otro partido o dispositivo.</div>

@@ -307,3 +307,9 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - 6 diseños con miniatura (Clásica, Placa con logo PVA, Píldora, Dúo de a dos, Foto grande, Esquina con red social) e interruptores para mostrar u ocultar foto (sin foto: iniciales), red social y nombre con rol.
 - En pantalla: Fijo, 5, 8 o 12 s. Botón por presente en Mostrar en pantalla (previo y aire, como los demás) y "↻ Rotar presentes" (también tecla "Personas" en Consola y Táctil): uno tras otro, de a dos en Dúo; con segundos se oculta solo al final, en Fijo cambia cada 8 s y deja al último.
 - Excluyente con el Lower del partido; se oculta mientras sale una tanda; "Sacar todo" lo saca. Un pedido viejo (OBS recién abierto) no vuelve a salir.
+
+## Foto de jugador junto a la formación (20261219-34)
+- Se quitan los hinchas animados de la formación (código, CSS y opción); el dibujo de hinchas y banderas queda solo para el banner de campeón. El selector de camiseta pasa a Equipos como "Colores 3D (holograma, campeón, penales)".
+- 10 plantillas de jugador (img/jugadores: N.webp sin fondo, generadas con IA en Canva; Nm.webp con las zonas cuerpo / cuello y puños), giradas de lado y mirando a cámara.
+- Formaciones → "Foto de jugador", por equipo (se guarda por su nombre en los logos de la sala: `cam:<NOMBRE>`, auspiciador `aus:<NOMBRE>`): diseño (sin foto, 1 Lateral, 2 Al otro lado, 4 Cancha + halo, 6 Panel de color), rostro 1–10 o al azar (fijo por partido), camiseta (colores sacados del logo o propios con ↺, liso / líneas / franjas / mitades / banda, escudo y auspiciador opcional) y vista previa.
+- El panel arma la imagen (src/ui/panel/camiseta.ts: la tela toma la luz y las sombras de la foto; fondo del diseño y bordes difuminados) y la deja en `fj1`/`fj2` (diseño en `fjd1`/`fjd2`); el overlay solo la muestra y corre la tarjeta al otro lado. Panel: presupuesto 145 → 150 KB.

@@ -112,7 +112,7 @@ async def main():
 
         # ---- overlay de OBS en Svelte (etapa S4) ----
         ids = await ov.evaluate("[...document.body.children].filter(e=>e.tagName!=='SCRIPT').map(e=>e.id).join()")
-        ok('Overlay: los gráficos los dibuja Svelte, en el mismo orden de siempre', ids.startswith('bug,cardNote,goal,intro,result,hg,fans,champ,lineup,pens,nosala,lower,per,tanda,wipe,np'), ids)
+        ok('Overlay: los gráficos los dibuja Svelte, en el mismo orden de siempre', ids.startswith('bug,cardNote,goal,intro,result,hg,champ,luFj,lineup,pens,nosala,lower,per,tanda,wipe,np'), ids)
 
         # ---- el panel sigue mandando a OBS ----
         await cp.click('[data-tab="live"]'); await cp.click('[data-goal="2"]'); await ov.wait_for_timeout(700)

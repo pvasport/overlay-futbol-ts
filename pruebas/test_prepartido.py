@@ -35,7 +35,7 @@ async def main():
         mis = await cp.evaluate("""(()=>{const bad=[]; document.querySelectorAll('.cats .cat:not(.head)').forEach(c=>{const cc=c.querySelectorAll(':scope > .cc'); if(cc.length===2){const a=cc[0].getBoundingClientRect().top,b=cc[1].getBoundingClientRect().top; if(Math.abs(a-b)>1) bad.push(c.querySelector('.cath').textContent)}}); return bad})()""")
         ok('Formación y Holograma: cada categoría empieza a la misma altura en ambos equipos', not mis, mis)
         await cp.fill('#ro1', '1 JUAN PÉREZ - ARQUERO\n2 DIEGO SOTO - DEFENSA\n3 LUIS VERA - DEFENSA'); await cp.press('#ro1', 'Tab'); await W(500)
-        h = await cp.evaluate("""(()=>{const c=[...document.querySelectorAll('.cats .cat')].find(x=>/Camiseta/.test(x.textContent)); const cc=c.querySelectorAll(':scope > .cc'); return [cc[0].getBoundingClientRect().top, cc[1].getBoundingClientRect().top]})()""")
+        h = await cp.evaluate("""(()=>{const c=[...document.querySelectorAll('.cats .cat')].find(x=>/Foto de jugador/.test(x.textContent)); const cc=c.querySelectorAll(':scope > .cc'); return [cc[0].getBoundingClientRect().top, cc[1].getBoundingClientRect().top]})()""")
         ok('Si un equipo tiene más datos, el otro queda igualado (siguiente fila alineada)', abs(h[0] - h[1]) < 1, h)
         seps = await cp.evaluate("[...document.querySelectorAll('.cats .cat:not(.head)')].every(c=>getComputedStyle(c).borderTopWidth!=='0px')")
         ok('Línea de separación entre categorías', seps)

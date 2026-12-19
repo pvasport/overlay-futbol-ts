@@ -1,7 +1,7 @@
 {
   "nota": "Peso máximo (bytes comprimidos con gzip) de lo que descarga cada página: JS + CSS propios. Si un cambio lo supera, la compilación falla: optimizar o, si se justifica, subir el límite aquí a conciencia (ver README, 'Agregar una función').",
   "panel": {
-    "max": 148480,
+    "max": 153600,
     "archivos": [
       "js/mqtt.min.js",
       "js/panel.js",

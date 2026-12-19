@@ -46,7 +46,7 @@ function render(fresh?: boolean) {
     if (lu && (lu !== plu || !P || JSON.stringify([eqS(lu).xi, eqS(lu).subs]) !== JSON.stringify([eqDe(P, lu)!.xi, eqDe(P, lu)!.subs]) || eqS(lu).name !== eqDe(P, lu)!.name || S!.lineupMode !== P.lineupMode || eqS(lu).formation !== eqDe(P, lu)!.formation || eqS(lu).logo !== eqDe(P, lu)!.logo || eqS(lu).kit !== eqDe(P, lu)!.kit)) paintLineup(lu);
     if (lu && plu && lu !== plu) { const el = $('lineup'); el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
     toggle($('lineup'), !!lu, !!plu);
-    safe(() => renderFans(P));
+    fotoLineup();
     safe(renderChamp);
   });
   safe(() => renderHolo(P));

@@ -59,6 +59,9 @@ interface EnPantalla { bug: boolean; intro: boolean; result: boolean; half: bool
 /** Overlay inferior "Lower" del partido: diseño (1–6) y lo cambiado solo para este partido. Lo que falta se hereda:
  *  campeonato = título de la Presentación, división = su subtítulo, nombres de los equipos, color del escudo, pie de omisión. */
 interface AjustesLower { d: number; camp?: string; div?: string; n1?: string; n2?: string; c1?: Color; c2?: Color; pie?: string }
+/** Foto de jugador junto a la formación (por nombre del equipo, en L['cam:' + NOMBRE]): diseño (0 = sin foto, 1, 2, 4, 6),
+ *  rostro (0 = al azar por partido), colores (vacío = del logo), diseño de la camiseta y escudo en el pecho. */
+interface FotoEquipo { d: number; r: number; c1: string; c2: string; pat: string; esc: boolean }
 /** Persona de la transmisión (Biblioteca → Personas). on = presente hoy (entra en la rotación). Foto: L['per:' + id]. */
 interface Persona { id: string; n: string; r: string; red?: string; on?: boolean }
 /** Overlay "Personas": diseño (1–6), qué se ve (foto, red social, nombre y rol) y segundos de cada turno (0 = fijo). */
@@ -76,7 +79,7 @@ interface Penales { t1: string[]; t2: string[]; slots: number }
 /** Lo propio de cada partido. El partido activo lo tiene en el estado; los demás guardan aquí su copia. */
 type ClavePartido = 'team1' | 'team2' | 'leagueLogoId' | 'subtitle' | 'introTitle' | 'introSub' | 'resultTitle' | 'halfTitle'
   | 'stadium' | 'champTitle' | 'champSub' | 'added' | 'period' | 'clock' | 'pens'
-  | 'colors' | 'palette' | 'holoPos' | 'holoStyle' | 'holoRows' | 'holoPlayer' | 'lineupMode' | 'lineupFans' | 'lower';
+  | 'colors' | 'palette' | 'holoPos' | 'holoStyle' | 'holoRows' | 'holoPlayer' | 'lineupMode' | 'lower';
 type DatosPartido = Pick<Estado, ClavePartido>;
 /** Un partido de la jornada (Pre-partido → Partidos). */
 interface Partido {
@@ -108,7 +111,7 @@ interface Estado {
   // apariencia
   colors: Colores; palette: string; palettes: PaletaGuardada[];
   bugSize: 's' | 'm' | 'l'; bugShape: 'classic' | 'pill' | 'angular';
-  lite: boolean; lineupFans: boolean; lineupMode: 'list' | 'pitch';
+  lite: boolean; lineupMode: 'list' | 'pitch';
   holoPos: 'left' | 'center' | 'right'; holoStyle: 'glass' | 'solid'; holoRows: FilaHolo[]; holoPlayer: boolean;
   pensStyle: 'duel' | 'bar';
   lower: AjustesLower;
@@ -132,7 +135,7 @@ interface Estado {
 // ---------- Los tres grupos ----------
 /** Claves del estado que son configuración del partido (fijas durante el juego). */
 type ClaveConfig = 'leagueLogoId' | 'subtitle' | 'introTitle' | 'introSub' | 'resultTitle' | 'halfTitle' | 'stadium' | 'champTitle' | 'champSub'
-  | 'colors' | 'palette' | 'palettes' | 'bugSize' | 'bugShape' | 'lite' | 'lineupFans' | 'lineupMode'
+  | 'colors' | 'palette' | 'palettes' | 'bugSize' | 'bugShape' | 'lite' | 'lineupMode'
   | 'holoPos' | 'holoStyle' | 'holoRows' | 'holoPlayer' | 'pensStyle';
 /** Configuración del partido: solo lectura para todo el código, salvo el Store. */
 type ConfigPartido = Readonly<Pick<Estado, ClaveConfig>> & {

@@ -289,7 +289,7 @@ function withDefaults(s?: Partial<Estado> | null): Estado {
 // ---- partidos de la jornada ----
 const CLAVES_PARTIDO: readonly ClavePartido[] = ['team1', 'team2', 'leagueLogoId', 'subtitle', 'introTitle', 'introSub', 'resultTitle', 'halfTitle',
   'stadium', 'champTitle', 'champSub', 'added', 'period', 'clock', 'pens',
-  'colors', 'palette', 'holoPos', 'holoStyle', 'holoRows', 'holoPlayer', 'lineupMode', 'lineupFans', 'lower'];
+  'colors', 'palette', 'holoPos', 'holoStyle', 'holoRows', 'holoPlayer', 'lineupMode', 'lower'];
 const MINUTOS_TIEMPO: readonly number[] = [10, 15, 20, 25, 30, 35, 40, 45];
 const MINUTOS_EXTRA: readonly number[] = [10, 12, 15];
 function datosNuevos(): DatosPartido {
@@ -458,7 +458,7 @@ function clockMs(c: Reloj): number {
 
 // ---- grupos de datos (ConfigPartido / EstadoVivo) ----
 const CLAVES_CONFIG: readonly ClaveConfig[] = ['leagueLogoId', 'subtitle', 'introTitle', 'introSub', 'resultTitle', 'halfTitle', 'stadium', 'champTitle', 'champSub',
-  'colors', 'palette', 'palettes', 'bugSize', 'bugShape', 'lite', 'lineupFans', 'lineupMode', 'holoPos', 'holoStyle', 'holoRows', 'holoPlayer', 'pensStyle'];
+  'colors', 'palette', 'palettes', 'bugSize', 'bugShape', 'lite', 'lineupMode', 'holoPos', 'holoStyle', 'holoRows', 'holoPlayer', 'pensStyle'];
 const CLAVES_EQUIPO_CONFIG: readonly (keyof EquipoConfig)[] = ['logo', 'logoId', 'kit', 'name', 'abbr', 'formation', 'roster', 'xi', 'subs', 'holo'];
 /** Vista de solo lectura de la configuración del partido. */
 function configDe(S: Estado): ConfigPartido { return S as ConfigPartido; }

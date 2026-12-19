@@ -1,4 +1,4 @@
-<!-- Sección "Equipos": nombre, abreviatura y logo de cada equipo (heredado de la biblioteca de equipos); intercambiar local / visita. -->
+<!-- Sección "Equipos": nombre, abreviatura, logo y colores 3D de cada equipo (heredado de la biblioteca de equipos); intercambiar local / visita. -->
 <script lang="ts">
   import { edicion as estado, seguir, cambiarEdicion as cambiar, panel, vistaPartido } from '../panel/contexto.svelte';
   import { LADOS } from '../panel/util';
@@ -16,6 +16,7 @@
     return d.modo === 'elegido' ? `📚 De la biblioteca: ${d.logo.n}` : d.modo === 'nombre' ? `🔗 Por su nombre: ${d.logo.n}` : d.modo === 'antiguo' ? 'Logo anterior (se pasará a la biblioteca)' : '⚠ Sin logo con este nombre: súbelo en Biblioteca → Logos de equipos o elige uno';
   };
 
+  const KITS = [['qui', 'ANFA Quillota (azul y amarillo)'], ['aflp', 'Los Placeres (amarillo y verde)']] as const;
   function ponerLogo(n: Lado, id: string): void { cambiar(S => { (n === 1 ? S.team1 : S.team2).logoId = id; }); }
   function intercambiar(): void {
     if (document.activeElement && document.activeElement !== document.body) (document.activeElement as HTMLElement).blur();
@@ -38,6 +39,7 @@
         {#if bib?.sin.length}<optgroup label="Equipos sin asociación">{#each bib.sin as x (x.id)}<option value={x.id}>{x.n}</option>{/each}</optgroup>{/if}
         {#if bib?.asociaciones.length}<optgroup label="Asociaciones (también equipos)">{#each bib.asociaciones as x (x.id)}<option value={x.id}>{x.n}</option>{/each}</optgroup>{/if}
       </select><small class="lgorg" data-lgorg={n}>{origen(n)}</small></div>
+      <div class="fld"><label>Colores 3D (holograma, campeón, penales)</label><select data-kit={n} value={S ? (n === 1 ? S.team1 : S.team2).kit || 'qui' : 'qui'} onchange={e => { const v = e.currentTarget.value; cambiar(S => { (n === 1 ? S.team1 : S.team2).kit = v; }); }}>{#each KITS as [v, txt] (v)}<option value={v}>{txt}</option>{/each}</select></div>
     </div>
   </div>
 {/snippet}

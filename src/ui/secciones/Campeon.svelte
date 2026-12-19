@@ -32,4 +32,4 @@
   <div><label>Título de la cinta</label><Campo ruta="champTitle" placeholder="CAMPEÓN" /></div>
   <div><label>Franja inferior</label><Campo ruta="champSub" placeholder="SUB 17 · 2026" /></div>
 </div>
-<div class="hint">Muestra la cinta flameante con los colores del equipo campeón (según su "Camiseta de los hinchas"), sus hinchas saltando con banderas, gritos de alegría, papel picado y fuegos artificiales. Vuelve a presionar el botón para ocultarlo.</div>
+<div class="hint">Muestra la cinta flameante con los colores del equipo campeón (según sus "Colores 3D" en Equipos), sus hinchas saltando con banderas, gritos de alegría, papel picado y fuegos artificiales. Vuelve a presionar el botón para ocultarlo.</div>

@@ -46,9 +46,9 @@ async def main():
         ok('Logo con comillas no ejecuta código en el overlay (campeón)', await ov.evaluate('window.__pwn||0') == 0)
         ok('El ataque sí llegó: el nombre malicioso se muestra como texto, sin ejecutarse', '<img src=x onerror' in await ov.inner_text('body'))
         ok('El campeón igual se dibuja, sin atributos de evento inyectados', await ov.locator('#champ .ch-in').count() == 1 and await ov.evaluate("document.querySelectorAll('[onerror],[onload],[onmouseover]').length") == 0)
-        S['show'] = dict(S['show'], champ=0, lineup=1); S['lineupFans'] = True
+        S['show'] = dict(S['show'], champ=0, lineup=1)
         await atacar('/state', {'state': S}); await ov.wait_for_timeout(2500)
-        ok('Logo con comillas no ejecuta código (formación con hinchas)', await ov.evaluate('window.__pwn||0') == 0)
+        ok('Logo con comillas no ejecuta código (formación)', await ov.evaluate('window.__pwn||0') == 0)
 
         # ---- 2) tanda con colores, id y video manipulados ----
         bl = TT['profiles']['ent']['blocks']

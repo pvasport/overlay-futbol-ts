@@ -210,35 +210,32 @@
   #lineup.in .lh img { animation:popIn .6s cubic-bezier(.3,1.6,.5,1) .3s both; }
   #lineup.in .pl { animation:fromLeftS .45s cubic-bezier(.2,.9,.2,1) both; }
   #lineup.out { animation:cardOut .45s ease-in forwards; }
-  /* hinchas animados junto a la formación */
-  :is(#fans,#champ) .fan{position:absolute;bottom:-40px;width:330px;height:470px;transform-origin:50% 100%}
-  :is(#fans,#champ) .fan svg{width:100%;height:100%;overflow:visible}
-  :is(#fans,#champ) .rise{animation:fzrise .9s cubic-bezier(.2,1.25,.4,1) both}
+  /* hinchas (banner de campeón) */
+  #champ .fan{position:absolute;bottom:-40px;width:330px;height:470px;transform-origin:50% 100%}
+  #champ .fan svg{width:100%;height:100%;overflow:visible}
+  #champ .rise{animation:fzrise .9s cubic-bezier(.2,1.25,.4,1) both}
   @keyframes fzrise{from{transform:translateY(520px)}to{transform:translateY(0)}}
-  :is(#fans,#champ) svg.fbob{transform-origin:50% 100%;will-change:transform;animation:fzbob .8s ease-in-out infinite alternate}
-  :is(#fans,#champ) svg.fbob.fjump{animation:fzjump .62s cubic-bezier(.3,0,.7,1) infinite alternate}
+  #champ svg.fbob{transform-origin:50% 100%;will-change:transform;animation:fzbob .8s ease-in-out infinite alternate}
+  #champ svg.fbob.fjump{animation:fzjump .62s cubic-bezier(.3,0,.7,1) infinite alternate}
   @keyframes fzbob{from{transform:translateY(0)}to{transform:translateY(-14px)}}
   @keyframes fzjump{0%{transform:translateY(0) scaleY(.97)}100%{transform:translateY(-46px) scaleY(1.02)}}
-  :is(#fans,#champ) .armL,:is(#fans,#champ) .armR{transform-box:view-box}
-  :is(#fans,#champ) .armL{transform-origin:92px 318px}.armR{transform-origin:238px 318px}
-  :is(#fans,#champ) .waveL{animation:fzwaveL .5s ease-in-out infinite alternate}.waveR{animation:fzwaveR .5s ease-in-out infinite alternate}
+  #champ .armL,#champ .armR{transform-box:view-box}
+  #champ .armL{transform-origin:92px 318px}.armR{transform-origin:238px 318px}
+  #champ .waveL{animation:fzwaveL .5s ease-in-out infinite alternate}.waveR{animation:fzwaveR .5s ease-in-out infinite alternate}
   @keyframes fzwaveL{from{transform:rotate(-14deg)}to{transform:rotate(12deg)}}
   @keyframes fzwaveR{from{transform:rotate(14deg)}to{transform:rotate(-12deg)}}
-  :is(#fans,#champ) .clapL{animation:fzclapL .34s ease-in-out infinite alternate}.clapR{animation:fzclapR .34s ease-in-out infinite alternate}
+  #champ .clapL{animation:fzclapL .34s ease-in-out infinite alternate}.clapR{animation:fzclapR .34s ease-in-out infinite alternate}
   @keyframes fzclapL{from{transform:rotate(-2deg)}to{transform:rotate(-16deg)}}
   @keyframes fzclapR{from{transform:rotate(2deg)}to{transform:rotate(16deg)}}
-  :is(#fans,#champ) .pump{animation:fzpump .45s cubic-bezier(.5,0,.5,1) infinite alternate}
+  #champ .pump{animation:fzpump .45s cubic-bezier(.5,0,.5,1) infinite alternate}
   @keyframes fzpump{from{transform:rotate(18deg)}to{transform:rotate(-8deg)}}
-  :is(#fans,#champ) .flag{transform-box:fill-box;transform-origin:0 50%;animation:fzflag .7s ease-in-out infinite alternate}
+  #champ .flag{transform-box:fill-box;transform-origin:0 50%;animation:fzflag .7s ease-in-out infinite alternate}
   @keyframes fzflag{from{transform:skewY(-7deg) scaleX(.94)}to{transform:skewY(7deg) scaleX(1)}}
-  :is(#fans,#champ) .scarf{animation:fzscarf .8s ease-in-out infinite alternate}
+  #champ .scarf{animation:fzscarf .8s ease-in-out infinite alternate}
   @keyframes fzscarf{from{transform:translateY(0)}to{transform:translateY(-10px)}}
-  :is(#fans,#champ) .head{transform-box:view-box;transform-origin:165px 250px;animation:fznod 1.6s ease-in-out infinite alternate}
+  #champ .head{transform-box:view-box;transform-origin:165px 250px;animation:fznod 1.6s ease-in-out infinite alternate}
   @keyframes fznod{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 
-  #fans { position:absolute; inset:0; pointer-events:none; z-index:0; }
-  #fans.out .fan { animation:fzsink .5s ease-in forwards !important; }
-  @keyframes fzsink { to { transform:translateY(560px) } }
   /* ---- banner CAMPEÓN: cinta flameante con los colores del equipo (columna central x 470–1450) ---- */
   #champ { position:absolute; inset:0; pointer-events:none; z-index:8; --b1:#1E4FB8; --b2:#123784; --ac:#F2DA45; --dk:#0a1f52; --fg:#fff; }
   #champ.out .ch-in, #champ.out .fan { animation:chOut .5s ease-in forwards !important; }
@@ -279,26 +276,10 @@
   #champ .shout:after { content:""; position:absolute; bottom:-14px; border:10px solid transparent; border-top-color:var(--sb); }
   #champ .shout.l:after { left:22px; } #champ .shout.r:after { right:22px; }
   @keyframes chShout { 0% { transform:scale(0) rotate(-8deg) } 18% { transform:scale(1.1) rotate(3deg) } 28% { transform:scale(1) rotate(0) } 82% { transform:scale(1); opacity:1 } 100% { transform:scale(.9) translateY(-20px); opacity:0 } }
-  /* lienzo que flamea (franjas con desfase), papel picado y fuegos artificiales — colores sólidos, aptos para chroma */
-  #fans .fs { position:absolute; will-change:transform; }
-  #fans .fs svg { display:block; }
-  #fans .fsh { position:absolute; inset:0; background:#000; opacity:0; will-change:opacity; }
-  #fans .lz { position:absolute; z-index:4; animation:fzlz .6s cubic-bezier(.2,1.3,.4,1) both, fzbob .8s ease-in-out .6s infinite alternate; }
-  @keyframes fzlz { from { transform:translateY(560px) } to { transform:translateY(0) } }
-  #fans.out .lz { animation:fzsink .5s ease-in forwards !important; }
-  #fans .cfz { position:absolute; top:330px; height:760px; overflow:hidden; z-index:5; }
-  #fans .cf { position:absolute; top:-40px; width:11px; height:17px; will-change:transform; }
-  #fans .pyro { position:absolute; inset:0; z-index:1; }
-  #fans .rk { position:absolute; width:6px; height:22px; border-radius:3px; margin:-11px 0 0 -3px; will-change:transform, opacity; }
-  #fans .pp { will-change:transform, opacity; position:absolute; width:9px; height:9px; border-radius:50%; margin:-4.5px 0 0 -4.5px; opacity:0; }
-  #fans.out .cfz, #fans.out .pyro { opacity:0; transition:opacity .3s; }
   /* modo liviano: sin efectos continuos (solo entradas y salidas) */
   body.lite #hg .hg-scan, body.lite #hg .hg-panel:after { display:none; }
   body.lite #hg .hg-base:after, body.lite #hg.on .hg-fw { animation:none; }
-  body.lite #fans svg.fbob, body.lite #fans .head, body.lite #fans .armL, body.lite #fans .armR, body.lite #fans .flag, body.lite #fans .scarf,
-  body.lite #champ .head, body.lite #champ .armL, body.lite #champ .armR, body.lite #champ .fb,
-  body.lite #fans .fs, body.lite #fans .fsh { animation:none !important; }
-  body.lite #fans .lz { animation:fzlz .6s cubic-bezier(.2,1.3,.4,1) both !important; }
+  body.lite #champ .head, body.lite #champ .armL, body.lite #champ .armR, body.lite #champ .fb { animation:none !important; }
   #lineup { z-index:2; }
 
   /* formación: columnas en modo lista */
@@ -562,3 +543,18 @@
   #per[data-d="6"].out { animation:perOutDer .4s ease-in both; }
   @keyframes perInDer  { from { transform:translateX(700px); opacity:0 } to { transform:none; opacity:1 } }
   @keyframes perOutDer { to { transform:translateX(700px); opacity:0 } }
+
+  /* ---------- 10. FOTO DE JUGADOR junto a la formación (imagen armada en el panel); la tarjeta se corre al otro lado ---------- */
+  #luFj { position:absolute; left:0; bottom:0; height:860px; z-index:0; pointer-events:none; }
+  #luFj img { display:block; height:100%; }
+  #luFj[data-d="2"] { left:auto; right:0; }
+  #luFj.in  { animation:fjIn .8s cubic-bezier(.2,.9,.3,1) both; }
+  #luFj.out { animation:fjOut .45s ease-in forwards; }
+  #luFj[data-d="2"].in  { animation-name:fjInD; }
+  #luFj[data-d="2"].out { animation-name:fjOutD; }
+  @keyframes fjIn  { from { opacity:0; transform:translateX(-90px) } to { opacity:1; transform:none } }
+  @keyframes fjInD { from { opacity:0; transform:translateX(90px) } to { opacity:1; transform:none } }
+  @keyframes fjOut  { to { opacity:0; transform:translateX(-90px) } }
+  @keyframes fjOutD { to { opacity:0; transform:translateX(90px) } }
+  #lineup.fjI { left:720px; } #lineup.fjD { left:400px; }
+  #lineup.pm.fjI { left:640px; } #lineup.pm.fjD { left:240px; }

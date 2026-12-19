@@ -2,7 +2,7 @@
 // Constantes: valores que nunca cambian mientras corre la aplicación.
 // =====================================================================================
 
-const STATE_VERSION = '20261219-33';   // debe coincidir con ?v= en control.html y overlay.html
+const STATE_VERSION = '20261219-34';   // debe coincidir con ?v= en control.html y overlay.html
 
 // ---- Servidores MQTT ----
 // Públicos (gratis, abiertos: cualquiera puede escuchar) y uno privado (EMQX Serverless, con usuario y clave).
@@ -76,7 +76,6 @@ const DEFAULT_STATE: Estado = {
   lower: { d: 1 },      // overlay inferior: diseño 1 y todo heredado
   gente: [], per: { d: 1, foto: true, red: true, nr: true, seg: 8 },   // personas de la transmisión y su overlay
   lite: false,          // modo liviano: sin efectos continuos en holograma e hinchas
-  lineupFans: true,     // hinchas animados junto a la formación
   lineupMode: 'list',   // 'list' = lista con posición · 'pitch' = cancha con esquema
   holoPos: 'left',      // deja espacio para una persona al costado
   holoStyle: 'glass',   // 'glass' = translúcido (OBS) · 'solid' = sólido (chroma key)

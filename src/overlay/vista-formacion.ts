@@ -19,6 +19,17 @@ function paintLineup(n: number) {
       return `<div class="pk${ri === 3 ? ' gk' : ''}${p.name ? '' : ' vac'}" style="left:${x}%;top:${Y[ri] + edge}%;margin-top:-37px;animation-delay:${.4 + (k++) * .05}s"><div class="sh">${esc(p.num)}</div>${p.name ? `<div class="nm" style="max-width:${mw}px">${esc(p.name)}</div>` : ''}</div>`;
     }).join('')).join('');
   }
+  fotoLineup();
   const subs = (t.subs || []).filter(p => p.name);
   $('luSubs').innerHTML = subs.length ? '<b>SUPLENTES</b>' + subs.map(p => esc((p.num ? p.num + ' ' : '') + p.name)).join(' · ') : '';
+}
+// Foto de jugador al costado (la imagen ya viene armada desde el panel: L['fj' + n], su diseño en L['fjd' + n]).
+// La tarjeta se corre al otro lado para no taparse; la foto entra y sale con la formación.
+let fjVisto = false;
+function fotoLineup() {
+  if (!S) return;
+  const lu = S.show.lineup || 0, u = lu ? urlSegura(L['fj' + lu]) : '', d = u ? String(L['fjd' + lu] || 1) : '', el = $('luFj'), im = el.querySelector('img')!;
+  if (u) { el.dataset.d = d; if (im.getAttribute('src') !== u) im.src = u; }
+  const lc = $('lineup').classList; lc.toggle('fjI', !!u && d !== '2'); lc.toggle('fjD', d === '2');
+  toggle(el, !!u, fjVisto); fjVisto = !!u;
 }

@@ -1,4 +1,5 @@
-<!-- Formación (lista y cancha): solo el marcado. El dibujo y las animaciones están en src/overlay/ (por id y data-*). -->
+<!-- Formación (lista y cancha) y la foto de jugador a su costado (#luFj, la arma el panel): solo el marcado. El dibujo y las animaciones están en src/overlay/ (por id y data-*). -->
+<div id="luFj" class="hidden" data-d="1"><img alt=""></div>
 <div id="lineup" class="hidden">
   <div class="lh"><img id="luLogo" alt=""><div class="tn" id="luName"></div><div class="tag">FORMACIÓN</div></div>
   <div class="lcols"><div class="c1">N°</div><div class="c2">JUGADOR</div><div class="c3">POSICIÓN</div></div>

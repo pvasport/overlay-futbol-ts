@@ -7,7 +7,6 @@
   import Presentacion from './graficos/Presentacion.svelte';
   import Resultado from './graficos/Resultado.svelte';
   import Holograma from './graficos/Holograma.svelte';
-  import Hinchas from './graficos/Hinchas.svelte';
   import Campeon from './graficos/Campeon.svelte';
   import Formacion from './graficos/Formacion.svelte';
   import Penales from './graficos/Penales.svelte';
@@ -24,7 +23,6 @@
 <Presentacion />
 <Resultado />
 <Holograma />
-<Hinchas />
 <Campeon />
 <Formacion />
 <Penales />
