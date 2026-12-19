@@ -25,7 +25,7 @@
 <div class="row">
   {#each PRES as p (p.id)}
     {@const id = 'tPer:' + p.id}
-    <button class={clase(id)} data-per={p.id} onclick={() => presionar(id)}>{pre.id === id ? `👁 Toca otra vez (${cuenta.s} s)` : p.n}<span class="tn">{p.r}</span></button>
+    <button class={clase(id)} data-pers={p.id} onclick={() => presionar(id)}>{pre.id === id ? `👁 Toca otra vez (${cuenta.s} s)` : p.n}<span class="tn">{p.r}</span></button>
   {:else}
     {#if S}<span class="hint" style="margin:0">Personas: márcalas como presentes en Biblioteca → Personas.</span>{/if}
   {/each}
