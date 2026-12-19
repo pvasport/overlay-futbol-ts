@@ -121,6 +121,13 @@ async def main():
         ok('Diseños de camiseta y rostro fijo', await cp.locator('[data-fjp="1"]').input_value()=='liso' and await cp.locator('[data-fjr="1"]').input_value()=='3' and await ov.is_visible('#luFj'))
         await cp.set_input_files('[data-fjaus="1"]','/tmp/test_logo.png'); await ov.wait_for_timeout(3000)
         ok('Auspiciador: se sube y se ve en el panel', await cp.locator('[data-fj="1"] .fjaus img').count()==1)
+        ok('Escudo y auspiciador con sus ajustes (estampado, transparencia, posición y tamaño)', await cp.locator('[data-fjaj="lg-1"] input[type=range]').count()==4 and await cp.locator('[data-fjaj="au-1"] input[type=range]').count()==4
+           and await cp.locator('[data-fjest="au-1"]').is_checked())
+        antes=await ov.get_attribute('#luFj img','src')
+        await cp.evaluate("""()=>{const e=document.querySelector('[data-fjaj-r="x-au-1"]'); e.value='-60'; e.dispatchEvent(new Event('change',{bubbles:true}))}"""); await ov.wait_for_timeout(3000)
+        ok('Mover el auspiciador cambia la foto y ofrece volver a su lugar', await ov.get_attribute('#luFj img','src')!=antes and await cp.locator('[data-fjajr="au-1"]').count()==1)
+        await cp.click('[data-fjajr="au-1"]'); await cp.click('[data-fjest="lg-1"]'); await ov.wait_for_timeout(3000)
+        ok('↺ lo devuelve a su lugar; el escudo puede ir sólido', await cp.locator('[data-fjajr="au-1"]').count()==0 and not await cp.locator('[data-fjest="lg-1"]').is_checked())
         await cp.click('[data-fjausx="1"]'); await ov.wait_for_timeout(1500)
         ok('Auspiciador: se quita (espacio vacío)', await cp.locator('[data-fj="1"] .fjaus img').count()==0)
         await cp.select_option('[data-fjd="1"]','2'); await ov.wait_for_timeout(3500)

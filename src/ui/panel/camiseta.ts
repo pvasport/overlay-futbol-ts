@@ -18,8 +18,13 @@ export function camDe(L: Logos, nombre: string): FotoEquipo {
   let x: Partial<FotoEquipo> = {};
   try { x = JSON.parse((L['cam:' + claveEq(nombre)] as string) || '{}') || {}; } catch { /* dañada: por omisión */ }
   return { d: FJ_DISENOS.some(([d]) => d === x.d) ? x.d as number : 0, r: Math.min(ROSTROS, Math.max(0, Math.round(+(x.r as number)) || 0)),
-    c1: HEX.test(x.c1 || '') ? x.c1! : '', c2: HEX.test(x.c2 || '') ? x.c2! : '', pat: FJ_PATRONES.some(([p]) => p === x.pat) ? x.pat! : 'liso', esc: x.esc !== false };
+    c1: HEX.test(x.c1 || '') ? x.c1! : '', c2: HEX.test(x.c2 || '') ? x.c2! : '', pat: FJ_PATRONES.some(([p]) => p === x.pat) ? x.pat! : 'liso', esc: x.esc !== false,
+    lg: ajusteDe(x.lg), au: ajusteDe(x.au) };
 }
+const entre = (v: unknown, a: number, b: number, def: number) => { const n = Math.round(+(v as number)); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : def; };
+/** Ajuste de un logo, siempre válido (por omisión: en su lugar, 100 %, 15 % de transparencia, estampado). */
+export const ajusteDe = (a?: Partial<AjusteLogo>): AjusteLogo =>
+  ({ x: entre(a?.x, -150, 150, 0), y: entre(a?.y, -150, 150, 0), s: entre(a?.s, 50, 200, 100), o: entre(a?.o, 0, 70, 15), e: a?.e !== false });
 /** Rostro de un partido: el elegido, o "al azar" fijo por partido y equipo (otro partido, otro rostro). */
 export function rostroDe(cam: FotoEquipo, partido: string, nombre: string): number {
   if (cam.r) return cam.r;
@@ -65,7 +70,20 @@ export async function coloresLogo(src: string): Promise<[string, string]> {
   } catch { return def; }
 }
 
-export interface PedidoFoto { rostro: number; d: number; c1: string; c2: string; pat: string; escudo: string; aus: string }
+export interface PedidoFoto { rostro: number; d: number; c1: string; c2: string; pat: string; escudo: string; aus: string; lg: AjusteLogo; au: AjusteLogo }
+
+/** Escudo (pecho izquierdo del jugador) y auspiciador (centro del pecho), con su corrimiento, tamaño y transparencia.
+ *  estampado = true dibuja los que van en la tela (toman pliegues y sombras); false, los sólidos (encima, sin sombras). */
+function logos(g: CanvasRenderingContext2D, vx: number, vy: number, p: PedidoFoto, esp: boolean, escudo: HTMLImageElement | null, aus: HTMLImageElement | null, estampado: boolean): void {
+  const dir = esp ? -1 : 1;
+  ([[escudo, p.lg, 92, 48, 70, 70], [aus, p.au, 8, 112, 200, 64]] as const).forEach(([im, a, bx, by, mw, mh]) => {
+    if (!im || a.e !== estampado) return;
+    const s = Math.min(mw / im.width, mh / im.height) * a.s / 100, cw = im.width * s, ch = im.height * s;
+    g.globalAlpha = 1 - a.o / 100;
+    g.drawImage(im, vx + dir * (bx + a.x) - cw / 2, vy + by + a.y - ch / 2, cw, ch);
+    g.globalAlpha = 1;
+  });
+}
 
 /** Tela sin sombras: color, diseño, escudo y auspiciador (en el pecho), en las coordenadas de la plantilla ya volteada. */
 function tela(w: number, h: number, vx: number, vy: number, p: PedidoFoto, esp: boolean, escudo: HTMLImageElement | null, aus: HTMLImageElement | null): HTMLCanvasElement {
@@ -75,15 +93,7 @@ function tela(w: number, h: number, vx: number, vy: number, p: PedidoFoto, esp: 
   else if (p.pat === 'franjas') for (let x = vx % 112 - 112 + 28; x < w; x += 112) g.fillRect(x, 0, 56, h);
   else if (p.pat === 'mitades') g.fillRect(esp ? 0 : vx, 0, esp ? vx : w - vx, h);
   else if (p.pat === 'banda') { g.save(); g.translate(vx, vy + 150); g.rotate((esp ? -1 : 1) * Math.PI / 5); g.fillRect(-w, -38, 2 * w, 76); g.restore(); }
-  const dir = esp ? -1 : 1;
-  if (escudo) {   // escudo en el pecho izquierdo del jugador
-    const s = 70 / Math.max(escudo.width, escudo.height);
-    g.drawImage(escudo, vx + dir * 92 - escudo.width * s / 2, vy + 48 - escudo.height * s / 2, escudo.width * s, escudo.height * s);
-  }
-  if (aus) {   // auspiciador al centro del pecho, sobre los brazos cruzados
-    const s = Math.min(200 / aus.width, 64 / aus.height);
-    g.drawImage(aus, vx + dir * 8 - aus.width * s / 2, vy + 112 - aus.height * s / 2, aus.width * s, aus.height * s);
-  }
+  logos(g, vx, vy, p, esp, escudo, aus, true);
   return cv;
 }
 
@@ -100,13 +110,15 @@ export async function armarFoto(p: PedidoFoto): Promise<string> {
   };
   const P = leer(per), M = leer(mas).data, d = P.data;
   const T = tela(w, h, vx, vy, p, esp, p.escudo ? escudo : null, aus).getContext('2d')!.getImageData(0, 0, w, h).data;
-  const [r2, g2, b2] = rgb(p.c2);
-  for (let i = 0; i < d.length; i += 4) {   // la tela toma la luz y las sombras de la foto
+  const sol = lienzo(w, h), gs = sol.getContext('2d', { willReadFrequently: true })!;   // logos sólidos: sin sombras
+  logos(gs, vx, vy, p, esp, p.escudo ? escudo : null, aus, false);
+  const SL = gs.getImageData(0, 0, w, h).data, [r2, g2, b2] = rgb(p.c2);
+  for (let i = 0; i < d.length; i += 4) {   // la tela toma la luz y las sombras de la foto; los sólidos van encima (solo sobre la tela)
     const cu = M[i] / 255, ri = M[i + 1] / 255, m = Math.min(1, cu + ri); if (!m) continue;
-    const s = Math.pow(Math.min(1.25, (d[i] + d[i + 1] + d[i + 2]) / 3 / ref), 1.15), q = cu / m;
+    const s = Math.pow(Math.min(1.25, (d[i] + d[i + 1] + d[i + 2]) / 3 / ref), 1.15), q = cu / m, a = SL[i + 3] / 255 * cu;
     for (let j = 0; j < 3; j++) {
-      const c = (q * T[i + j] + (1 - q) * [r2, g2, b2][j]) * s;
-      d[i + j] = d[i + j] * (1 - m) + Math.min(255, c) * m;
+      const c = Math.min(255, (q * T[i + j] + (1 - q) * [r2, g2, b2][j]) * s) * (1 - a) + SL[i + j] * a;
+      d[i + j] = d[i + j] * (1 - m) + c * m;
     }
   }
   const per2 = lienzo(w, h); per2.getContext('2d')!.putImageData(P, 0, 0);

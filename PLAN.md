@@ -318,3 +318,5 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - `lib3d/jugador.glb`: el mismo personaje con 4 animaciones de Mixamo: espera (Offensive Idle), recepción (Receive Soccerball, sin la carrera inicial y en el lugar), dominadas (Kick Up Soccerball) y celebración (Victory). 13,4 → 13,9 MB.
 - `lib3d/player3d.js`: secuencia general en vez de "espera + celebración": recibe un pase → conduce → 3 dominadas (la última manda la pelota fuera de cuadro) → celebra sin pelota → vuelve a empezar.
 - Pelota dibujada en el código (sin archivos): pase y dominadas guionados con los puntos medidos del pie al cargar; al conducirla, física simple (gravedad, piso, roce y empuje de pies y canillas) sin alejarse del jugador. Respeta el portal de entrada/salida y el modo liviano (sin sombra).
+## Foto de jugador: escudo y auspiciador ajustables (20261219-36)
+- Por equipo y por separado para el escudo y el auspiciador: "Estampado en la tela" (toma pliegues y sombras; si no, va sólido encima), transparencia 0–70 % (por omisión estampado y 15 %), corrimiento horizontal y vertical, tamaño 50–200 % y ↺ "A su lugar". En el diseño 2 la posición se refleja sola.

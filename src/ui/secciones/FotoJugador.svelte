@@ -5,7 +5,7 @@
 <script lang="ts">
   import { edicion, seguir, panel } from '../panel/contexto.svelte';
   import { equipo, reducirImagen } from '../panel/util';
-  import { camDe, claveEq, rostroDe, coloresLogo, armarFoto, FJ_DISENOS, FJ_PATRONES, ROSTROS, type PedidoFoto } from '../panel/camiseta';
+  import { camDe, ajusteDe, claveEq, rostroDe, coloresLogo, armarFoto, FJ_DISENOS, FJ_PATRONES, ROSTROS, type PedidoFoto } from '../panel/camiseta';
   let { n }: { n: Lado } = $props();
 
   const E = $derived(edicion());
@@ -26,12 +26,16 @@
     const c = panel(); if (!c || !f || !claveEq(nom)) return;
     try { c.L['aus:' + claveEq(nom)] = await reducirImagen(f, 360, 'webp'); c.commitLogos(); } catch { c.toast('No se pudo leer esa imagen'); }
   }
+  /** Cambia un ajuste del escudo (lg) o del auspiciador (au); sin cambio = vuelve a su lugar y tamaño. */
+  function ajustar(k: 'lg' | 'au', cambio?: Partial<AjusteLogo>): void {
+    if (cam) guardar({ [k]: cambio ? Object.assign({}, cam[k], cambio) : Object.assign(ajusteDe(), { o: cam[k].o, e: cam[k].e }) });
+  }
   function quitarAus(): void { const c = panel(); if (c) { delete c.L['aus:' + claveEq(nom)]; c.commitLogos(); } }
 
   // vista previa del equipo que se edita, y la imagen del partido activo para el overlay (cualquiera sea el que se edita).
   // Solo se vuelve a armar si cambió algo de lo que la dibuja (el panel se redibuja con cada cambio del estado).
   const pedido = (x: FotoEquipo, partido: string, nombre: string, lg: string, au: string, a: [string, string]): PedidoFoto =>
-    ({ rostro: rostroDe(x, partido, nombre), d: x.d, c1: x.c1 || a[0] || '#1E4FB8', c2: x.c2 || a[1] || '#FFFFFF', pat: x.pat, escudo: x.esc ? lg : '', aus: au });
+    ({ rostro: rostroDe(x, partido, nombre), d: x.d, c1: x.c1 || a[0] || '#1E4FB8', c2: x.c2 || a[1] || '#FFFFFF', pat: x.pat, escudo: x.esc ? lg : '', aus: au, lg: x.lg, au: x.au });
   let previa = $state(''), clavePrevia = '', turno = 0;
   $effect(() => {
     const p = cam && cam.d && E ? pedido(cam, E.partidoActivo, nom, logo, aus, auto) : null, k = JSON.stringify(p);
@@ -61,6 +65,16 @@
   });
 </script>
 
+{#snippet ajustes(k: 'lg' | 'au', a: AjusteLogo)}
+  <div class="fjaj" data-fjaj={k + '-' + n}>
+    <label class="chk"><input type="checkbox" data-fjest={k + '-' + n} checked={a.e} onchange={e => ajustar(k, { e: e.currentTarget.checked })}> Estampado en la tela</label>
+    {#each [['o', 'Transparencia', 0, 70, '%'], ['x', 'Horizontal', -150, 150, ''], ['y', 'Vertical', -150, 150, ''], ['s', 'Tamaño', 50, 200, '%']] as const as [c, t, mn, mx, u] (c)}
+      <label class="fjrg">{t} <b>{a[c]}{u}</b><input type="range" min={mn} max={mx} step="5" data-fjaj-r={c + '-' + k + '-' + n} value={a[c]} onchange={e => ajustar(k, { [c]: +e.currentTarget.value })}></label>
+    {/each}
+    {#if a.x || a.y || a.s !== 100}<button class="mini" data-fjajr={k + '-' + n} onclick={() => ajustar(k)}>↺ A su lugar</button>{/if}
+  </div>
+{/snippet}
+
 {#if cam}
   <div class="fjcfg" data-fj={n}>
     <label class="fld">Diseño
@@ -84,12 +98,14 @@
         {/each}
       </div>
       <label class="chk"><input type="checkbox" data-fjesc={n} checked={cam.esc} onchange={e => guardar({ esc: e.currentTarget.checked })}> Escudo en el pecho</label>
+      {#if cam.esc}{@render ajustes('lg', cam.lg)}{/if}
       <div class="fjaus">
         <span>Auspiciador:</span>
         {#if aus}<img src={aus} alt="">{:else}<small>(vacío)</small>{/if}
         <label class="mini filebtn">{aus ? 'Cambiar' : 'Subir logo'}<input type="file" accept="image/*" hidden data-fjaus={n} onchange={subirAus}></label>
         {#if aus}<button class="mini warn" data-fjausx={n} onclick={quitarAus}>Quitar</button>{/if}
       </div>
+      {#if aus}{@render ajustes('au', cam.au)}{/if}
       {#if previa}<img class="fjprev" data-fjprev={n} src={previa} alt="Vista previa">{/if}
     {/if}
   </div>

@@ -61,7 +61,9 @@ interface EnPantalla { bug: boolean; intro: boolean; result: boolean; half: bool
 interface AjustesLower { d: number; camp?: string; div?: string; n1?: string; n2?: string; c1?: Color; c2?: Color; pie?: string }
 /** Foto de jugador junto a la formación (por nombre del equipo, en L['cam:' + NOMBRE]): diseño (0 = sin foto, 1, 2, 4, 6),
  *  rostro (0 = al azar por partido), colores (vacío = del logo), diseño de la camiseta y escudo en el pecho. */
-interface FotoEquipo { d: number; r: number; c1: string; c2: string; pat: string; esc: boolean }
+interface FotoEquipo { d: number; r: number; c1: string; c2: string; pat: string; esc: boolean; lg: AjusteLogo; au: AjusteLogo }
+/** Escudo o auspiciador en la camiseta: corrimiento (px), tamaño (%), transparencia (%) y estampado (toma pliegues y sombras). */
+interface AjusteLogo { x: number; y: number; s: number; o: number; e: boolean }
 /** Persona de la transmisión (Biblioteca → Personas). on = presente hoy (entra en la rotación). Foto: L['per:' + id]. */
 interface Persona { id: string; n: string; r: string; red?: string; on?: boolean }
 /** Overlay "Personas": diseño (1–6), qué se ve (foto, red social, nombre y rol) y segundos de cada turno (0 = fijo). */
