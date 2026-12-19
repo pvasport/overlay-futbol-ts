@@ -301,3 +301,9 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - Sección "Lower" en cada partido: 6 diseños con miniatura (Barra clásica, Tarjeta de vidrio, Diagonal colores de equipo, Escudos grandes, Estilo TV, Cinta con logo PVA). Campeonato = título de la Presentación, división = subtítulo, nombres y escudos de los equipos; cada campo se puede cambiar solo para el partido y ↺ vuelve a heredar.
 - Colores: paleta del partido; los diseños 3 y 5 usan además un color por equipo (automático: el dominante del escudo; se puede elegir).
 - Un solo gráfico (#lower, data-d) con los datos del partido (clave `lower` del estado, sin temas MQTT nuevos); salas antiguas toman el diseño 1 y todo heredado.
+
+## Overlay "Personas": nombre y rol de quienes transmiten (20261219-33)
+- Biblioteca → Personas de la transmisión: lista guardada (nombre, rol con sugerencias, red social, foto opcional reducida a 200 px WebP, "Presente"); hasta 20. Viaja en el estado (`gente`) y la foto en los logos de la sala (`per:<id>`): sin temas MQTT nuevos, se guarda en la nube y en el respaldo; "Restablecer todo" la conserva.
+- 6 diseños con miniatura (Clásica, Placa con logo PVA, Píldora, Dúo de a dos, Foto grande, Esquina con red social) e interruptores para mostrar u ocultar foto (sin foto: iniciales), red social y nombre con rol.
+- En pantalla: Fijo, 5, 8 o 12 s. Botón por presente en Mostrar en pantalla (previo y aire, como los demás) y "↻ Rotar presentes" (también tecla "Personas" en Consola y Táctil): uno tras otro, de a dos en Dúo; con segundos se oculta solo al final, en Fijo cambia cada 8 s y deja al último.
+- Excluyente con el Lower del partido; se oculta mientras sale una tanda; "Sacar todo" lo saca. Un pedido viejo (OBS recién abierto) no vuelve a salir.

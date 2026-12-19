@@ -13,6 +13,7 @@
   import Penales from './graficos/Penales.svelte';
   import SinSala from './graficos/SinSala.svelte';
   import Lower from './graficos/Lower.svelte';
+  import Personas from './graficos/Personas.svelte';
   import Tanda from './graficos/Tanda.svelte';
   import Cortina from './graficos/Cortina.svelte';
   import AhoraSuena from './graficos/AhoraSuena.svelte';
@@ -29,6 +30,7 @@
 <Penales />
 <SinSala />
 <Lower />
+<Personas />
 <Tanda />
 <Cortina />
 <AhoraSuena />

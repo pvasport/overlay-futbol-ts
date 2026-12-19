@@ -15,6 +15,7 @@ import BibDatos from './secciones/BibDatos.svelte';
 import BibImagenes from './secciones/BibImagenes.svelte';
 import BibVideos from './secciones/BibVideos.svelte';
 import BibPlantillas from './secciones/BibPlantillas.svelte';
+import BibPersonas from './secciones/BibPersonas.svelte';
 import Conexion from './secciones/Conexion.svelte';
 import Sala from './secciones/Sala.svelte';
 import Respaldo from './secciones/Respaldo.svelte';
@@ -65,6 +66,7 @@ export const PESTANAS: DefPestana[] = [
     { clave: 'bibdatos', titulo: 'Datos ({variables} para los textos)', clase: 'wide', componente: BibDatos },
     { clave: 'bibimgs', titulo: 'Imágenes', clase: 'wide', componente: BibImagenes },
     { clave: 'bibvideos', titulo: 'Videos', clase: 'wide', componente: BibVideos },
+    { clave: 'bibper', titulo: 'Personas de la transmisión (overlay con nombre y rol)', clase: 'wide', componente: BibPersonas },
     { clave: 'bibtpl', titulo: 'Plantillas de tanda', clase: 'wide', componente: BibPlantillas },
   ] },
   { clave: 'sys', etiqueta: '⚙️ Sistema', secciones: [

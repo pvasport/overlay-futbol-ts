@@ -66,7 +66,7 @@
     </div>
   </section>
   <div class="dz-tit">Mostrar en pantalla</div>
-  <TeclasAire clase="c2" ids={['tBug', 'tResult', 'tLu1', 'tLu2', 'tHalf', 'tIntro', 'tLower']} />
+  <TeclasAire clase="c2" ids={['tBug', 'tResult', 'tLu1', 'tLu2', 'tHalf', 'tIntro', 'tLower', 'tPerRot']} />
   <p class="dz-ayuda">1er toque = previo (amarillo) · 2º toque = al aire (verde) · al aire: un toque lo saca.</p>
   <div class="dz-desliza" class:on={enc} bind:this={riel}>
     <span class="dz-dtx">{enc ? `Desliza para apagar ${TND_PNAME[prof]}` : `Desliza para lanzar ${TND_PNAME[prof]}`}</span>

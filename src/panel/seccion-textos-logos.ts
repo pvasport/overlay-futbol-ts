@@ -1,6 +1,7 @@
 // "Restablecer todo" (la sección Textos, los logos y los colores ya están en Svelte: src/ui/secciones/).
 // Las secciones del panel se unen en orden en un solo bloque al compilar (ver orden.json).
-/** Valores iniciales; las bibliotecas de logos e imágenes y las paletas propias se conservan. */
+/** Valores iniciales; las bibliotecas (logos, imágenes, personas con sus fotos) y las paletas propias se conservan. */
 function resetAllData() {
-  const { lib, bimg, eq, tor } = L, pals = S.palettes; S = withDefaults(); if (pals) S.palettes = pals; L = Object.assign({}, DEFAULT_LOGOS, { lib, bimg, eq, tor }); commit(); commitLogos();
+  const { lib, bimg, eq, tor } = L, pals = S.palettes, { gente, per } = S, fotos = Object.fromEntries(Object.entries(L).filter(([k]) => k.startsWith('per:')));
+  S = withDefaults(); if (pals) S.palettes = pals; Object.assign(S, { gente, per }); L = Object.assign({}, DEFAULT_LOGOS, fotos, { lib, bimg, eq, tor }); commit(); commitLogos();
 }

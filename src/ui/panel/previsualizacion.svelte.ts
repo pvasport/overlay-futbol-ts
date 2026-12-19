@@ -12,6 +12,9 @@ export const BOTONES: Record<string, Clave | [Clave, Lado]> = {
 };
 const NOMBRES: Record<string, string> = { bug: 'Marcador', intro: 'Presentación', lower: 'Lower', half: 'Entretiempo', result: 'Resultado', pens: 'Penales', lineup: 'Formación', holo: 'Holograma', champ: 'Campeón' };
 export const ESPERA_MS = 10000;
+/** Personas: 'tPer:<id>' muestra a una; 'tPerRot' rota a las presentes. */
+const esPer = (id: string): boolean => id.startsWith('tPer');
+function perIds(id: string): string[] { return id === 'tPerRot' ? (panel()?.S.gente || []).filter(p => p.on).map(p => p.id) : [id.slice(5)]; }
 
 /** Botón preparado (1er toque) y cuándo. */
 export const pre = $state<{ id: string; at: number } | { id: null; at: 0 }>({ id: null, at: 0 });
@@ -23,15 +26,24 @@ let ocultado: { id: string; t: number } | null = null;
 /** Cómo quedaría "show" después de tocar ese botón. */
 export function siguiente(id: string, cur: EnPantalla): EnPantalla {
   const sh: any = Object.assign({}, cur), d = BOTONES[id];
+  if (esPer(id)) {   // personas: al aire saca el Lower del partido (no se tapan)
+    const ids = perIds(id);
+    if (ids.join() === (sh.per || []).join()) sh.per = []; else { sh.per = ids; sh.perAt = Date.now(); sh.lower = false; }
+    return sh;
+  }
   if (Array.isArray(d)) { const [k, n] = d; sh[k] = sh[k] === n ? 0 : n; return sh; }
   sh[d] = !sh[d];
   if (sh[d] && d === 'half') sh.result = false;   // entretiempo y resultado usan la misma tarjeta
   if (sh[d] && d === 'result') sh.half = false;
+  if (sh[d] && d === 'lower') sh.per = [];
   return sh;
 }
-export function alAire(S: Estado, id: string): boolean { const d = BOTONES[id]; return Array.isArray(d) ? S.show[d[0]] === d[1] : !!S.show[d]; }
+export function alAire(S: Estado, id: string): boolean {
+  if (esPer(id)) { const ids = perIds(id); return !!ids.length && ids.join() === (S.show.per || []).join(); }
+  const d = BOTONES[id]; return Array.isArray(d) ? S.show[d[0]] === d[1] : !!S.show[d]; }
 /** Texto del aviso en la pre-visualización. */
 export function etiqueta(S: Estado, id: string): string {
+  if (esPer(id)) { const p = S.gente.find(p => 'tPer:' + p.id === id); return (alAire(S, id) ? 'Ocultar ' : 'Mostrar ') + (p ? p.n : 'Personas (rotación)'); }
   const d = BOTONES[id], k = Array.isArray(d) ? d[0] : d, n = Array.isArray(d) ? d[1] : 0, nx = siguiente(id, S.show);
   const on = Array.isArray(d) ? nx[k] === n : nx[k];
   return (on ? 'Mostrar ' : 'Ocultar ') + NOMBRES[k] + (n ? ' · ' + (n === 1 ? S.team1 : S.team2).name : '');

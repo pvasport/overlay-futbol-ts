@@ -46,6 +46,7 @@ export const TECLAS: readonly { id: string; txt: string; equipo?: Lado }[] = [
   { id: 'tHalf', txt: 'Entretiempo' },
   { id: 'tPens', txt: 'Penales' },
   { id: 'tLower', txt: 'Lower' },
+  { id: 'tPerRot', txt: 'Personas' },
   { id: 'tLu1', txt: 'Formación', equipo: 1 },
   { id: 'tLu2', txt: 'Formación', equipo: 2 },
   { id: 'tHg1', txt: 'Holograma', equipo: 1 },
@@ -60,9 +61,9 @@ export function tomar(): boolean { if (!pre.id) return false; presionar(pre.id);
 /** Saca del aire todos los gráficos menos el marcador (y suelta el previo). */
 export function sacarTodo(): void {
   const c = panel(); if (!c) return;
-  const habia = Object.keys(BOTONES).some(id => id !== 'tBug' && alAire(c.S, id));
+  const habia = Object.keys(BOTONES).some(id => id !== 'tBug' && alAire(c.S, id)) || !!c.S.show.per.length;
   cancelarPrevio();
-  conDeshacer('Sacar todo', () => cambiar(S => { if (!habia) return false; S.show = Object.assign({}, S.show, { intro: false, half: false, result: false, pens: false, lineup: 0, holo: 0, champ: 0, lower: false }); }));
+  conDeshacer('Sacar todo', () => cambiar(S => { if (!habia) return false; S.show = Object.assign({}, S.show, { intro: false, half: false, result: false, pens: false, lineup: 0, holo: 0, champ: 0, lower: false, per: [] }); }));
 }
 
 // ---- música ----

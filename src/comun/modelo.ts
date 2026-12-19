@@ -340,6 +340,7 @@ type Opcional = 'form' | 'holo' | 'camp';
 const lleva = (S: Estado, k: Opcional): boolean => partidoActivo(S)[k] !== false;
 /** ¿El botón de este gráfico (Mostrar en pantalla) corresponde al partido activo? Penales, formación, holograma, campeón. */
 function botonHabilitado(S: Estado, id: string): boolean {
+  if (id === 'tPerRot') return (S.gente || []).some(p => p.on);   // rotación de personas: solo si hay presentes
   const k = id === 'tPens' ? 'pen' : /^tLu/.test(id) ? 'form' : /^tHg/.test(id) ? 'holo' : /^tCh/.test(id) ? 'camp' : '';
   return !k || (partidoActivo(S) as unknown as Record<string, unknown>)[k] !== false;
 }
@@ -381,6 +382,25 @@ function colorEscudo(src: string, listo: () => void): string {
   im.src = src;
   return '';
 }
+// ---- overlay "Personas" (nombre y rol de quienes participan en la transmisión) ----
+const PER_DISENOS: readonly string[] = ['Clásica', 'Placa con logo PVA', 'Píldora', 'Dúo (de a dos)', 'Foto grande', 'Esquina con red social'];
+const PER_ROLES: readonly string[] = ['Narrador', 'Comentarista', 'Cancha', 'Producción', 'Cámara'];
+const PER_MAX = 20;
+/** Ajustes del overlay Personas, siempre válidos (salas antiguas: diseño 1, todo visible, 8 s). */
+function ajustesPersonas(S: Estado): AjustesPersonas {
+  const x: Partial<AjustesPersonas> = S.per || {};
+  return { d: Math.min(6, Math.max(1, Math.round(+(x.d as number)) || 1)), foto: x.foto !== false, red: x.red !== false, nr: x.nr !== false,
+    seg: [0, 5, 8, 12].includes(x.seg as number) ? x.seg as number : 8 };
+}
+/** Turnos en pantalla: las personas pedidas que existen, de a una (de a dos en el diseño Dúo). */
+function turnosPersonas(S: Estado): Persona[][] {
+  const g = Array.isArray(S.gente) ? S.gente : [], n = ajustesPersonas(S).d === 4 ? 2 : 1, t: Persona[][] = [];
+  const ps = (Array.isArray(S.show.per) ? S.show.per : []).map(id => g.find(p => p && p.id === id)).filter((p): p is Persona => !!p);
+  for (let i = 0; i < ps.length; i += n) t.push(ps.slice(i, i + n));
+  return t;
+}
+/** "Juan Pérez" → "JP" (sin foto). */
+const iniciales = (n: string): string => n.trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('').toUpperCase();
 function elegirEquipo(t: EquipoConfig, x: LogoBib): void { t.logoId = x.id; t.name = x.n; t.abbr = x.ab || abreviar(x.n); }
 /** Equipos de una asociación (o los que no tienen asociación, con a = ''). */
 function equiposDe(L: Logos | null | undefined, a: string): LogoBib[] {

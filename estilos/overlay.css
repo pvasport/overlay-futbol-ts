@@ -501,3 +501,64 @@
   #lower[data-d="6"] .lwpva { display:block; position:absolute; right:110px; top:50%; transform:translateY(-50%); height:64px; width:auto; }
   #lower[data-d="6"].in { animation-name:lwInCinta; }
   @keyframes lwInCinta { from { clip-path:inset(0 50%); opacity:0 } to { clip-path:inset(-60px 0); opacity:1 } }
+
+  /* ---------- 9. PERSONAS (nombre y rol de quienes transmiten): un marcado, 6 diseños por data-d ---------- */
+  #per { position:absolute; left:110px; bottom:96px; display:flex; gap:28px; align-items:flex-end; color:#fff; filter:drop-shadow(0 10px 22px rgba(0,0,0,.45)); }
+  #per .pc { display:flex; align-items:center; }
+  #per .vacia, #per .pl, #per.nf .pf, #per.nrs .ps, #per.nnr .pn, #per.nnr .pr, #per .pt :empty { display:none; }
+  #per .pf { flex:none; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; background:var(--accent); color:var(--ink); font-weight:800; }
+  #per .pf i { font-style:normal; }
+  #per .pf img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  #per .pt { display:flex; flex-direction:column; align-items:flex-start; min-width:0; }
+  #per .pn { max-width:900px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:800; line-height:1.2; }
+  #per .pr { font-weight:700; letter-spacing:3px; text-transform:uppercase; white-space:nowrap; }
+  #per .ps { font-weight:600; white-space:nowrap; }
+  #per.in  { animation:lwIn .7s cubic-bezier(.2,1.3,.4,1) both; }
+  #per.out { animation:lwOut .45s ease-in both; }
+  /* 1 · Clásica */
+  #per[data-d="1"] .pf { width:128px; height:128px; font-size:46px; border:5px solid var(--accent); }
+  #per[data-d="1"] .pn { background:var(--dark); font-size:46px; padding:6px 30px; }
+  #per[data-d="1"] .pr { background:var(--accent); color:var(--ink); font-size:22px; padding:4px 30px; }
+  #per[data-d="1"] .ps { background:#111; color:#ddd; font-size:20px; padding:3px 30px; }
+  /* 2 · Placa con logo PVA */
+  #per[data-d="2"] .pc { background:#fff; color:#111; }
+  #per[data-d="2"] .pl { display:flex; align-self:stretch; align-items:center; background:var(--accent); padding:0 22px; }
+  #per[data-d="2"] .pl img { height:70px; }
+  #per[data-d="2"] .pf { width:120px; height:120px; font-size:42px; background:var(--dark); color:#fff; }
+  #per[data-d="2"] .pt { padding:12px 34px; }
+  #per[data-d="2"] .pn { font-size:44px; color:var(--dark); }
+  #per[data-d="2"] .pr { font-size:22px; color:#555; }
+  #per[data-d="2"] .ps { font-size:20px; color:var(--main); }
+  /* 3 · Píldora */
+  #per[data-d="3"] .pc { gap:18px; background:rgba(0,0,0,.72); border-radius:60px; padding:10px 40px 10px 10px; }
+  #per[data-d="3"].nf .pc { padding-left:40px; }
+  #per[data-d="3"] .pf { width:72px; height:72px; border-radius:50%; font-size:28px; }
+  #per[data-d="3"] .pt { flex-direction:row; align-items:baseline; gap:16px; }
+  #per[data-d="3"] .pr { order:-1; color:var(--accent); font-size:24px; }
+  #per[data-d="3"] .pn { font-size:36px; font-weight:700; }
+  #per[data-d="3"] .ps { color:#bbb; font-size:22px; }
+  /* 4 · Dúo (dos personas juntas) */
+  #per[data-d="4"] { right:110px; justify-content:center; }
+  #per[data-d="4"] .pc { flex:0 1 760px; gap:22px; background:var(--dark); border-bottom:6px solid var(--accent); padding:16px 32px; }
+  #per[data-d="4"] .pf { width:96px; height:96px; border-radius:50%; font-size:36px; border:4px solid #fff; }
+  #per[data-d="4"] .pn { font-size:40px; max-width:540px; }
+  #per[data-d="4"] .pr { color:var(--accent); font-size:22px; }
+  #per[data-d="4"] .ps { color:#ccc; font-size:20px; }
+  /* 5 · Foto grande */
+  #per[data-d="5"] .pf { z-index:1; width:170px; height:170px; border-radius:50%; border:7px solid #fff; font-size:60px; }
+  #per[data-d="5"] .pt { background:var(--dark); margin-left:-40px; padding:16px 44px 16px 66px; border-radius:0 18px 18px 0; }
+  #per[data-d="5"].nf .pt { margin-left:0; padding-left:44px; border-radius:18px; }
+  #per[data-d="5"] .pn { font-size:46px; }
+  #per[data-d="5"] .pr { color:var(--accent); font-size:24px; }
+  #per[data-d="5"] .ps { color:#ccc; font-size:20px; }
+  /* 6 · Esquina con red social */
+  #per[data-d="6"] { left:auto; bottom:auto; right:80px; top:80px; flex-direction:column; align-items:flex-end; gap:12px; }
+  #per[data-d="6"] .pc { gap:18px; background:rgba(0,0,0,.68); border-left:8px solid var(--accent); padding:12px 28px 12px 18px; }
+  #per[data-d="6"] .pf { width:80px; height:80px; font-size:30px; }
+  #per[data-d="6"] .pn { font-size:34px; }
+  #per[data-d="6"] .pr { color:#ccc; font-size:18px; }
+  #per[data-d="6"] .ps { color:var(--accent); font-size:24px; }
+  #per[data-d="6"].in  { animation:perInDer .6s cubic-bezier(.2,1.2,.4,1) both; }
+  #per[data-d="6"].out { animation:perOutDer .4s ease-in both; }
+  @keyframes perInDer  { from { transform:translateX(700px); opacity:0 } to { transform:none; opacity:1 } }
+  @keyframes perOutDer { to { transform:translateX(700px); opacity:0 } }

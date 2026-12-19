@@ -72,7 +72,7 @@ async def main():
 
         # ---- contenido en Biblioteca ----
         await tab('bib'); await W(300)
-        ok('Datos, Imágenes y Videos están en Biblioteca (y no en Tanda)', await E("[...document.querySelectorAll('[data-panel=bib] section[data-sec]')].map(s=>s.dataset.sec).join()") == 'biblogos,biblogostor,bibdatos,bibimgs,bibvideos,bibtpl' and await cp.locator('[data-sec="tandas"] [data-sec="bibimgs"], [data-tdfila="global"]').count() == 0)
+        ok('Datos, Imágenes y Videos están en Biblioteca (y no en Tanda)', await E("[...document.querySelectorAll('[data-panel=bib] section[data-sec]')].map(s=>s.dataset.sec).join()") == 'biblogos,biblogostor,bibdatos,bibimgs,bibvideos,bibper,bibtpl' and await cp.locator('[data-sec="tandas"] [data-sec="bibimgs"], [data-tdfila="global"]').count() == 0)
         await tab('tanda'); await W(300)
 
         # ---- imágenes nombradas ----

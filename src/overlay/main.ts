@@ -19,7 +19,7 @@ if (PVW) addEventListener('message', e => {
 const NETLOG = new MonitorRed();   // cortes de conexión (cuando se caen los 3 servidores a la vez), última hora
 function netNote(ok: boolean) { NETLOG.estado(ok); }
 /** Algún logo cambió: se redibuja lo que los muestra. */
-function logosCambiaron() { paintLogos(); if (S && S!.show.lineup) paintLineup(S!.show.lineup); if (S && S!.show.holo && hgTeam) fillHolo(hgTeam); if (S) { try { syncPlayer(); } catch (e) { console.warn(e); } } }
+function logosCambiaron() { paintLogos(); if (S) perSync(); if (S && S!.show.lineup) paintLineup(S!.show.lineup); if (S && S!.show.holo && hgTeam) fillHolo(hgTeam); if (S) { try { syncPlayer(); } catch (e) { console.warn(e); } } }
 const conn = room ? connectRoom(room, {
   onState: (s, retained) => {
     try { purgeCheck(s); } catch (e) {}

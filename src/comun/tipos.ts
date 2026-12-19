@@ -53,10 +53,16 @@ type Equipo = EquipoConfig & EquipoVivo;
 interface Colores { main: Color; dark: Color; accent: Color }
 interface PaletaGuardada { n: string; main: Color; dark: Color; accent: Color }
 interface Reloj { running: boolean; startedAt: number; baseMs: number }
-interface EnPantalla { bug: boolean; intro: boolean; result: boolean; half: boolean; pens: boolean; lineup: number; holo: number; champ: number; lower: boolean }
+interface EnPantalla { bug: boolean; intro: boolean; result: boolean; half: boolean; pens: boolean; lineup: number; holo: number; champ: number; lower: boolean;
+  /** Personas: ids pedidas (una, o los presentes en rotación) y cuándo se pidió (reinicia los turnos). */
+  per: string[]; perAt: number }
 /** Overlay inferior "Lower" del partido: diseño (1–6) y lo cambiado solo para este partido. Lo que falta se hereda:
  *  campeonato = título de la Presentación, división = su subtítulo, nombres de los equipos, color del escudo, pie de omisión. */
 interface AjustesLower { d: number; camp?: string; div?: string; n1?: string; n2?: string; c1?: Color; c2?: Color; pie?: string }
+/** Persona de la transmisión (Biblioteca → Personas). on = presente hoy (entra en la rotación). Foto: L['per:' + id]. */
+interface Persona { id: string; n: string; r: string; red?: string; on?: boolean }
+/** Overlay "Personas": diseño (1–6), qué se ve (foto, red social, nombre y rol) y segundos de cada turno (0 = fijo). */
+interface AjustesPersonas { d: number; foto: boolean; red: boolean; nr: boolean; seg: number }
 interface FilaHolo { k: 'path' | 'scorers' | 'staff'; on: boolean }
 type PerfilTanda = 'ini' | 'ent' | 'fin';
 interface Musica {
@@ -106,6 +112,7 @@ interface Estado {
   holoPos: 'left' | 'center' | 'right'; holoStyle: 'glass' | 'solid'; holoRows: FilaHolo[]; holoPlayer: boolean;
   pensStyle: 'duel' | 'bar';
   lower: AjustesLower;
+  gente: Persona[]; per: AjustesPersonas;
   // en vivo
   added: number; period: string; clock: Reloj; show: EnPantalla;
   goal: { team: number; id: number }; cardEv: { team: number; type: string; id: number };
