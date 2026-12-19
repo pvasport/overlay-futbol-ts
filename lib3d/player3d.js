@@ -253,6 +253,12 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setS
 
 export const P3D = {
   set(w) { want = { ...w }; reconcile(); },
+  /** Salta a una jugada ('receive' | 'kick' | 'victory') sin esperar la secuencia (pruebas). */
+  jugar(name) {
+    if (!shown.team || prog < 1 || SEQ.indexOf(name) < 0) return false;
+    if (name === 'kick' && B.st === 'off') { B.p.copy(K0); B.v.set(0, 0, 0); B.st = 'pie'; ball.visible = true; segsAhora(); }
+    pend = null; paso = SEQ.indexOf(name); siguiente(); return true;
+  },
   state: () => ({ shown: shown.team, kit: shown.kit, prog, dir, anim: cur, ball: B.st, left: cv.style.left, display: cv.style.display, crest: crest.visible, shirt: '#' + mats.shirt.color.getHexString() })
 };
 window.P3D = P3D;
