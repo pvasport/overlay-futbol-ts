@@ -344,3 +344,9 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - Menú del jugador flotante abajo, siempre completo en pantalla; cada opción de cambio muestra la posición en gris translúcido (la del plantel para los suplentes; el puesto que ocupa para los de la cancha).
 - Solo en Comentarista: botón para ocultar las vistas previas hacia el costado (`ui.pvLado`, se recuerda); las canchas usan todo el ancho.
 - Prueba WebKit con iPad vertical (820×1180) y horizontal (1180×820).
+
+## Jugador 3D: short y medias por separado (20261220-02)
+- Colores del jugador 3D: **Camiseta**, **Short** y **Medias**, cada una con su color y degradado opcional hacia su **propio segundo color** (vertical, horizontal, diagonales o ángulo libre); **Detalles** (cuello y puños) aparte. Un solo editor (snippet `prenda`) para las tres.
+- Datos: `{ cam, det, sho, med }` con cada prenda `{ c, c2, g, a }`. Lo guardado antes (`{ c1, c2, c3, g, a }`) se lee igual: c3 pasa al short y a las medias; el degradado de la camiseta sigue hacia Detalles.
+- Por omisión: camiseta y detalles del logo; short = camiseta oscurecida; medias = short; segundo color = Detalles.
+- `lib3d/player3d.js`: una sola función de degradado para las tres prendas (centro y tamaño de cada una; en las medias, igual en cada pierna) y mezcla de colores como la ve el ojo.

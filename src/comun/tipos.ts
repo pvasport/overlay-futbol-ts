@@ -65,9 +65,12 @@ interface EnPantalla { bug: boolean; intro: boolean; result: boolean; half: bool
 interface AjustesLower { d: number; camp?: string; div?: string; n1?: string; n2?: string; c1?: Color; c2?: Color; pie?: string }
 /** Foto de jugador junto a la formación (por nombre del equipo, en L['cam:' + NOMBRE]): diseño (0 = sin foto, 1, 2, 4, 6),
  *  rostro (0 = al azar por partido), colores (vacío = del logo), diseño de la camiseta y escudo en el pecho. */
-/** Colores del jugador 3D de un equipo (por su nombre, en L['c3d:' + NOMBRE]): camiseta, detalles (cuello y puños) y
- *  short y medias (vacío = del logo); degradado de la camiseta hacia los detalles y su ángulo (0 = de arriba abajo, 90 = de izquierda a derecha). */
-interface Colores3D { c1: string; c2: string; c3: string; g: boolean; a: number }
+/** Una prenda del jugador 3D: color, degradado opcional hacia un segundo color y su ángulo (0 = de arriba abajo,
+ *  90 = de izquierda a derecha). Color vacío = por omisión (ver colores3dFinales). */
+interface Prenda3D { c: string; c2: string; g: boolean; a: number }
+/** Colores del jugador 3D de un equipo (por su nombre, en L['c3d:' + NOMBRE]): camiseta, detalles (cuello y puños),
+ *  short y medias. */
+interface Colores3D { cam: Prenda3D; det: string; sho: Prenda3D; med: Prenda3D }
 interface FotoEquipo { d: number; r: number; c1: string; c2: string; pat: string; esc: boolean; lg: AjusteLogo; au: AjusteLogo }
 /** Escudo o auspiciador en la camiseta: corrimiento (px), tamaño (%), transparencia (%) y estampado (toma pliegues y sombras). */
 interface AjusteLogo { x: number; y: number; s: number; o: number; e: boolean }

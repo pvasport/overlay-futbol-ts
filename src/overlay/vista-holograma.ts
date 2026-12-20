@@ -41,7 +41,7 @@ function syncPlayer() {
   const n = S!.show.holo || 0, on = !!n && S!.holoPlayer !== false;
   if (on) {
     const x = colores3dDe(L, eqS(n).name), cr = teamLogo(S, L, n as Lado), a = p3dLogo.get(cr);
-    if (!a && !(x.c1 && x.c2)) coloresDelLogo(cr).then(v => { p3dLogo.set(cr, v); if (S) syncPlayer(); });
+    if (!a && !(x.cam.c && x.det)) coloresDelLogo(cr).then(v => { p3dLogo.set(cr, v); if (S) syncPlayer(); });
     p3dW = { team: n, col: colores3dFinales(x, a || ['', '']), crest: cr, side: S!.holoPos || 'left', lite: !!S!.lite, verde: VERDE, delay: .55 };
   } else p3dW = { team: 0 };
   if (window.P3D) { window.P3D.set(p3dW); return; }

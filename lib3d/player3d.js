@@ -1,6 +1,6 @@
 // Jugador 3D (Mixamo) junto al holograma. Se carga solo cuando se usa.
 // Pelota dibujada aquí: llega con un pase, se conduce (física simple con los pies) y hace dominadas.
-// API: P3D.set({ team, col: { c1 camiseta, c2 detalles, c3 short y medias, g degradado, a ángulo }, crest, side, lite, verde })  ·  team 0 = ocultar
+// API: P3D.set({ team, col: { cam, det, sho, med } (cada prenda: { c color, c2 2.º color, g degradado, a ángulo }; det = cuello y puños), crest, side, lite, verde })  ·  team 0 = ocultar
 import * as THREE from './three.module.min.js';
 import { GLTFLoader } from './GLTFLoader.js';
 
@@ -33,7 +33,9 @@ const rim2 = new THREE.DirectionalLight(0xfff1c8, 1.0); rim2.position.set(4, 1.5
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: .38 }));
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 99);
-const U = { uC2: { value: new THREE.Color(0xffffff) }, uG: { value: 0 }, uDir: { value: new THREE.Vector2(0, -1) } };
+// prendas: color o degradado propio, medido sobre su forma en reposo (centro y tamaño en cm; las medias, igual en cada pierna)
+const PRENDAS = { Shirt: ['cam', 0, 121.5, 40, 63, 0], Shorts: ['sho', 0, 77, 39, 40, 0], Socks: ['med', 14.5, 21.5, 11, 33, 1] };
+const U = {}, uDet = { value: new THREE.Color(0xffffff) };
 
 const root = new THREE.Group(); scene.add(root);
 const mats = {};
@@ -47,19 +49,22 @@ model.traverse(o => {
   const m = o.material.clone(); m.clippingPlanes = [clip];
   if (/Hair|Eyelash/.test(o.name)) { m.transparent = false; m.alphaTest = .5; m.side = THREE.DoubleSide; }
   o.material = m;
-  if (/Shirt/.test(o.name)) {
-    mats.shirt = m;
-    m.onBeforeCompile = sh => {   // camiseta: color o degradado hacia los detalles, más cuello y puños con el color de detalles
-      Object.assign(sh.uniforms, U);
+  const pr = Object.keys(PRENDAS).find(k => o.name.includes(k));
+  if (pr) {
+    const [k, cx, cy, rx, ry, ab] = PRENDAS[pr], V2 = (x, y) => ({ value: new THREE.Vector2(x, y) });
+    const u = U[k] = { uC2: { value: new THREE.Color(0xffffff) }, uG: { value: 0 }, uDir: V2(0, -1), uCen: V2(cx, cy), uRan: V2(rx, ry), uAbs: { value: ab }, uConDet: { value: k === 'cam' ? 1 : 0 }, uDet };
+    mats[k] = m;
+    m.onBeforeCompile = sh => {   // color o degradado hacia el 2.º color; la camiseta, además, cuello y puños con el color de detalles
+      Object.assign(sh.uniforms, u);
       sh.vertexShader = 'varying vec3 vBind;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBind = position;');
-      sh.fragmentShader = 'varying vec3 vBind;\nuniform vec3 uC2;\nuniform float uG;\nuniform vec2 uDir;\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );',
-        `float t = clamp(dot(vBind.xy - vec2(0.0, 121.5), uDir) / (63.0 * abs(uDir.y) + 40.0 * abs(uDir.x)) + 0.5, 0.0, 1.0);
-         float det = max(smoothstep(149.0, 150.5, vBind.y) * (1.0 - smoothstep(10.0, 12.0, abs(vBind.x))), smoothstep(66.5, 67.5, abs(vBind.x)));
-         vec4 diffuseColor = vec4( mix(mix(diffuse, uC2, uG * t), uC2, det), opacity );`);
+      sh.fragmentShader = 'varying vec3 vBind;\nuniform vec3 uC2, uDet;\nuniform float uG, uAbs, uConDet;\nuniform vec2 uDir, uCen, uRan;\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );',
+        `vec2 q = vec2(mix(vBind.x, abs(vBind.x), uAbs), vBind.y) - uCen;
+         float t = clamp(dot(q, uDir) / (uRan.y * abs(uDir.y) + uRan.x * abs(uDir.x)) + 0.5, 0.0, 1.0);
+         float det = uConDet * max(smoothstep(149.0, 150.5, vBind.y) * (1.0 - smoothstep(10.0, 12.0, abs(vBind.x))), smoothstep(66.5, 67.5, abs(vBind.x)));
+         vec3 gc = pow(mix(pow(diffuse, vec3(0.4545)), pow(uC2, vec3(0.4545)), uG * t), vec3(2.2));   // mezcla como la ve el ojo
+         vec4 diffuseColor = vec4( mix(gc, uDet, det), opacity );`);
     };
   }
-  if (/Shorts/.test(o.name)) mats.shorts = m;
-  if (/Socks/.test(o.name)) mats.socks = m;
 });
 // escudo sobre el pecho, pegado al hueso del torso
 model.updateMatrixWorld(true);
@@ -74,12 +79,18 @@ if (spine) {
 const texL = new THREE.TextureLoader();
 let crestSrc = '';
 const HEX = /^#[0-9a-f]{6}$/i, hex = (c, def) => HEX.test(c || '') ? c : def;
+function prenda(k, p, def) {
+  const m = mats[k], u = U[k]; if (!m) return;
+  const c = hex(p && p.c, def), a = (+(p && p.a) || 0) * Math.PI / 180;
+  m.color.set(c); u.uC2.value.set(hex(p && p.c2, c)); u.uG.value = p && p.g ? 1 : 0; u.uDir.value.set(Math.sin(a), -Math.cos(a));
+}
+/** Ángulo del degradado de una prenda (−1 = sin degradado). */
+const ang = k => U[k] && U[k].uG.value ? Math.round(Math.atan2(U[k].uDir.value.x, -U[k].uDir.value.y) * 180 / Math.PI + 360) % 360 : -1;
+const hexDe = m => m ? '#' + m.color.getHexString() : '';
 function applyKit(col, src) {
-  const c = col || {}, c1 = hex(c.c1, '#1E4FB8'), a = (+c.a || 0) * Math.PI / 180;
-  mats.shirt.color.set(c1); U.uC2.value.set(hex(c.c2, '#FFFFFF'));
-  const c3 = hex(c.c3, '#' + mats.shirt.color.clone().multiplyScalar(.3).getHexString());
-  mats.shorts.color.set(c3); mats.socks.color.set(c3);
-  U.uG.value = c.g ? 1 : 0; U.uDir.value.set(Math.sin(a), -Math.cos(a));
+  const c = col || {};
+  uDet.value.set(hex(c.det, '#FFFFFF'));
+  prenda('cam', c.cam, '#1E4FB8'); prenda('sho', c.sho, '#' + mats.cam.color.clone().multiplyScalar(.3).getHexString()); prenda('med', c.med, hexDe(mats.sho));
   if (src && src !== crestSrc) { crestSrc = src; texL.load(src, t => { t.colorSpace = THREE.SRGBColorSpace; crestMat.map = t; crestMat.needsUpdate = true; crest.visible = true; }, undefined, () => { crest.visible = false; }); }
   crest.visible = !!src && !!crestMat.map;
 }
@@ -256,7 +267,7 @@ export const P3D = {
     if (name === 'kick' && B.st === 'off') { B.p.copy(K0); B.v.set(0, 0, 0); B.st = 'pie'; ball.visible = true; segsAhora(); }
     pend = null; paso = SEQ.indexOf(name); siguiente(); return true;
   },
-  state: () => ({ shown: shown.team, prog, dir, anim: cur, ball: B.st, left: cv.style.left, display: cv.style.display, crest: crest.visible, shirt: '#' + mats.shirt.color.getHexString(), det: '#' + U.uC2.value.getHexString(), shorts: '#' + mats.shorts.color.getHexString(), grad: U.uG.value ? Math.round(Math.atan2(U.uDir.value.x, -U.uDir.value.y) * 180 / Math.PI + 360) % 360 : -1 })
+  state: () => ({ shown: shown.team, prog, dir, anim: cur, ball: B.st, left: cv.style.left, display: cv.style.display, crest: crest.visible, shirt: hexDe(mats.cam), det: '#' + uDet.value.getHexString(), shorts: hexDe(mats.sho), socks: hexDe(mats.med), grad: ang('cam'), gsho: ang('sho'), gmed: ang('med'), c2: Object.fromEntries(Object.keys(U).map(k => [k, '#' + U[k].uC2.value.getHexString()])) })
 };
 window.P3D = P3D;
 window.P3D_STATUS = 'listo';

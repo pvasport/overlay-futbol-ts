@@ -22,18 +22,25 @@ function colorDeTexto(t: string): string {
   return '';
 }
 
-/** Colores 3D guardados de un equipo, siempre válidos (color vacío = del logo; sin degradado; ángulo 0 = vertical). */
-function colores3dDe(L: Logos, nombre: string): Colores3D {
-  let x: Partial<Colores3D> = {};
-  try { x = JSON.parse((L['c3d:' + claveEquipo(nombre)] as string) || '{}') || {}; } catch { /* dañado: por omisión */ }
-  const c = (v: unknown): string => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toUpperCase() : '';
-  const a = Math.round(Number(x.a));
-  return { c1: c(x.c1), c2: c(x.c2), c3: c(x.c3), g: x.g === true, a: Number.isFinite(a) ? (a % 360 + 360) % 360 : 0 };
+const colValido = (v: unknown): string => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toUpperCase() : '';
+function colPrenda(p: unknown): Prenda3D {
+  const x = (p && typeof p === 'object' ? p : {}) as Partial<Prenda3D>, a = Math.round(Number(x.a));
+  return { c: colValido(x.c), c2: colValido(x.c2), g: x.g === true, a: Number.isFinite(a) ? (a % 360 + 360) % 360 : 0 };
 }
-/** Colores listos para dibujar: camiseta y detalles que falten salen del logo; el short y las medias, de la camiseta oscurecida. */
+/** Colores 3D guardados de un equipo, siempre válidos (color vacío = por omisión; sin degradado; ángulo 0 = vertical).
+ *  Lo guardado antes de separar short y medias ({ c1 camiseta, c2 detalles, c3 short y medias, g, a }) se lee igual. */
+function colores3dDe(L: Logos, nombre: string): Colores3D {
+  let x: Record<string, unknown> = {};
+  try { x = JSON.parse((L['c3d:' + claveEquipo(nombre)] as string) || '{}') || {}; } catch { /* dañado: por omisión */ }
+  if (!x.cam && (x.c1 || x.c2 || x.c3 || x.g)) { const c3 = x.c3; x = { cam: { c: x.c1, g: x.g, a: x.a }, det: x.c2, sho: { c: c3 }, med: { c: c3 } }; }
+  return { cam: colPrenda(x.cam), det: colValido(x.det), sho: colPrenda(x.sho), med: colPrenda(x.med) };
+}
+/** Colores listos para dibujar. Camiseta y detalles que falten salen del logo; el short, de la camiseta oscurecida; las
+ *  medias, del short; el segundo color de un degradado, de los detalles. */
 function colores3dFinales(x: Colores3D, logo: readonly [string, string]): Colores3D {
-  const c1 = x.c1 || logo[0] || '#1E4FB8';
-  return { c1, c2: x.c2 || logo[1] || '#FFFFFF', c3: x.c3 || colSombra(c1, .55), g: x.g, a: x.a };
+  const det = x.det || logo[1] || '#FFFFFF', cam = x.cam.c || logo[0] || '#1E4FB8', sho = x.sho.c || colSombra(cam, .55);
+  const p = (q: Prenda3D, c: string): Prenda3D => ({ c, c2: q.c2 || det, g: q.g, a: q.a });
+  return { cam: p(x.cam, cam), det, sho: p(x.sho, sho), med: p(x.med, x.med.c || sho) };
 }
 
 const colImagenes = new Map<string, Promise<HTMLImageElement>>();
