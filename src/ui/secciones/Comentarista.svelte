@@ -22,6 +22,14 @@
     arm = clave; armT = setTimeout(() => (arm = ''), 4000);
   }
 
+  /** Tarjeta al jugador elegido (se toma antes de cerrar el menú); la roja, con doble toque. */
+  function tarjeta(n: Lado, tipo: 'yellow' | 'red'): void {
+    if (!sel) return;
+    const u: Lugar = sel.u.k === 'sub' ? { k: 'sub', i: sel.u.i } : { k: sel.u.k, i: sel.u.i };
+    if (tipo === 'red') { confirmar('r', () => tarjetaJugador(n, u, 'red')); return; }
+    sel = null; tarjetaJugador(n, u, 'yellow');
+  }
+
   /** Líneas del esquema, de arriba (delanteros) abajo (arquero), con su altura en la cancha (%). */
   const FILAS = [['fwd', 16], ['mid', 39], ['def', 63], ['gk', 85]] as const;
   const lineas = (t: Equipo) => FILAS.map(([k, y]) => ({ k, y, ps: t.xi[k].slice(0, (FORMATIONS[t.formation] || FORMATIONS['4-3-3'])[XI_KEYS.indexOf(k)]) }));
@@ -70,8 +78,8 @@
               <button class="cmop" class:arm={arm === o.c} data-cmop="{n}-{o.c}" onclick={() => confirmar(o.c, o.f)}>{arm === o.c ? '¿Confirmar? Toca de nuevo' : '⇄ ' + o.t}</button>
             {:else}<small>{u.k === 'sub' ? 'No hay jugadores en la cancha.' : 'No hay suplentes disponibles.'}</small>{/each}
             <div class="cmtar">
-              <button class="cmop y" data-cmy={n} onclick={() => { sel = null; tarjetaJugador(n, u, 'yellow'); }}>🟨 Amarilla</button>
-              <button class="cmop r" class:arm={arm === 'r'} data-cmr={n} onclick={() => confirmar('r', () => tarjetaJugador(n, u, 'red'))}>{arm === 'r' ? '🟥 ¿Confirmar roja? Toca de nuevo' : '🟥 Roja'}</button>
+              <button class="cmop y" data-cmy={n} onclick={() => tarjeta(n, 'yellow')}>🟨 Amarilla</button>
+              <button class="cmop r" class:arm={arm === 'r'} data-cmr={n} onclick={() => tarjeta(n, 'red')}>{arm === 'r' ? '🟥 ¿Confirmar roja? Toca de nuevo' : '🟥 Roja'}</button>
             </div>
           </div>
         {/if}
