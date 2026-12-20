@@ -336,3 +336,11 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
   - Lo que le pasó a cada jugador: `team.ply['num|nombre'] = { y, r, o }` (se borra al reiniciar el partido).
 - Los cambios y expulsiones valen con el bloqueo "Partido en curso" (`ContextoPanel.conPermiso`); Deshacer también.
 - Peso máximo del panel: 150 → 158 KB (autorizado por el usuario).
+
+## Comentarista para iPad (20261220-01)
+- Las dos canchas siempre lado a lado (una debajo de la otra solo en celulares, < 600 px); camisetas y letras se ajustan al ancho de cada cancha (unidades `cqw`, con valores fijos para Safari antiguo); botones de 44 px; en Safari sin estilo de botón, sin destello al tocar y sin zoom con el doble toque (`touch-action: manipulation`).
+- Nombres en dos líneas (primera palabra arriba, el resto abajo) para botones más angostos.
+- Banca en dos columnas con una línea vertical al medio (pares hacia abajo).
+- Menú del jugador flotante abajo, siempre completo en pantalla; cada opción de cambio muestra la posición en gris translúcido (la del plantel para los suplentes; el puesto que ocupa para los de la cancha).
+- Solo en Comentarista: botón para ocultar las vistas previas hacia el costado (`ui.pvLado`, se recuerda); las canchas usan todo el ancho.
+- Prueba WebKit con iPad vertical (820×1180) y horizontal (1180×820).

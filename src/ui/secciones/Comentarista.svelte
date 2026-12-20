@@ -34,10 +34,17 @@
   const FILAS = [['fwd', 16], ['mid', 39], ['def', 63], ['gk', 85]] as const;
   const lineas = (t: Equipo) => FILAS.map(([k, y]) => ({ k, y, ps: t.xi[k].slice(0, (FORMATIONS[t.formation] || FORMATIONS['4-3-3'])[XI_KEYS.indexOf(k)]) }));
   const txt = (p: Puesto) => (p.num ? p.num + ' ' : '') + p.name;
-  /** Opciones de cambio del jugador elegido: si está en cancha, los suplentes que pueden entrar; si está en la banca, los de la cancha. */
-  function cambios(t: Equipo, n: Lado, u: Lugar): { c: string; t: string; f: () => void }[] {
-    if (u.k === 'sub') return lineas(t).flatMap(l => l.ps.map((p, i) => ({ p, c: 'c' + l.k + i, t: 'Sale ' + txt(p), f: () => sustituir(n, { k: l.k, i }, u) }))).filter(o => o.p.name);
-    return t.subs.map((p, i) => ({ p, c: 's' + i, t: 'Entra ' + txt(p), f: () => sustituir(n, u, { k: 'sub', i }) })).filter(o => o.p.name && !estadoDe(t, o.p).r);
+  /** Nombre en dos líneas: la primera palabra arriba y el resto abajo (botón más angosto en la cancha). */
+  const dos = (s: string) => { const i = s.indexOf(' '); return i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + 1)]; };
+  const POS: Record<string, string> = { ARQUERO: 'Arquero', DEFENSA: 'Defensa', MEDIOCAMPO: 'Mediocampo', DELANTERO: 'Delantero' };
+  /** Posición de cada jugador según el plantel (Pre-Live → Formaciones), por su nombre. */
+  const posiciones = (t: Equipo) => { const m = new Map<string, string>(), r = parseRoster(t.roster); for (const j of r.starters.concat(r.subs)) if (j.pos) m.set(j.name, POS[j.pos] || j.pos); return m; };
+  /** Opciones de cambio del jugador elegido: si está en cancha, los suplentes que pueden entrar; si está en la banca, los de la cancha.
+   *  Cada opción lleva la posición: la del plantel (suplentes) o la del puesto que ocupa en la cancha. */
+  function cambios(t: Equipo, n: Lado, u: Lugar): { c: string; t: string; pos: string; f: () => void }[] {
+    if (u.k === 'sub') return lineas(t).flatMap(l => l.ps.map((p, i) => ({ p, c: 'c' + l.k + i, t: 'Sale ' + txt(p), pos: POS[XI_POS[l.k]], f: () => sustituir(n, { k: l.k, i }, u) }))).filter(o => o.p.name);
+    const m = posiciones(t);
+    return t.subs.map((p, i) => ({ p, c: 's' + i, t: 'Entra ' + txt(p), pos: m.get(p.name) || '', f: () => sustituir(n, u, { k: 'sub', i }) })).filter(o => o.p.name && !estadoDe(t, o.p).r);
   }
 </script>
 
@@ -51,14 +58,15 @@
           {#each lineas(t) as l (l.k)}
             {#each l.ps as p, i (i)}
               {@const e = estadoDe(t, p)}
+              {@const nm = dos(p.name || '—')}
               <button class="cmj" class:gk={l.k === 'gk'} class:sel={es(n, { k: l.k, i })} disabled={!p.name} data-cmj="{n}-{l.k}{i}"
                 style:left="{3 + 94 / (l.ps.length + 1) * (i + 1)}%" style:top="{l.y}%" onclick={() => elegir(n, { k: l.k, i })}>
-                <b>{p.num || '·'}</b><span>{p.name || '—'}</span>{#if e.y}<i class="cmy">{e.y > 1 ? e.y : ''}</i>{/if}
+                <b>{p.num || '·'}</b><span class="n1">{nm[0]}</span>{#if nm[1]}<span class="n2">{nm[1]}</span>{/if}{#if e.y}<i class="cmy">{e.y > 1 ? e.y : ''}</i>{/if}
               </button>
             {/each}
           {/each}
         </div>
-        <div class="cmbanca"><span class="ol">Banca de suplentes</span>
+        <div class="cmbanca"><span class="ol">Banca de suplentes</span><div class="cmsub">
           {#each t.subs as p, i (i)}
             {#if p.name}
               {@const e = estadoDe(t, p)}
@@ -68,14 +76,14 @@
               </button>
             {/if}
           {:else}<small>Sin suplentes: agrégalos en Pre-Live → Formaciones.</small>{/each}
-        </div>
+        </div></div>
         {#if sel && sel.n === n && selP && selP.name}
           {@const u = sel.u}
           <div class="cmmenu" data-cmmenu={n}>
             <div class="cmmt"><b>{txt(selP)}</b><button class="mini" title="Cerrar" onclick={() => (sel = null)}>✕</button></div>
             <span class="ol">⇄ Cambio (toca dos veces para confirmar)</span>
             {#each cambios(t, n, u) as o (o.c)}
-              <button class="cmop" class:arm={arm === o.c} data-cmop="{n}-{o.c}" onclick={() => confirmar(o.c, o.f)}>{arm === o.c ? '¿Confirmar? Toca de nuevo' : '⇄ ' + o.t}</button>
+              <button class="cmop" class:arm={arm === o.c} data-cmop="{n}-{o.c}" onclick={() => confirmar(o.c, o.f)}>{#if arm === o.c}¿Confirmar? Toca de nuevo{:else}⇄ {o.t}{#if o.pos}<small class="cmpos">{o.pos}</small>{/if}{/if}</button>
             {:else}<small>{u.k === 'sub' ? 'No hay jugadores en la cancha.' : 'No hay suplentes disponibles.'}</small>{/each}
             <div class="cmtar">
               <button class="cmop y" data-cmy={n} onclick={() => tarjeta(n, 'yellow')}>🟨 Amarilla</button>

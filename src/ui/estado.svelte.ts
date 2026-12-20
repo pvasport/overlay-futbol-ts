@@ -16,6 +16,8 @@ export interface EstadoUI {
   /** Ancho elegido para cada ventana de vista previa (px). */
   pvw1?: number;
   pvw2?: number;
+  /** Comentarista: vistas previas ocultas hacia el costado. */
+  pvLado?: boolean;
   /** Datos de otras secciones (perfil de tanda abierto, escuchar música aquí…). */
   [otro: string]: unknown;
 }

@@ -25,12 +25,15 @@
   const S = $derived(estado());
   $effect(() => { document.documentElement.dataset.diseno = activo; });
   /** "Todos los controles del partido" (diseños nuevos): abierto o cerrado, se recuerda. */
+  /** Comentarista: vistas previas ocultas hacia el costado (las canchas usan todo el ancho). Se recuerda. */
+  const lado = $derived(ui.tab === 'com' && !!ui.pvLado);
+  function alternarLado(): void { ui.pvLado = !ui.pvLado; guardarUI(); }
   function alternarMas(e: Event): void { const o = (e.currentTarget as HTMLDetailsElement).open; if (!!ui.dzMas !== o) { ui.dzMas = o; guardarUI(); } }
 </script>
 
 <Cabecera />
 <main class="dz-modo-{activo}">
-  <div class="layout">
+  <div class="layout" class:pvlado={lado}>
     <div class="colmain">
       <Intrusos />
       <Pestanas />
@@ -59,6 +62,7 @@
     </div>
     <VistasPrevias />
   </div>
+  {#if ui.tab === 'com'}<button class="pvlado" data-pvlado title={lado ? 'Mostrar las vistas previas' : 'Ocultar las vistas previas hacia el costado'} onclick={alternarLado}>{lado ? '⟨ Vistas' : 'Ocultar vistas ⟩'}</button>{/if}
   {#if activo === 'tactil'}<NavInferior />{/if}
 </main>
 <Confirmacion />
