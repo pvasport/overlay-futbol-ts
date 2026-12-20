@@ -26,7 +26,7 @@ async def main():
         ok('Pestañas: Pre-Live, OnLive, Comentarista, Tanda, Música, Recursos, Sistema', tabs==['📋 Pre-Live','🔴 OnLive','🎙 Comentarista','📺 Tanda','🎵 Música','📚 Recursos','⚙️ Sistema'], tabs)
         # Formación: local 4-3-3 con 2 suplentes, visita 4-4-2 con 1
         await E(f"""(()=>{{const S=__S(); S.team1.name='HURACÁN'; S.team1.formation='4-3-3'; S.team1.xi={json.dumps(xi('4-3-3'))};
-          S.team1.subs=[{{num:'12',name:'SUPLENTE DOCE'}},{{num:'13',name:'SUPLENTE TRECE'}}]; S.team1.roster='12 SUPLENTE DOCE - Defensa\n13 SUPLENTE TRECE - Delantero';
+          S.team1.subs=[{{num:'12',name:'SUPLENTE DOCE'}},{{num:'13',name:'SUPLENTE TRECE'}}]; S.team1.roster='12 SUPLENTE DOCE - Defensa\\n13 SUPLENTE TRECE - Delantero';
           S.team2.name='ACONCAGUA'; S.team2.formation='4-4-2'; S.team2.xi={json.dumps(xi('4-4-2'))}; S.team2.subs=[{{num:'14',name:'VISITA CATORCE'}}];
           S.show.bug=true; __commit();}})()"""); await W(500)
         await cp.click('.tabs [data-tab="com"]'); await W(500)
