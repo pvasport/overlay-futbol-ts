@@ -47,7 +47,7 @@ class BibliotecaRecursos {
     op.length = 0;
     for (const k of Object.keys(TND_UCLIPS)) { delete TND_UCLIPS[k]; delete TND_CLIPS[k]; }
     for (const v of vids) { const k = 'u_' + v.id; TND_UCLIPS[k] = v.src; TND_CLIPS[k] = Math.max(1, Math.round(v.dur || 5)); op.push([k, '🎬 ' + v.nombre]); }
-    if (!op.length) op.push(['', '— Aún no hay videos en la Biblioteca —']);
+    if (!op.length) op.push(['', '— Aún no hay videos en Recursos —']);
     return true;
   }
   private static firmaVideos = '';

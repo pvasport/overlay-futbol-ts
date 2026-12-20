@@ -7,7 +7,7 @@ type Restaurar = Record<string, unknown>;
 export const deshacer = $state<{ txt: string; hasta: number; quedan: number }>({ txt: '', hasta: 0, quedan: 0 });
 let restaurar: Restaurar | null = null, tic: ReturnType<typeof setInterval> | undefined;
 /** Claves que nunca se deshacen: avisos de animación (gol, tarjeta) y el bloqueo. */
-const NUNCA = new Set(['goal', 'cardEv', 'lock']);
+const NUNCA = new Set(['goal', 'cardEv', 'subEv', 'lock']);
 
 /** Ejecuta una acción y, si cambió algo, deja disponible "Deshacer". */
 export function conDeshacer(txt: string, accion: () => void): void {
@@ -30,13 +30,14 @@ export function olvidar(): void { clearInterval(tic); restaurar = null; deshacer
 export function deshacerUltima(): void {
   const r = restaurar; if (!r) return;
   const txt = deshacer.txt;
-  cambiar(S => {
+  const volver = () => cambiar(S => {
     const s = S as unknown as Record<string, unknown>;
     for (const [k, v] of Object.entries(r)) {
       if (k === 'team1' || k === 'team2') Object.assign(s[k] as object, structuredClone(v));
       else s[k] = structuredClone(v);
     }
   });
+  const c = panel(); if (c) c.conPermiso(volver); else volver();   // (un cambio de jugador se deshace aunque esté el bloqueo)
   olvidar();
   panel()?.toast('↶ Deshecho: ' + txt, true);
 }

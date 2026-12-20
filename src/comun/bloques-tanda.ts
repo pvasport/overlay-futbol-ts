@@ -23,7 +23,7 @@ interface DefBloque {
 }
 const TND_sigM = (b: BloqueTanda, S: Estado, m: DatosEquipoTanda[]): string => JSON.stringify(m);
 const TND_segVideo = (b: BloqueTanda): number => TND_CLIPS[b.clip] || TND_CLIPS[TND_def(b.type).base.clip] || 5;
-const TND_htmlVideo = (b: BloqueTanda, e: CtxBloque[0]): string => { const u = TND_clipSrc(b); if (!u) return `<div class="novid">📚 Elige un video de la Biblioteca para este bloque</div>`; return `<video class="clipv" muted playsinline preload="auto" data-src="${e(u)}" src="${e(urlSegura(TND_src(u)))}"></video>`; };
+const TND_htmlVideo = (b: BloqueTanda, e: CtxBloque[0]): string => { const u = TND_clipSrc(b); if (!u) return `<div class="novid">📚 Elige un video de Recursos para este bloque</div>`; return `<video class="clipv" muted playsinline preload="auto" data-src="${e(u)}" src="${e(urlSegura(TND_src(u)))}"></video>`; };
 const TND_TYPES = {
   open: {
     name: 'Cortina de entrada', f: [['title', 'Título', 'text'], ['sub', 'Subtítulo', 'text'], ['logo', 'Logo (vacío = logo de la liga)', 'img'], ['logo2', 'Segundo logo (opcional)', 'img'], ['c1', 'Color franja 1', 'color'], ['c2', 'Color franja 2', 'color']],
@@ -50,7 +50,7 @@ const TND_TYPES = {
   },
   path: {
     req: 'holo',
-    name: 'Camino a la final', sync: 'Resultados cargados en el Holograma de cada equipo (Pre-partido → Holograma).', f: [['title', 'Título', 'text']],
+    name: 'Camino a la final', sync: 'Resultados cargados en el Holograma de cada equipo (Pre-Live → Holograma).', f: [['title', 'Título', 'text']],
     ic: '🛤️',
     base: { dur: 12, title: 'CAMINO A LA FINAL' },
     min: 7,
@@ -68,7 +68,7 @@ const TND_TYPES = {
   },
   xi: {
     req: 'form',
-    name: 'Formación titular', sync: 'Titulares, esquema y DT desde Pre-partido → Formaciones y Holograma.', f: [['team', 'Equipo', 'sel', [['1', 'Equipo 1 (local)'], ['2', 'Equipo 2 (visita)']]], ['title', 'Título', 'text']],
+    name: 'Formación titular', sync: 'Titulares, esquema y DT desde Pre-Live → Formaciones y Holograma.', f: [['team', 'Equipo', 'sel', [['1', 'Equipo 1 (local)'], ['2', 'Equipo 2 (visita)']]], ['title', 'Título', 'text']],
     ic: '📋',
     base: { dur: 12, team: '1', title: 'FORMACIÓN TITULAR' },
     min: 8,
@@ -300,7 +300,7 @@ const TND_TYPES = {
     html: TND_htmlVideo
   },
   vUser: {
-    name: 'Video de la Biblioteca', sync: 'Un video que subiste en la pestaña Biblioteca. Pantalla completa, sin sonido. Dura lo que dura el video.', f: [['clip', 'Video', 'sel', [['', '— Aún no hay videos en la Biblioteca —']]]],
+    name: 'Video de Recursos', sync: 'Un video que subiste en la pestaña Recursos. Pantalla completa, sin sonido. Dura lo que dura el video.', f: [['clip', 'Video', 'sel', [['', '— Aún no hay videos en Recursos —']]]],
     ic: '📚',
     base: { dur: 5, clip: '' },
     video: true,

@@ -114,7 +114,7 @@
   /* ── Tamaños y formas del marcador ── (scale no choca con el transform de bugIn) */
   #bug { transform-origin:0 0; }
   body.bug-s #bug { scale:.8; } body.bug-l #bug { scale:1.2; }
-  body.bug-s #cardNote { top:157px; } body.bug-l #cardNote { top:211px; }
+  body.bug-s #cardNote, body.bug-s #subNote { top:157px; } body.bug-l #cardNote, body.bug-l #subNote { top:211px; }
   body.shape-pill #bug .league { border-radius:42px 0 0 42px; padding-left:8px; }
   body.shape-pill #bug .clock { border-radius:0 42px 42px 0; padding-right:8px; }
   body.shape-pill #added { border-radius:0 0 22px 22px; }
@@ -128,6 +128,14 @@
   #cardNote.red .ico { background:#E3202A; }
   #cardNote small { font-weight:700; font-size:24px; color:var(--accent); }
   #cardNote.play { animation:noteIn .5s cubic-bezier(.2,1.3,.4,1) both, noteFloat 1.6s ease-in-out .5s 2, noteOut .45s ease-in 4.4s forwards; }
+  /* aviso de cambio de jugador (Comentarista): 10 s bajo el marcador */
+  #subNote { position:absolute; left:170px; top:184px; min-width:440px; background:rgba(8,12,10,.9); border-radius:0 10px 10px 0; overflow:hidden; font-weight:800; font-size:28px; box-shadow:0 10px 24px rgba(0,0,0,.45); }
+  #subHead { background:var(--main); color:#fff; padding:6px 20px; font-size:22px; letter-spacing:1.5px; text-transform:uppercase; }
+  #subNote .sl { display:flex; align-items:center; gap:14px; padding:8px 24px 8px 18px; text-transform:uppercase; }
+  #subNote .sl i { width:0; height:0; border:13px solid transparent; }
+  #subNote .o i { border-top:20px solid #E3202A; border-bottom:0; } #subNote .i i { border-bottom:20px solid #2BB24C; border-top:0; }
+  #subNote .sl b { min-width:44px; color:var(--accent); }
+  #subNote.play { animation:noteIn .5s cubic-bezier(.2,1.3,.4,1) both, noteOut .45s ease-in 9.5s forwards; }
   @keyframes noteIn { from { transform:translateY(-30px); opacity:0 } to { transform:none; opacity:1 } }
   @keyframes noteFloat { 0%,100% { transform:translateY(0) } 50% { transform:translateY(-7px) } }
   @keyframes noteOut { to { transform:translateY(-20px); opacity:0 } }

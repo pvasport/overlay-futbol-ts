@@ -1,4 +1,4 @@
-<!-- Biblioteca → Plantillas de tanda: bloques guardados con "💾 Guardar como plantilla"; los usan todas las tandas
+<!-- Recursos → Plantillas de tanda: bloques guardados con "💾 Guardar como plantilla"; los usan todas las tandas
      (＋ Nuevo bloque desde plantilla). Aquí se ven y se quitan. -->
 <script lang="ts">
   import { panel } from '../panel/contexto.svelte';

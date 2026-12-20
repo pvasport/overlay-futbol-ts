@@ -1,4 +1,4 @@
-<!-- Biblioteca → Datos: valores con {llaves} que se usan en cualquier texto. -->
+<!-- Recursos → Datos: valores con {llaves} que se usan en cualquier texto. -->
 <script lang="ts">
   import { confirmar } from '../panel/confirmacion.svelte';
   import { estado, cambiar, panel, cadaSegundo, seguir } from '../panel/contexto.svelte';

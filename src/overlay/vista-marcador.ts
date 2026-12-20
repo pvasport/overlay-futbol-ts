@@ -9,6 +9,7 @@ function render(fresh?: boolean) {
   // 1. eventos primero (gol y tarjeta), así ningún otro error los puede bloquear
   safe(() => { if (fresh && P && S!.goal && S!.goal.id && S!.goal.id !== (P.goal || {}).id) playGoal(S!.goal.team); });
   safe(() => { if (fresh && P && S!.show.bug && S!.cardEv && S!.cardEv.id && S!.cardEv.id !== (P.cardEv || {}).id) playCard(S!.cardEv); });
+  safe(() => { const e = S!.subEv; if (fresh && P && e && e.id && e.id !== (P.subEv || { id: 0 }).id && e.o && e.i) playSub(e); });
   safe(paintLogos);
   // 2. cada parte se dibuja por separado
   safe(() => {

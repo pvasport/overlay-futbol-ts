@@ -40,12 +40,16 @@ interface EquipoConfig {
   subs: Puesto[];
   holo: Holograma;
 }
+/** Lo que le pasó a un jugador en el partido (Comentarista): amarillas, expulsado (r) y si salió de la cancha (o). */
+interface EstadoJugador { y?: number; r?: 1; o?: 1 }
 /** Datos de un equipo que cambian durante el partido. */
 interface EquipoVivo {
   score: number;
   yellow: number;
   red: number;
   goals: Gol[];
+  /** Por jugador (clave: claveJugador). */
+  ply?: Record<string, EstadoJugador>;
 }
 type Equipo = EquipoConfig & EquipoVivo;
 
@@ -123,7 +127,9 @@ interface Estado {
   gente: Persona[]; per: AjustesPersonas;
   // en vivo
   added: number; period: string; clock: Reloj; show: EnPantalla;
-  goal: { team: number; id: number }; cardEv: { team: number; type: string; id: number };
+  goal: { team: number; id: number }; cardEv: { team: number; type: string; id: number; p?: Puesto };
+  /** Último cambio de jugador (Comentarista): sale o, entra i. El overlay lo muestra 10 s. */
+  subEv: { team: number; o: Puesto; i: Puesto; id: number };
   music: Musica; tanda: TandaAlAire; pens: Penales;
   // sistema
   sys: { purge: number };

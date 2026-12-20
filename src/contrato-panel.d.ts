@@ -31,6 +31,8 @@ interface ContextoPanel {
   /** Bloqueo "Partido en curso". */
   bloqueado(): boolean;
   bloquear(on: boolean, msg?: string): void;
+  /** Cambio que vale aunque esté el bloqueo "Partido en curso" (cambios de jugador y expulsiones del Comentarista). */
+  conPermiso(f: () => void): void;
   /** Sin bloqueo automático al iniciar el reloj (?nolock, pruebas). */
   readonly sinBloqueo: boolean;
   /** Código de la sala. */

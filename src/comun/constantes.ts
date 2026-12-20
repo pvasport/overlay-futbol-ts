@@ -2,7 +2,7 @@
 // Constantes: valores que nunca cambian mientras corre la aplicación.
 // =====================================================================================
 
-const STATE_VERSION = '20261219-37';   // debe coincidir con ?v= en control.html y overlay.html
+const STATE_VERSION = '20261219-38';   // debe coincidir con ?v= en control.html y overlay.html
 
 // ---- Servidores MQTT ----
 // Públicos (gratis, abiertos: cualquiera puede escuchar) y uno privado (EMQX Serverless, con usuario y clave).
@@ -83,6 +83,7 @@ const DEFAULT_STATE: Estado = {
   holoPlayer: true,     // jugador 3D a un costado del holograma, con los colores del equipo
   goal: { team: 0, id: 0 },
   cardEv: { team: 0, type: '', id: 0 },
+  subEv: { team: 0, o: { num: '', name: '' }, i: { num: '', name: '' }, id: 0 },
   bugSize: 'm',
   bugShape: 'classic',
   music: { on: false, track: 'ini1', mode: 'loop', seq: 0, at: 0, pos: 0, duck: false, vol: 0.8, np: true, auto: true, fade: 4, ptrack: { ini: 'ini1', ent: 'ent1', fin: 'fin1' }, byTanda: 0 },

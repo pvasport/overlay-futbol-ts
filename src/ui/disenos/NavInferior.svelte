@@ -8,7 +8,7 @@
     { tab: 'musica', txt: 'Música', ic: 'M9 18V5l12-2v13M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 13a3 3 0 1 0 0 6 3 3 0 0 0 0-6z' },
   ];
   const OTRAS = [
-    { tab: 'pre', txt: '📋 Pre-partido' }, { tab: 'bib', txt: '📚 Biblioteca' }, { tab: 'sys', txt: '⚙️ Sistema' },
+    { tab: 'pre', txt: '📋 Pre-Live' }, { tab: 'com', txt: '🎙 Comentarista' }, { tab: 'bib', txt: '📚 Recursos' }, { tab: 'sys', txt: '⚙️ Sistema' },
   ];
   const enMas = $derived(OTRAS.some(o => o.tab === ui.tab));
   function ir(tab: string, sec?: string): void { mas = false; irA(tab, sec); }

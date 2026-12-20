@@ -1,4 +1,4 @@
-<!-- Sección "Lower" de cada partido (Pre-partido): diseño del overlay inferior y sus datos. Cada campo hereda
+<!-- Sección "Lower" de cada partido (Pre-Live): diseño del overlay inferior y sus datos. Cada campo hereda
      (campeonato y división de la Presentación, nombres de los equipos, color del escudo) hasta que se cambia
      solo para este partido; ↺ vuelve a heredar. El dibujo está en el overlay (src/overlay/vista-lower.ts). -->
 <script lang="ts">
@@ -33,5 +33,5 @@
         <span class="lwin"><input type="color" data-lw={k} value={x[k] || auto(n)} oninput={e => poner(k, e.currentTarget.value)}>{#if propio(k)}<button class="mini" data-lwr={k} title="Volver al color del escudo" onclick={() => heredar(k)}>↺</button>{/if}</span></label>
     {/each}
   </div>
-  <div class="hint">Lo que no cambies se hereda de este partido: Presentación, Equipos y escudos. Los colores salen de la paleta del partido. Se muestra con el botón <b>Lower</b> de Durante el partido y se oculta solo mientras sale una tanda.</div>
+  <div class="hint">Lo que no cambies se hereda de este partido: Presentación, Equipos y escudos. Los colores salen de la paleta del partido. Se muestra con el botón <b>Lower</b> de OnLive y se oculta solo mientras sale una tanda.</div>
 {/if}

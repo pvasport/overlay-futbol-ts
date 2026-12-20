@@ -131,7 +131,7 @@ async def main():
         await cp.evaluate("(()=>{const S=__S(); S.bib.videos=[{id:'t1',tipo:'video',nombre:'COMERCIAL',src:'videos/clips/pva-rojo.mp4',dur:5,creado:1}]; __commit();})()"); await W(800)
         await cp.click('#tdNew'); await W(300)
         g = await cp.inner_text('#tdTpl')
-        ok('Biblioteca: la galería de bloques ofrece "Video de la Biblioteca"', 'VIDEO DE LA BIBLIOTECA' in g.upper() and '1 EN LA BIBLIOTECA' in g.upper(), g[-300:])
+        ok('Recursos: la galería de bloques ofrece "Video de Recursos"', 'VIDEO DE RECURSOS' in g.upper() and '1 EN RECURSOS' in g.upper(), g[-300:])
         await cp.click('[data-t="ovUser"]'); await W(600)
         opts = await cp.eval_on_selector_all('#tdFields select[data-tdp="clip"] option', 'e=>e.map(o=>o.textContent)')
         ok('Biblioteca: el bloque permite elegir el video subido', any('COMERCIAL' in o for o in opts), opts)

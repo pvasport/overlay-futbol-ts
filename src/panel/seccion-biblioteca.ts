@@ -13,7 +13,7 @@ function bibPick(btn: HTMLElement, elegir: (src: Url, ref: string) => void): voi
   document.querySelectorAll('.bibpick').forEach(x => x.remove());
   const items: ItemGaleria[] = [...bibImgs(), ...(L.eq || []), ...(L.tor || []), ...bibLogos()];   // imágenes, logos de equipos, de asociaciones y sin clasificar
   const box = document.createElement('div'); box.className = 'bibpick';
-  box.innerHTML = `<div class="x"><button class="mini">✕</button></div>` + (items.length ? items.map((x, i) => `<img src="${TND_esc(x.src)}" title="${TND_esc(x.n)}" data-bibpk="${i}">`).join('') : '<div class="hint" style="grid-column:1/-1">La Biblioteca no tiene imágenes ni logos todavía.</div>');
+  box.innerHTML = `<div class="x"><button class="mini">✕</button></div>` + (items.length ? items.map((x, i) => `<img src="${TND_esc(x.src)}" title="${TND_esc(x.n)}" data-bibpk="${i}">`).join('') : '<div class="hint" style="grid-column:1/-1">Recursos no tiene imágenes ni logos todavía.</div>');
   const r = btn.getBoundingClientRect(); box.style.left = Math.max(8, r.left + scrollX - 120) + 'px'; box.style.top = (r.bottom + scrollY + 6) + 'px';
   document.body.appendChild(box);
   box.addEventListener('click', ev => {

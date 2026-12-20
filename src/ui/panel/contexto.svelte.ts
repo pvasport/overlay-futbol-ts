@@ -44,7 +44,7 @@ export function cambiar(f: (S: Estado, c: ContextoPanel) => void | false, alTiro
   if (alTiro) c.commit(); else { c.repintar(); c.publish(); }   // texto tecla a tecla: se agrupa el envío
 }
 
-// ---- Partido que se edita en Pre-partido (Equipos, Formaciones, Holograma, Textos, Colores) ----
+// ---- Partido que se edita en Pre-Live (Equipos, Formaciones, Holograma, Textos, Colores) ----
 // Puede ser el activo o cualquier otro (preparar el siguiente mientras uno está al aire). La "vista" es el estado
 // con lo propio del partido (CLAVES_PARTIDO) tomado de ese partido: leer y escribir en ella cambia ese partido.
 const PROPIAS = new Set<string | symbol>(CLAVES_PARTIDO);

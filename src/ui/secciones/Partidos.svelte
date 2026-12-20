@@ -1,4 +1,4 @@
-<!-- Pre-partido: una fila por partido (la primera, el DEFAULT, que no se borra). Cada fila es el contenedor de su
+<!-- Pre-Live: una fila por partido (la primera, el DEFAULT, que no se borra). Cada fila es el contenedor de su
      partido: Ajustes (tipo de torneo, asociación, local y visita del catálogo, minutos, Extra Tiempo, Penales y lo que
      lleva: formaciones, holograma, campeonato) y sus Equipos, Formaciones, Holograma, Textos y Colores. Solo una fila
      abierta a la vez: la abierta es el partido que se edita (puede no ser el activo). Solo un partido activo: es el
@@ -137,5 +137,5 @@
       <Seccion clave="colores" titulo="Colores" clase="wide"><Colores /></Seccion>
     </FilaPlegable>
   {/each}
-  <div class="hint">Cada fila es un partido con todos sus ajustes; ábrela para editarlo (una a la vez). Solo un partido está activo: el que usan el panel, OBS y las tandas; al activar otro, el actual guarda todo como quedó. Al elegir un equipo se cargan solos su nombre, su abreviatura y su logo (Biblioteca → Logos). Si un partido no lleva formaciones, holograma o campeonato, sus botones no aparecen en "Durante el partido" y la tanda salta esos bloques. El partido DEFAULT no se puede borrar. Los minutos por tiempo solo marcan cuándo se congela el reloj y empieza el descuento.</div>
+  <div class="hint">Cada fila es un partido con todos sus ajustes; ábrela para editarlo (una a la vez). Solo un partido está activo: el que usan el panel, OBS y las tandas; al activar otro, el actual guarda todo como quedó. Al elegir un equipo se cargan solos su nombre, su abreviatura y su logo (Recursos → Logos). Si un partido no lleva formaciones, holograma o campeonato, sus botones no aparecen en "OnLive" y la tanda salta esos bloques. El partido DEFAULT no se puede borrar. Los minutos por tiempo solo marcan cuándo se congela el reloj y empieza el descuento.</div>
 </section>

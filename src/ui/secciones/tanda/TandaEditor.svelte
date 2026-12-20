@@ -32,7 +32,7 @@
   }
   function guardarPlantilla(): void {
     const c = panel(), x = real(); if (!c || !x) return;
-    const k = JSON.parse(JSON.stringify(x)); k.label = nombre(k); c.TT!.tpl.push(k); publicar(); avisar(`«${k.label}» guardado en Biblioteca → Plantillas de tanda.`);
+    const k = JSON.parse(JSON.stringify(x)); k.label = nombre(k); c.TT!.tpl.push(k); publicar(); avisar(`«${k.label}» guardado en Recursos → Plantillas de tanda.`);
   }
   function duracionFija(): void {
     const c = panel(), x = real(); if (!c || !x) return;

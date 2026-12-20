@@ -28,12 +28,12 @@ function lockSet(on: boolean, msg?: string) {
 function lockAsk() {
   if (!lockOn()) return lockSet(true, '🔒 Configuración del partido bloqueada');
   PVA_UI.confirmar('¿Desbloquear la configuración del partido?\n\nPodrás cambiar equipos, formaciones, holograma, textos, logos y colores durante el partido. Vuelve a bloquear con el candado cuando termines.', { si: '🔓 Desbloquear', peligro: false })
-    .then(si => { if (si) lockSet(false, '🔓 Pre-partido editable'); });
+    .then(si => { if (si) lockSet(false, '🔓 Pre-Live editable'); });
 }
 function lockPaint() {
   const on = lockOn();
   document.body.classList.toggle('locked', on);
-  const b = $('lockBtn'), t = on ? '🔒 Partido en curso' : '🔓 Pre-partido editable';
+  const b = $('lockBtn'), t = on ? '🔒 Partido en curso' : '🔓 Pre-Live editable';
   if (b && b.textContent !== t) b.textContent = t;
 }
 $('lockBtn').onclick = lockAsk;

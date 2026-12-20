@@ -1,4 +1,4 @@
-<!-- Tanda → Control: encender/apagar, modo, avance, reparto del tiempo, lista de bloques y plantillas (se guardan en Biblioteca). -->
+<!-- Tanda → Control: encender/apagar, modo, avance, reparto del tiempo, lista de bloques y plantillas (se guardan en Recursos). -->
 <script lang="ts">
   import { panel } from '../../panel/contexto.svelte';
   import { td, tandaFoto, estado, perfil, perfilAlAire, planAqui, planCualquiera, esActiva, nombre, resumen, encenderApagar, modo, paso, mostrar, moverBloque, eliminar, agregarBloque, mantenerTotal, publicar, repartir, cortina } from '../../panel/tanda.svelte';
@@ -97,7 +97,7 @@
   const TOTALES = [[60, '1:00'], [90, '1:30'], [120, '2:00'], [180, '3:00'], [300, '5:00']] as const;
 </script>
 
-{#if activa}<button id="tdPw" class:on={enc} onclick={encenderApagar}>{pw}</button>{:else}<button id="tdPw" disabled title="Activa su partido en Pre-partido para sacarla al aire">⏻ Solo la tanda del partido activo sale al aire</button>{/if}
+{#if activa}<button id="tdPw" class:on={enc} onclick={encenderApagar}>{pw}</button>{:else}<button id="tdPw" disabled title="Activa su partido en Pre-Live para sacarla al aire">⏻ Solo la tanda del partido activo sale al aire</button>{/if}
 <div class="tdgrp">
   <div class="tdl">Modo</div>
   <div class="tdseg">{#each [['manual', '✋ Manual'], ['auto', '▶ Automático']] as const as [k, txt] (k)}<button data-tdmode={k} class:on={(S?.tanda?.mode || 'manual') === k} onclick={() => modo(k)}>{txt}</button>{/each}</div>
@@ -145,8 +145,8 @@
 <div id="tdTpl" class:open={td.plantillas} onclick={elegirPlantilla}>
   {#if td.plantillas && Tt}
     <div class="tg">Plantillas de auspiciadores</div><div class="tgrid">{#each TND_TPL as t, k (k)}<button class="tc" data-t="b{k}"><span class="ti">{t.ic}</span><b>{TND_def(t.type).name}</b><small>{t.desc}</small></button>{/each}</div>
-    <div class="tg">Mis plantillas · se quitan en Biblioteca</div>{#if Tt.tpl.length}<div class="tgrid">{#each Tt.tpl as t, k (k)}<button class="tc" data-t="m{k}"><span class="ti">⭐</span><b>{t.label || TND_def(t.type).name}</b><small>{TND_def(t.type).name}</small></button>{/each}</div>{:else}<div class="hint">Aún no tienes. En ✏️ Editar bloques usa "💾 Guardar como plantilla" para reutilizar un aviso.</div>{/if}
-    <div class="tg">Videos propios</div><div class="tgrid">{#each TND_VTYPES as k (k)}<button class="tc" data-t="o{k}"><span class="ti">{TND_def(k).ic}</span><b>{TND_def(k).name}</b><small>{k === 'vUser' ? ((S?.bib && S.bib.videos) || []).length + ' en la Biblioteca · eliges uno' : ((TND_def(k).f[0][3] as unknown[]).length === 1 ? '1 versión' : (TND_def(k).f[0][3] as unknown[]).length + ' versiones · eliges una') + ' · ' + TND_secs(TND_block(k)) + ' s'}</small></button>{/each}</div>
+    <div class="tg">Mis plantillas · se quitan en Recursos</div>{#if Tt.tpl.length}<div class="tgrid">{#each Tt.tpl as t, k (k)}<button class="tc" data-t="m{k}"><span class="ti">⭐</span><b>{t.label || TND_def(t.type).name}</b><small>{TND_def(t.type).name}</small></button>{/each}</div>{:else}<div class="hint">Aún no tienes. En ✏️ Editar bloques usa "💾 Guardar como plantilla" para reutilizar un aviso.</div>{/if}
+    <div class="tg">Videos propios</div><div class="tgrid">{#each TND_VTYPES as k (k)}<button class="tc" data-t="o{k}"><span class="ti">{TND_def(k).ic}</span><b>{TND_def(k).name}</b><small>{k === 'vUser' ? ((S?.bib && S.bib.videos) || []).length + ' en Recursos · eliges uno' : ((TND_def(k).f[0][3] as unknown[]).length === 1 ? '1 versión' : (TND_def(k).f[0][3] as unknown[]).length + ' versiones · eliges una') + ' · ' + TND_secs(TND_block(k)) + ' s'}</small></button>{/each}</div>
     <div class="tg">Otros bloques</div><div class="tgrid">{#each TND_OTHER as k (k)}<button class="tc" data-t="o{k}"><span class="ti">{TND_def(k).ic}</span><b>{TND_def(k).name}</b></button>{/each}</div>
   {/if}
 </div>

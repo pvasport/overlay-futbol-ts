@@ -11,3 +11,4 @@
   <div id="added" class="hidden"></div>
 </div>
 <div id="cardNote" class="hidden"><div class="ico"></div><div><span id="cardTxt"></span> <small id="cardTeam"></small></div></div>
+<div id="subNote" class="hidden"><div id="subHead"></div><div class="sl o"><i></i><b id="subOn"></b><span id="subO"></span></div><div class="sl i"><i></i><b id="subIn"></b><span id="subI"></span></div></div>

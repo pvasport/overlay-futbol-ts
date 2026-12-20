@@ -22,6 +22,7 @@ PVA_UI.conectar({
   ahora: now,
   bloqueado: lockOn,
   bloquear: lockSet,
+  conPermiso: f => { LOCK_PERMISO = true; try { f(); } finally { LOCK_PERMISO = false; } },
   sinBloqueo: NOLOCK,
   sala: room!,
   cambiarSala,

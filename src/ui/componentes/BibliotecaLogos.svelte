@@ -1,4 +1,4 @@
-<!-- Biblioteca de logos: equipos (tipo "eq") o asociaciones y torneos (tipo "tor"). Cada una se guarda aparte.
+<!-- Recursos de logos: equipos (tipo "eq") o asociaciones y torneos (tipo "tor"). Cada una se guarda aparte.
      Los equipos y el torneo HEREDAN de aquí: cambiar la imagen de un logo lo cambia en todas partes.
      Equipos: agrupados por su asociación (LogoBib.a); cada uno con abreviatura (ab). Se pueden agregar sin imagen
      (se ven sus iniciales hasta que subas el logo). -->
@@ -60,7 +60,7 @@
   async function borrar(x: LogoBib): Promise<void> {
     const c = panel(); if (!c) return;
     const us = BibliotecaRecursos.usosDeLogo(x.src, c.S, c.L, c.TT);
-    if (us.length && !await confirmar(`El logo "${x.n}" está en uso:\n· ${us.join('\n· ')}\n\nSi lo borras, ${tipo === 'eq' ? 'ese equipo vuelve a buscar su logo por nombre' : 'el torneo vuelve al logo de omisión'}. ¿Borrarlo de la Biblioteca?`, { si: 'Borrar' })) return;
+    if (us.length && !await confirmar(`El logo "${x.n}" está en uso:\n· ${us.join('\n· ')}\n\nSi lo borras, ${tipo === 'eq' ? 'ese equipo vuelve a buscar su logo por nombre' : 'el torneo vuelve al logo de omisión'}. ¿Borrarlo de Recursos?`, { si: 'Borrar' })) return;
     const L = lista(c.L), i = L.findIndex(z => z.id === x.id); if (i < 0) return;
     L.splice(i, 1); publicar(c);
     cambiar(S => {
@@ -107,9 +107,9 @@
 {/snippet}
 
 {#if tipo === 'eq'}
-  <div class="hint" style="margin-top:0">Escudos de los equipos (solo equipos: nunca sirven como logo del torneo). Cada equipo <b>hereda su logo de aquí</b>: si el nombre del logo es igual al del equipo se asigna solo, o lo eliges en Pre-partido → Partidos (se cargan solos su nombre, abreviatura y logo). Están agrupados por asociación: cambia la de un equipo en su selector. Sin imagen se ven sus iniciales. Las asociaciones que también son equipo (como ANFA Quillota o Asoc. Los Placeres) están en la biblioteca de asociaciones y también se pueden usar para un equipo. Si cambias la imagen (🔄), se actualiza en el marcador, la formación, el holograma, el campeón y la tanda.</div>
+  <div class="hint" style="margin-top:0">Escudos de los equipos (solo equipos: nunca sirven como logo del torneo). Cada equipo <b>hereda su logo de aquí</b>: si el nombre del logo es igual al del equipo se asigna solo, o lo eliges en Pre-Live → Partidos (se cargan solos su nombre, abreviatura y logo). Están agrupados por asociación: cambia la de un equipo en su selector. Sin imagen se ven sus iniciales. Las asociaciones que también son equipo (como ANFA Quillota o Asoc. Los Placeres) están en la biblioteca de asociaciones y también se pueden usar para un equipo. Si cambias la imagen (🔄), se actualiza en el marcador, la formación, el holograma, el campeón y la tanda.</div>
 {:else}
-  <div class="hint" style="margin-top:0">Logos de asociaciones, ligas y torneos. El partido <b>hereda el logo del torneo de aquí</b> (lo eliges en cada partido: Pre-partido → Partidos). Una asociación también puede ser el logo de un equipo, salvo las marcadas <b>Solo campeonato</b> (como ARFA). Si cambias la imagen (🔄), se actualiza en todas partes.</div>
+  <div class="hint" style="margin-top:0">Logos de asociaciones, ligas y torneos. El partido <b>hereda el logo del torneo de aquí</b> (lo eliges en cada partido: Pre-Live → Partidos). Una asociación también puede ser el logo de un equipo, salvo las marcadas <b>Solo campeonato</b> (como ARFA). Si cambias la imagen (🔄), se actualiza en todas partes.</div>
 {/if}
 {#if sinClasificar.length}
   <div class="bibclas"><b>Logos por clasificar</b><span class="hint" style="margin:0"> · vienen de la biblioteca anterior: indica si cada uno es de un equipo o de una asociación/torneo.</span>

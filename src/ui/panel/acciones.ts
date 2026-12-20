@@ -25,13 +25,13 @@ export function tarjeta(n: Lado, tipo: 'yellow' | 'red', d: number): void {
 }
 
 // ---- cronómetro ----
-/** Iniciar / pausar. Al iniciar se bloquea Pre-partido ("Partido en curso"). */
+/** Iniciar / pausar. Al iniciar se bloquea Pre-Live ("Partido en curso"). */
 export function relojIniciarPausar(): void {
   const c0 = panel(); const corre = !!c0?.S.clock.running;
   conDeshacer(corre ? 'Reloj pausado' : 'Reloj iniciado', () => cambiar((S, c) => {
     const r = S.clock;
     if (r.running) { r.baseMs = clockMs(r); r.running = false; } else { r.startedAt = c.ahora(); r.running = true; }
-    if (r.running && !c.bloqueado() && !c.sinBloqueo) { c.bloquear(true, '🔒 Partido en curso: Pre-partido bloqueado para evitar cambios por error'); return false; }
+    if (r.running && !c.bloqueado() && !c.sinBloqueo) { c.bloquear(true, '🔒 Partido en curso: Pre-Live bloqueado para evitar cambios por error'); return false; }
   }));
 }
 /** Suma o resta segundos al reloj. */

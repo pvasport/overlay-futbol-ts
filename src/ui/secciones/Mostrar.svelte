@@ -27,7 +27,7 @@
     {@const id = 'tPer:' + p.id}
     <button class={clase(id)} data-pers={p.id} onclick={() => presionar(id)}>{pre.id === id ? `👁 Toca otra vez (${cuenta.s} s)` : p.n}<span class="tn">{p.r}</span></button>
   {:else}
-    {#if S}<span class="hint" style="margin:0">Personas: márcalas como presentes en Biblioteca → Personas.</span>{/if}
+    {#if S}<span class="hint" style="margin:0">Personas: márcalas como presentes en Recursos → Personas.</span>{/if}
   {/each}
   {#if PRES.length > 1}<button id="tPerRot" class={clase('tPerRot')} onclick={() => presionar('tPerRot')}>↻ Rotar presentes</button>{/if}
 </div>

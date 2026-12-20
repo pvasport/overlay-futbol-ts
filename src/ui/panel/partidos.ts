@@ -1,4 +1,4 @@
-// Partidos de Pre-partido: crear, abrir (la fila abierta es el partido que se edita) y expandir/contraer.
+// Partidos de Pre-Live: crear, abrir (la fila abierta es el partido que se edita) y expandir/contraer.
 // Se usa desde la sección Partidos y desde la barra de pestañas (＋ Crear partido, ⇕).
 import { cambiar, estado } from './contexto.svelte';
 import { ui, guardarUI } from '../estado.svelte';
@@ -21,7 +21,7 @@ export function crearPartido(base?: Partido): void {
       Object.assign(p, { min: base.min, et: base.et, etMin: base.etMin, pen: base.pen, tdDe: base.id });   // su tanda: copia de la de ese partido
       for (const k of ['tipo', 'form', 'holo', 'camp'] as const) if (base[k] !== undefined) (p as unknown as Record<string, unknown>)[k] = base[k];
       d = structuredClone(datosDe(S, base.id)!);
-      for (const t of [d.team1, d.team2]) Object.assign(t, { score: 0, yellow: 0, red: 0, goals: [] });
+      for (const t of [d.team1, d.team2]) Object.assign(t, { score: 0, yellow: 0, red: 0, goals: [], ply: {} });
       Object.assign(d, { clock: limpio.clock, period: limpio.period, added: 0, pens: limpio.pens });
     } else for (const t of [d.team1, d.team2]) Object.assign(t, { name: '', abbr: '', logoId: '' });
     p.datos = d; S.partidos.push(p); id = p.id;
@@ -29,7 +29,7 @@ export function crearPartido(base?: Partido): void {
   if (id) abrirPartido(id);
 }
 
-/** ¿Está todo abierto? En Pre-partido: una fila abierta con todas sus subsecciones. */
+/** ¿Está todo abierto? En Pre-Live: una fila abierta con todas sus subsecciones. */
 export function todoAbiertoPre(): boolean { return !!partidoAbierto() && SUBSECCIONES.every(k => ui.secs[k] !== false); }
 /** Expandir (abre la fila del partido activo si no hay otra abierta) o contraer las filas de partidos. */
 export function expandirPre(abrir: boolean): void {

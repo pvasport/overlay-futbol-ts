@@ -1,4 +1,4 @@
-<!-- Biblioteca → Videos: videos propios para la tanda. Se suben al repositorio de GitHub con una llave
+<!-- Recursos → Videos: videos propios para la tanda. Se suben al repositorio de GitHub con una llave
      que, por omisión, solo se recuerda mientras la página esté abierta (OWASP A04); OBS los descarga y guarda solo. -->
 <script lang="ts" module>
   let llaveMemoria = '';   // llave sin "Recordar": vive solo en esta página abierta (no queda en el disco)
@@ -50,7 +50,7 @@
     try {
       const resp = await fetch(`https://api.github.com/repos/${r}/contents/${archivo}`, {
         method: 'PUT', headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json' },
-        body: JSON.stringify({ message: 'Biblioteca: video ' + nombre, content: await base64(f) }),
+        body: JSON.stringify({ message: 'Recursos: video ' + nombre, content: await base64(f) }),
       });
       if (!resp.ok) throw new Error(resp.status === 401 ? 'la llave no es válida' : resp.status === 403 || resp.status === 404 ? 'la llave no tiene permiso sobre ' + r : 'GitHub respondió ' + resp.status);
       cambiar(S => {
@@ -66,12 +66,12 @@
     const v = videosBib(c.S)[i]; if (!v) return;
     const k = 'u_' + v.id, usos: string[] = [], T0 = c.TT;
     if (T0) for (const [p, n] of TND_PROFS) (T0.profiles[p].blocks || []).forEach((b, j) => { if (b.type === 'vUser' && b.clip === k) usos.push(`Tanda ${n} · bloque ${j + 1}`); });
-    if (!await confirmar(`¿Quitar "${v.nombre}" de la Biblioteca?${usos.length ? '\n\nSe usa en:\n· ' + usos.join('\n· ') + '\n(esos bloques quedarán sin video)' : ''}\n\nEl archivo queda en tu repositorio de GitHub.`, { si: 'Quitar' })) return;
+    if (!await confirmar(`¿Quitar "${v.nombre}" de Recursos?${usos.length ? '\n\nSe usa en:\n· ' + usos.join('\n· ') + '\n(esos bloques quedarán sin video)' : ''}\n\nEl archivo queda en tu repositorio de GitHub.`, { si: 'Quitar' })) return;
     cambiar(S => { const L = videosBib(S), j = L.findIndex(z => z.id === v.id); if (j < 0) return false; L.splice(j, 1); });   // (por id: la lista pudo cambiar mientras se confirmaba)
   }
 </script>
 
-<div class="hint" style="margin-top:0">Videos propios (comerciales, presentaciones) para la tanda: agrega el bloque <b>📚 Video de la Biblioteca</b> y elige el video. Se suben a tu repositorio de GitHub; OBS los descarga y guarda solo. Recomendado: MP4 (H.264), 1080p, sin audio, menos de 40 MB.</div>
+<div class="hint" style="margin-top:0">Videos propios (comerciales, presentaciones) para la tanda: agrega el bloque <b>📚 Video de Recursos</b> y elige el video. Se suben a tu repositorio de GitHub; OBS los descarga y guarda solo. Recomendado: MP4 (H.264), 1080p, sin audio, menos de 40 MB.</div>
 <div id="bibVids" class="bibvids">
   {#each videos as v, i (v.id)}
     <div class="it">🎬<span><b>{v.nombre}</b><small>{v.src} · {Math.round(v.dur || 0)} s</small></span><button data-bibviddel={i} class="warn mini" onclick={() => quitar(i)}>✕</button></div>

@@ -2,7 +2,7 @@
 <script lang="ts">
   import { diseno, disenoActivo, elegirDiseno, disenoAuto, ANCHO_CELULAR, type Diseno } from '../estado.svelte';
   const OPCIONES: { id: Diseno; letra: string; nombre: string; desc: string; ideal: string }[] = [
-    { id: 'clasico', letra: 'Original', nombre: 'Clásico', desc: 'Pestañas por etapa (Pre-partido, Durante el partido, Tanda, Música…).', ideal: 'Para: aprender y preparar' },
+    { id: 'clasico', letra: 'Original', nombre: 'Clásico', desc: 'Pestañas por etapa (Pre-Live, OnLive, Tanda, Música…).', ideal: 'Para: aprender y preparar' },
     { id: 'consola', letra: 'Opción A', nombre: 'Consola', desc: 'Una pantalla tipo mesa de switcher: teclas PREVIO / TOMAR, marcador y reloj gigantes, tanda y música a mano.', ideal: 'Para: operar en vivo en notebook' },
     { id: 'tactil', letra: 'Opción B', nombre: 'Táctil', desc: 'Una columna con barra inferior de 4 accesos, botones grandes para el pulgar y la tanda se lanza deslizando.', ideal: 'Para: operar desde el celular' },
   ];

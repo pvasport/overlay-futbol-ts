@@ -1,4 +1,4 @@
-// Biblioteca de recursos (logos, imágenes y videos propios). La lógica de los datos con {llaves}
+// Recursos de recursos (logos, imágenes y videos propios). La lógica de los datos con {llaves}
 // está en src/comun/biblioteca.ts (BibliotecaRecursos).
 export type ItemGaleria = { id: string; n: string; src: Url };
 export const IMGS_MAX = 12;

@@ -1,5 +1,5 @@
-<!-- Biblioteca → Personas: quienes participan en la transmisión (nombre, rol, red social, foto) y el diseño de su
-     overlay. "Presente" = entra en la rotación y tiene botón en Durante el partido → Mostrar en pantalla.
+<!-- Recursos → Personas: quienes participan en la transmisión (nombre, rol, red social, foto) y el diseño de su
+     overlay. "Presente" = entra en la rotación y tiene botón en OnLive → Mostrar en pantalla.
      La foto va reducida (WebP) en los logos de la sala (L['per:' + id]); el dibujo: src/overlay/vista-personas.ts. -->
 <script lang="ts">
   import { confirmar } from '../panel/confirmacion.svelte';
@@ -67,5 +67,5 @@
     {/each}
   </div>
   <div class="row"><button id="perAdd" onclick={agregar}>＋ Agregar persona</button></div>
-  <div class="hint">Las <b>presentes</b> tienen su botón en Durante el partido → Mostrar en pantalla, y <b>↻ Rotar presentes</b> las muestra una tras otra (de a dos en el diseño Dúo). Con segundos, cada una se oculta sola; en Fijo queda hasta ocultarla (la rotación cambia cada 8 s y deja a la última). Al mostrar una persona se oculta el Lower del partido, y al revés. Sin foto se ven sus iniciales. La foto se reduce a 200 px en WebP.</div>
+  <div class="hint">Las <b>presentes</b> tienen su botón en OnLive → Mostrar en pantalla, y <b>↻ Rotar presentes</b> las muestra una tras otra (de a dos en el diseño Dúo). Con segundos, cada una se oculta sola; en Fijo queda hasta ocultarla (la rotación cambia cada 8 s y deja a la última). Al mostrar una persona se oculta el Lower del partido, y al revés. Sin foto se ven sus iniciales. La foto se reduce a 200 px en WebP.</div>
 {/if}

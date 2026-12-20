@@ -24,6 +24,6 @@
   </div>
 {:else if acceso.cargando}
   <div class="dlgvelo accvelo" id="accCargando" role="status">
-    <div class="dlgbox accbox"><h2>☁ Cargando tus datos…</h2><p>Partidos, tandas, Biblioteca y catálogo desde la nube. Toma unos segundos.</p></div>
+    <div class="dlgbox accbox"><h2>☁ Cargando tus datos…</h2><p>Partidos, tandas, Recursos y catálogo desde la nube. Toma unos segundos.</p></div>
   </div>
 {/if}

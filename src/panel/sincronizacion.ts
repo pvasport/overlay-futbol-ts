@@ -37,7 +37,7 @@ function borrarLogosEquiposAntiguos(items: LogoBib[]) {
   }
   L.eq = [];
   commitLogosEq();   // se publica la biblioteca nueva (vacía) para todos
-  if (items.length) toast('Biblioteca de equipos vaciada: sube de nuevo los logos de los equipos', true);
+  if (items.length) toast('Logos de equipos vaciados en Recursos: sube de nuevo los logos de los equipos', true);
 }
 /** Pasa los logos del formato antiguo a las bibliotecas (si hace falta) y lo envía todo. */
 function revisarLogos() {

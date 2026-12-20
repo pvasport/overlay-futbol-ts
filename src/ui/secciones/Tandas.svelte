@@ -1,6 +1,6 @@
 <!-- Pestaña Tanda: una fila por partido con SU tanda (la del DEFAULT primero). No se crean ni se borran aquí: nacen
-     y se van con su partido (Pre-partido). Una fila abierta a la vez; solo la del partido activo sale al aire.
-     Imágenes, videos y {datos} se guardan en Biblioteca. El contenido de la tanda está en Tanda.svelte. -->
+     y se van con su partido (Pre-Live). Una fila abierta a la vez; solo la del partido activo sale al aire.
+     Imágenes, videos y {datos} se guardan en Recursos. El contenido de la tanda está en Tanda.svelte. -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { estado, panel } from '../panel/contexto.svelte';
@@ -29,5 +29,5 @@
       <Seccion clave="tanda" titulo="Tanda comercial" clase="wide"><Tanda /></Seccion>
     </FilaPlegable>
   {/each}
-  <div class="hint">Cada partido tiene su tanda (se crea y se borra con el partido, en Pre-partido; un partido nuevo parte con una copia de la tanda DEFAULT). Solo la tanda del partido activo sale al aire; las demás se pueden preparar y revisar en la Pre-visualización. Las imágenes, videos y datos que usan se guardan en Biblioteca.</div>
+  <div class="hint">Cada partido tiene su tanda (se crea y se borra con el partido, en Pre-Live; un partido nuevo parte con una copia de la tanda DEFAULT). Solo la tanda del partido activo sale al aire; las demás se pueden preparar y revisar en la Pre-visualización. Las imágenes, videos y datos que usan se guardan en Recursos.</div>
 </section>

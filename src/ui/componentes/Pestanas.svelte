@@ -1,4 +1,4 @@
-<!-- Pestañas y barra con "Al aire", ＋ Crear partido (en Pre-partido) y ⇕ expandir/contraer todo. -->
+<!-- Pestañas y barra con "Al aire", ＋ Crear partido (en Pre-Live) y ⇕ expandir/contraer todo. -->
 <script lang="ts">
   import { ui, guardarUI, disenoActivo } from '../estado.svelte';
   import { PESTANAS } from '../datos';
@@ -12,7 +12,7 @@
   /** En los diseños nuevos, la pestaña del partido es su pantalla "en vivo". */
   const etiqueta = (clave: string, txt: string) => (clave === 'live' && disenoActivo() === 'consola' ? '🎛 Consola' : clave === 'live' && disenoActivo() !== 'clasico' ? '🔴 En vivo' : txt);
   const conPre = $derived(ui.tab === 'pre' || ui.tab === 'all');
-  /** ¿Está todo abierto? (en Pre-partido: la fila de un partido con todas sus partes). */
+  /** ¿Está todo abierto? (en Pre-Live: la fila de un partido con todas sus partes). */
   const todoAbierto = $derived(clavesVisibles().every(k => k === 'partidos' || ui.secs[k] !== false) && (!conPre || todoAbiertoPre()));
   /** ⇕: si algo está cerrado, abre todo; si todo está abierto, cierra todo. */
   function alternarTodo(): void {

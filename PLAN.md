@@ -327,3 +327,12 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - `src/comun/colores.ts`: lectura de colores escritos, colores del logo (antes en `src/ui/panel/camiseta.ts`, ahora compartido con el overlay) y colores 3D de un equipo.
 - `lib3d/player3d.js`: sin los dos kits fijos ni la cruz de Quillota; los colores cambian en el lugar (el jugador no sale y vuelve a entrar).
 - El selector de 2 opciones queda solo para Campeón, Penales y Formación ("Colores de Campeón, Penales y Formación").
+
+## Pestañas renombradas y Comentarista (20261219-38)
+- Pestañas: Pre-partido → **Pre-Live**, Durante el partido → **OnLive**, Biblioteca → **Recursos** (solo los nombres y los textos del panel; las claves internas `pre`, `live`, `bib` no cambian).
+- Nueva pestaña **🎙 Comentarista** (`com`, `src/ui/secciones/Comentarista.svelte`, acciones en `src/ui/panel/comentarista.ts`): las dos canchas con la Formación del partido **al aire** (local a la izquierda) y su banca. Tocar un jugador abre su menú:
+  - ⇄ Cambio (doble toque): el que entra toma el puesto exacto del que sale; el que sale pasa a la banca marcado ▼ y puede volver a entrar. `S.subEv` → overlay "SUSTITUCIÓN EN {equipo}" 10 s bajo el marcador (▼ rojo sale, ▲ verde entra).
+  - 🟨 Amarilla y 🟥 Roja (doble toque): suman al contador del equipo como el + del Marcador; el aviso bajo el marcador lleva número y nombre (`cardEv.p`). La roja saca al jugador de la cancha (puesto vacío) a la banca, expulsado: ya no se puede elegir.
+  - Lo que le pasó a cada jugador: `team.ply['num|nombre'] = { y, r, o }` (se borra al reiniciar el partido).
+- Los cambios y expulsiones valen con el bloqueo "Partido en curso" (`ContextoPanel.conPermiso`); Deshacer también.
+- Peso máximo del panel: 150 → 158 KB (autorizado por el usuario).
