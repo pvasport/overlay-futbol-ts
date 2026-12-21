@@ -2,7 +2,7 @@
 // Constantes: valores que nunca cambian mientras corre la aplicación.
 // =====================================================================================
 
-const STATE_VERSION = '20261220-04';   // debe coincidir con ?v= en control.html y overlay.html
+const STATE_VERSION = '20261221-01';   // debe coincidir con ?v= en control.html y overlay.html
 
 // ---- Servidores MQTT ----
 // Públicos (gratis, abiertos: cualquiera puede escuchar) y uno privado (EMQX Serverless, con usuario y clave).
@@ -19,7 +19,7 @@ const SERVIDORES_PUBLICOS: readonly string[] = (() => {
 })();
 const SERVIDOR_PRIVADO: string = (() => {
   const q = new URLSearchParams(location.search).get('privado') || '';
-  return LOCAL_MQTT.test(q) ? q : 'wss://d6461e9b.aka.us-east-1.emqxsl.com:8084/mqtt';
+  return LOCAL_MQTT.test(q) ? q : 'wss://m800cf70.aka.us-east-1.emqxsl.com:8084/mqtt';
 })();
 const BROKERS_CONOCIDOS: readonly string[] = [...SERVIDORES_PUBLICOS, SERVIDOR_PRIVADO];
 /** Qué servidores usa esta página: el link (?red=) manda; el panel, si no lo trae, usa lo elegido en este navegador. */

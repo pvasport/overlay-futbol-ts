@@ -362,3 +362,6 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - GitHub (Publicar): con cada cambio corre un set rápido (test_all, test_ui, test_bug, test_svelte, test_seguridad, test_persist, test_nube, test_mqtt_real; ~4 min) y publica. La batería completa: botón "Run workflow" (completa = sí) y, siempre, antes de cada cambio fuera de GitHub. Pruebas WebKit: solo con el botón.
 - index.html sin información del proyecto; robots.txt y "noindex" en todas las páginas; lo publicado no lleva notas .md.
 - El panel (control.html, js/panel.js, css/panel.css y css/disenos.css) queda detrás de Cloudflare Access (solo el correo del administrador); overlay.html y lo que usa quedan abiertos para OBS.
+
+## Servidor MQTT privado nuevo (20261221-01)
+- El EMQX Serverless anterior se borró por inactividad; el nuevo es m800cf70.aka.us-east-1.emqxsl.com (WSS 8084, /mqtt). Cambiado en constantes.ts y en connect-src de la CSP (control.html y overlay.html). Usuarios panel y obs: se crean en EMQX (Access Control → Authentication) y se escriben solo en el panel (Sistema → Conexión con OBS → Servidores en uso).
