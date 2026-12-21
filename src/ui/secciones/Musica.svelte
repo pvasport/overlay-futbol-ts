@@ -3,7 +3,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { estado, cambiar, panel } from '../panel/contexto.svelte';
-  import { motorMusica, medidorApagado } from '../panel/motor-musica';
+  import { motorMusica, medidorApagado, monitoreoFondo } from '../panel/motor-musica';
   import { musicaReproducirDetener, musicaHablar } from '../panel/acciones';
   import { ui, guardarUI } from '../estado.svelte';
   const S = $derived(estado());
@@ -67,7 +67,8 @@
       m.mode = mode;
     });
   }
-  function escucharAqui(on: boolean): void { ui.muMon = on; guardarUI(); motorMusica().setMuted(!on); }
+  function escucharAqui(on: boolean): void { ui.muMon = on; guardarUI(); const E = motorMusica(); E.setMuted(!on); if (on) E.despertar(); monitoreoFondo(on); }
+  if (ui.muMon) monitoreoFondo(true);
 
   // ---- estado del overlay de OBS (se revisa con el reloj de la sección) ----
   const estadoObs = $derived.by(() => {

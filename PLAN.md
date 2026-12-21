@@ -365,3 +365,6 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 
 ## Servidor MQTT privado nuevo (20261221-01)
 - El EMQX Serverless anterior se borró por inactividad; el nuevo es m800cf70.aka.us-east-1.emqxsl.com (WSS 8084, /mqtt). Cambiado en constantes.ts y en connect-src de la CSP (control.html y overlay.html). Usuarios panel y obs: se crean en EMQX (Access Control → Authentication) y se escriben solo en el panel (Sistema → Conexión con OBS → Servidores en uso).
+
+## Monitoreo de música con el iPhone bloqueado (20261221-02)
+- Con "Escuchar aquí": sesión de audio "playback" (iOS 16.4+, sigue sonando bloqueado y con el interruptor de silencio), Media Session (tema y pausa/sigue en la pantalla bloqueada; pausar solo silencia el teléfono) y, al volver a la página, despierta el audio y se pone al día con el estado. La música de la transmisión sigue saliendo solo de OBS.

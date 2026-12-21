@@ -302,6 +302,8 @@ class MotorMusica {
   get tandaLevel() { return this.tLvl; }
   setMuted(v: boolean) { this.o.muted = !!v; const ctx = this.ctx; if (this.outG && ctx) this.outG.gain.setTargetAtTime(v ? 0 : 1, ctx.currentTime, 0.03); }
   get muted() { return this.o.muted; }
+  /** Reactiva el audio si el navegador lo suspendió (iPhone al bloquear la pantalla o cambiar de app). */
+  despertar() { const c = this.ctx; if (c && c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {}); }
   get ctxState(): AudioContextState | 'none' { return this.ctx ? this.ctx.state : 'none'; }
   get playing() { return this.o.visual ? !!(this.cfg.on && !musPos(this.cfg, this.ahora()).ended) : !!this.live; }
   get trackId() { return this.o.visual ? (this.cfg.on ? this.cfg.track : null) : this.live ? this.live.t.id : null; }

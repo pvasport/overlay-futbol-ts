@@ -19,7 +19,7 @@ export function motorMusica(): MotorMusica {
   if (motor && motorVisual !== visual) { motor.cerrar(); motor = null; }   // "Escuchar aquí" cambió en un celular
   if (!motor) {
     // con la música apagada, el tema (~3 MB) solo se descarga si se escucha aquí: el medidor parte cuando suena
-    motor = MusicEngine({ visual, muted: !ui.muMon, now: () => panel()?.ahora() ?? Date.now(), precargar: () => !!ui.muMon });
+    motor = MusicEngine({ visual, muted: !ui.muMon, now: () => panel()?.ahora() ?? Date.now(), precargar: () => !!ui.muMon, onChange: temaEnPantalla });
     motorVisual = visual;
     (window as Window & { MUE?: MotorMusica }).MUE = motor;   // (las pruebas lo leen)
     const c = panel(); if (c && c.S.music) motor.apply(c.S.music, c.ahora());
@@ -28,3 +28,33 @@ export function motorMusica(): MotorMusica {
 }
 /** ¿El medidor está apagado para ahorrar memoria? */
 export const medidorApagado = (): boolean => EQUIPO_LIVIANO && !ui.muMon;
+
+// ---- monitoreo con la pantalla bloqueada (solo con "Escuchar aquí"; la música de la transmisión sale de OBS) ----
+// iOS 16.4+: la sesión de audio "playback" (como una app de música) sigue sonando bloqueado y con el interruptor de
+// silencio. Media Session: tema que suena y pausa/sigue en la pantalla bloqueada (pausar solo silencia este teléfono).
+// Al volver a la página: despierta el audio y se pone al día con el estado (lo que suena en OBS).
+type Nav = Navigator & { audioSession?: { type: string } };
+const ms = (): MediaSession | null => ('mediaSession' in navigator ? navigator.mediaSession : null);
+function temaEnPantalla(): void {
+  const m = ms(); if (!m || !ui.muMon || !motor) return;
+  const id = motor.trackId, t = id ? musTrack(id) : null;
+  try {
+    if (!t) { m.playbackState = 'none'; return; }
+    if (!m.metadata || m.metadata.title !== t.name) m.metadata = new MediaMetadata({ title: t.name, artist: t.by, album: 'Monitoreo · PVA SPORT' });
+    m.playbackState = motor.muted ? 'paused' : 'playing';
+  } catch { /* navegador sin soporte completo */ }
+}
+/** Activa o desactiva el monitoreo en segundo plano (se llama al marcar "Escuchar aquí" y al abrir el panel). */
+export function monitoreoFondo(on: boolean): void {
+  try { const a = (navigator as Nav).audioSession; if (a) a.type = on ? 'playback' : 'auto'; } catch { /* sin sesión de audio */ }
+  const m = ms(); if (!m) return;
+  const oir = (v: boolean) => () => { if (!motor) return; motor.setMuted(!v); if (v) motor.despertar(); temaEnPantalla(); };
+  try {
+    m.setActionHandler('play', on ? oir(true) : null); m.setActionHandler('pause', on ? oir(false) : null);
+    if (on) temaEnPantalla(); else { m.metadata = null; m.playbackState = 'none'; }
+  } catch { /* navegador sin soporte completo */ }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !ui.muMon || !motor) return;
+  const c = panel(); motor.despertar(); if (c) motor.apply(c.S.music || MUS_DEF(), c.ahora()); temaEnPantalla();
+});
