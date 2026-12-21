@@ -368,3 +368,6 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 
 ## Monitoreo de música con el iPhone bloqueado (20261221-02)
 - Con "Escuchar aquí": sesión de audio "playback" (iOS 16.4+, sigue sonando bloqueado y con el interruptor de silencio), Media Session (tema y pausa/sigue en la pantalla bloqueada; pausar solo silencia el teléfono) y, al volver a la página, despierta el audio y se pone al día con el estado. La música de la transmisión sigue saliendo solo de OBS.
+
+## Favicon PVA SPORT (20261221-03)
+- favicon.png (64) y apple-touch-icon.png (180): logo PVA blanco sobre fondo azul oscuro, declarados en panel, overlay e inicio. Antes no había ícono y el navegador mostraba el de tranquevergara.cl.

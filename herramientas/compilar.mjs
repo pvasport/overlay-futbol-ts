@@ -115,7 +115,7 @@ if (process.argv.includes('--dist')) {
   const D = join(RAIZ, 'publicar');
   rmSync(D, { recursive: true, force: true }); mkdirSync(D);
   for (const x of readdirSync(RAIZ)) {
-    if (/\.(html|css)$/.test(x) || ['sw.js', 'robots.txt', 'css', 'icons', 'logos', 'img', 'musica', 'videos', 'lib3d', 'datos'].includes(x)) cpSync(join(RAIZ, x), join(D, x), { recursive: true, filter: f => !/\.md$/i.test(f) });   // sin notas de desarrollo
+    if (/\.(html|css)$/.test(x) || ['sw.js', 'robots.txt', 'favicon.png', 'apple-touch-icon.png', 'css', 'icons', 'logos', 'img', 'musica', 'videos', 'lib3d', 'datos'].includes(x)) cpSync(join(RAIZ, x), join(D, x), { recursive: true, filter: f => !/\.md$/i.test(f) });   // sin notas de desarrollo
   }
   // de js/ solo lo que usan las páginas (los archivos sueltos y mapas intermedios quedan fuera)
   mkdirSync(join(D, 'js'));
