@@ -135,6 +135,9 @@
   #subNote .sl i { width:0; height:0; border:13px solid transparent; }
   #subNote .o i { border-top:20px solid #E3202A; border-bottom:0; } #subNote .i i { border-bottom:20px solid #2BB24C; border-top:0; }
   #subNote .sl b { min-width:44px; color:var(--accent); }
+  #subNote.exp .o i { width:22px; height:30px; border:0; border-radius:3px; background:#E3202A; margin-left:6px; }
+  #subNote.y2 .o i { box-shadow:-7px -5px 0 #FFD400; }
+  #subNote.exp .i i, #subNote.exp .i b { visibility:hidden; } #subNote.exp .i span { text-transform:none; font-weight:600; font-size:24px; opacity:.85; }
   #subNote.play { animation:noteIn .5s cubic-bezier(.2,1.3,.4,1) both, noteOut .45s ease-in 9.5s forwards; }
   @keyframes noteIn { from { transform:translateY(-30px); opacity:0 } to { transform:none; opacity:1 } }
   @keyframes noteFloat { 0%,100% { transform:translateY(0) } 50% { transform:translateY(-7px) } }

@@ -8,7 +8,10 @@ function render(fresh?: boolean) {
     ['s','m','l'].forEach(k => b.toggle('bug-' + k, k === z)); ['classic','pill','angular'].forEach(k => b.toggle('shape-' + k, k === f)); });
   // 1. eventos primero (gol y tarjeta), así ningún otro error los puede bloquear
   safe(() => { if (fresh && P && S!.goal && S!.goal.id && S!.goal.id !== (P.goal || {}).id) playGoal(S!.goal.team); });
-  safe(() => { if (fresh && P && S!.show.bug && S!.cardEv && S!.cardEv.id && S!.cardEv.id !== (P.cardEv || {}).id) playCard(S!.cardEv); });
+  safe(() => {   // expulsión con jugador (Comentarista): aviso grande aunque el marcador esté oculto; si no, el aviso chico con el marcador
+    const e = S!.cardEv; if (!(fresh && P && e && e.id && e.id !== (P.cardEv || { id: 0 }).id)) return;
+    if (e.p && e.p.name && e.type !== 'yellow') playExp(e); else if (S!.show.bug) playCard(e);
+  });
   safe(() => { const e = S!.subEv; if (fresh && P && e && e.id && e.id !== (P.subEv || { id: 0 }).id && e.o && e.i) playSub(e); });
   safe(paintLogos);
   // 2. cada parte se dibuja por separado

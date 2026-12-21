@@ -11,14 +11,19 @@ function playCard(ev: { team: number; type: string; p?: Puesto }) {
 }
 
 let subTimer: ReturnType<typeof setTimeout> | undefined;
-/** SUSTITUCIÓN EN {equipo}: ▼ el que sale, ▲ el que entra; 10 s bajo el marcador (Comentarista). */
-function playSub(ev: Estado['subEv']) {
+/** Aviso de 10 s bajo el marcador (Comentarista), aunque el marcador esté oculto: encabezado y dos líneas
+ *  (número y nombre). clase: '' = sustitución (▼ rojo / ▲ verde), 'exp' = expulsión (tarjeta roja; 'exp y2' = doble amarilla). */
+function aviso10(cabeza: string, team: number, o: Puesto, i: Puesto, clase: string) {
   const n = $('subNote');
-  $('subHead').textContent = 'SUSTITUCIÓN EN ' + (ev.team === 2 ? S!.team2 : S!.team1).name;
-  $('subOn').textContent = ev.o.num; $('subO').textContent = ev.o.name; $('subIn').textContent = ev.i.num; $('subI').textContent = ev.i.name;
-  n.classList.remove('hidden', 'play'); void n.offsetWidth; n.classList.add('play');
-  clearTimeout(subTimer); subTimer = setTimeout(() => { n.classList.add('hidden'); n.classList.remove('play'); }, 10000);
+  $('subHead').textContent = cabeza + ' EN ' + (team === 2 ? S!.team2 : S!.team1).name;
+  $('subOn').textContent = o.num; $('subO').textContent = o.name; $('subIn').textContent = i.num; $('subI').textContent = i.name;
+  n.className = clase; void n.offsetWidth; n.classList.add('play');
+  clearTimeout(subTimer); subTimer = setTimeout(() => { n.className = 'hidden'; }, 10000);
 }
+/** SUSTITUCIÓN EN {equipo}: ▼ el que sale, ▲ el que entra. */
+const playSub = (ev: Estado['subEv']) => aviso10('SUSTITUCIÓN', ev.team, ev.o, ev.i, '');
+/** EXPULSIÓN EN {equipo}: el jugador y el motivo (roja o doble amarilla). */
+const playExp = (ev: Estado['cardEv']) => aviso10('EXPULSIÓN', ev.team, ev.p!, { num: '', name: ev.type === 'red' ? 'Tarjeta roja' : 'Doble amarilla' }, ev.type === 'red' ? 'exp' : 'exp y2');
 let goalTimer: ReturnType<typeof setTimeout> | undefined;
 function playGoal(team: number) {
   const t = team === 2 ? S!.team2 : S!.team1, g = $('goal');

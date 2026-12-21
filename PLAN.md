@@ -354,3 +354,6 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 ## Comentarista: reglas de tarjetas (20261220-03)
 - Hasta 2 amarillas por jugador: la 2.ª (botón "🟨🟥 2.ª amarilla: expulsión", con doble toque) lo expulsa como la roja: sale de la cancha a la banca y queda bloqueado. Suma solo al contador de amarillas (decisión del usuario: dos amarillas = roja para el jugador, pero el Marcador cuenta 2 amarillas). Aviso rojo "DOBLE AMARILLA" con el jugador (`cardEv.type = 'yellow2'`).
 - Roja directa: igual que antes (doble toque, expulsión). Deshacer revierte la expulsión y el contador.
+
+## Aviso EXPULSIÓN (20261220-04)
+- Una expulsión desde el Comentarista (roja o doble amarilla) muestra 10 s "EXPULSIÓN EN {equipo}" con tarjeta roja (amarilla detrás en la doble amarilla), número, nombre y el motivo ("Tarjeta roja" o "Doble amarilla"), aunque el marcador esté oculto. Reutiliza el aviso de SUSTITUCIÓN (`aviso10` en src/overlay/animaciones.ts). La 1.ª amarilla y las tarjetas del + del Marcador siguen con el aviso chico.
