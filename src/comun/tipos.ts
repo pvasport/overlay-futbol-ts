@@ -130,7 +130,7 @@ interface Estado {
   gente: Persona[]; per: AjustesPersonas;
   // en vivo
   added: number; period: string; clock: Reloj; show: EnPantalla;
-  goal: { team: number; id: number }; cardEv: { team: number; type: string; id: number; p?: Puesto };
+  goal: { team: number; id: number }; cardEv: { team: number; type: string; id: number; p?: Puesto };   // type: yellow | yellow2 (2.ª amarilla: expulsión) | red
   /** Último cambio de jugador (Comentarista): sale o, entra i. El overlay lo muestra 10 s. */
   subEv: { team: number; o: Puesto; i: Puesto; id: number };
   music: Musica; tanda: TandaAlAire; pens: Penales;

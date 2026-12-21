@@ -36,20 +36,23 @@ export function sustituir(n: Lado, sale: Lugar, entra: Lugar): void {
 }
 
 /** Amarilla o roja a un jugador: suma al contador del equipo (como el + del Marcador) y el aviso bajo el marcador
- *  lleva su número y nombre. La roja lo saca de la cancha a la banca, expulsado: ya no se puede elegir. */
+ *  lleva su número y nombre. La roja, o la 2.ª amarilla (que suma solo a las amarillas), lo expulsa: sale de la
+ *  cancha a la banca y ya no se puede elegir ni recibir más tarjetas. */
 export function tarjetaJugador(n: Lado, u: Lugar, tipo: 'yellow' | 'red'): void {
   const c = panel(), t0 = c && equipo(c.S, n), p0 = t0 && enLugar(t0, u);
   if (!p0) return;
-  jugada(`Tarjeta ${tipo === 'yellow' ? 'amarilla' : 'roja'} a ${txt(p0)}`, S => {
+  const dos = tipo === 'yellow' && !!t0 && (estadoDe(t0, p0).y || 0) >= 1;
+  jugada(`${dos ? 'Segunda amarilla (expulsión)' : tipo === 'yellow' ? 'Tarjeta amarilla' : 'Tarjeta roja'} a ${txt(p0)}`, S => {
     const t = equipo(S, n), p = enLugar(t, u); if (!p || !p.name) return false;
     const ply = t.ply || (t.ply = {}), e = ply[claveJugador(p)] || (ply[claveJugador(p)] = {});
     if (e.r) return false;
     if (tipo === 'yellow') e.y = (e.y || 0) + 1;
-    else {
+    const fuera = tipo === 'red' || e.y === 2;   // dos amarillas = expulsión
+    if (fuera) {
       e.r = 1; delete e.o;
       if (u.k !== 'sub') { t.subs.push(copia(p)); poner(t, u, { num: '', name: '' }); }
     }
     t[tipo] = (t[tipo] || 0) + 1;
-    S.cardEv = { team: n, type: tipo, id: Date.now(), p: copia(p) };
+    S.cardEv = { team: n, type: tipo === 'yellow' && fuera ? 'yellow2' : tipo, id: Date.now(), p: copia(p) };
   });
 }

@@ -22,11 +22,11 @@
     arm = clave; armT = setTimeout(() => (arm = ''), 4000);
   }
 
-  /** Tarjeta al jugador elegido (se toma antes de cerrar el menú); la roja, con doble toque. */
-  function tarjeta(n: Lado, tipo: 'yellow' | 'red'): void {
+  /** Tarjeta al jugador elegido (se toma antes de cerrar el menú). La que expulsa (roja o 2.ª amarilla), con doble toque. */
+  function tarjeta(n: Lado, tipo: 'yellow' | 'red', expulsa: boolean): void {
     if (!sel) return;
     const u: Lugar = sel.u.k === 'sub' ? { k: 'sub', i: sel.u.i } : { k: sel.u.k, i: sel.u.i };
-    if (tipo === 'red') { confirmar('r', () => tarjetaJugador(n, u, 'red')); return; }
+    if (expulsa) { confirmar(tipo === 'red' ? 'r' : 'y2', () => tarjetaJugador(n, u, tipo)); return; }
     sel = null; tarjetaJugador(n, u, 'yellow');
   }
 
@@ -79,6 +79,7 @@
         </div></div>
         {#if sel && sel.n === n && selP && selP.name}
           {@const u = sel.u}
+          {@const ya = (estadoDe(t, selP).y || 0) >= 1}
           <div class="cmmenu" data-cmmenu={n}>
             <div class="cmmt"><b>{txt(selP)}</b><button class="mini" title="Cerrar" onclick={() => (sel = null)}>✕</button></div>
             <span class="ol">⇄ Cambio (toca dos veces para confirmar)</span>
@@ -86,13 +87,13 @@
               <button class="cmop" class:arm={arm === o.c} data-cmop="{n}-{o.c}" onclick={() => confirmar(o.c, o.f)}>{#if arm === o.c}¿Confirmar? Toca de nuevo{:else}⇄ {o.t}{#if o.pos}<small class="cmpos">{o.pos}</small>{/if}{/if}</button>
             {:else}<small>{u.k === 'sub' ? 'No hay jugadores en la cancha.' : 'No hay suplentes disponibles.'}</small>{/each}
             <div class="cmtar">
-              <button class="cmop y" data-cmy={n} onclick={() => tarjeta(n, 'yellow')}>🟨 Amarilla</button>
-              <button class="cmop r" class:arm={arm === 'r'} data-cmr={n} onclick={() => tarjeta(n, 'red')}>{arm === 'r' ? '🟥 ¿Confirmar roja? Toca de nuevo' : '🟥 Roja'}</button>
+              <button class="cmop y" class:r={ya} class:arm={arm === 'y2'} data-cmy={n} onclick={() => tarjeta(n, 'yellow', ya)}>{ya ? (arm === 'y2' ? '🟨🟥 ¿Confirmar expulsión? Toca de nuevo' : '🟨🟥 2.ª amarilla: expulsión') : '🟨 Amarilla'}</button>
+              <button class="cmop r" class:arm={arm === 'r'} data-cmr={n} onclick={() => tarjeta(n, 'red', true)}>{arm === 'r' ? '🟥 ¿Confirmar roja? Toca de nuevo' : '🟥 Roja'}</button>
             </div>
           </div>
         {/if}
       </div>
     {/each}
   </div>
-  <div class="hint">Partido al aire. Toca un jugador para cambiarlo o mostrar una tarjeta: el cambio y la roja se confirman con un segundo toque; la roja lo pasa a la banca (expulsado). El cambio muestra «SUSTITUCIÓN» 10 s en pantalla y las tarjetas, el aviso bajo el marcador con el jugador. ▼ = salió de la cancha (puede volver a entrar).</div>
+  <div class="hint">Partido al aire. Toca un jugador para cambiarlo o mostrar una tarjeta: el cambio, la roja y la 2.ª amarilla se confirman con un segundo toque. Dos amarillas o una roja lo expulsan: pasa a la banca y ya no se puede elegir. El cambio muestra «SUSTITUCIÓN» 10 s en pantalla y las tarjetas, el aviso bajo el marcador con el jugador. ▼ = salió de la cancha (puede volver a entrar).</div>
 {/if}

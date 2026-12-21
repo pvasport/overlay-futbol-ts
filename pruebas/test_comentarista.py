@@ -83,6 +83,18 @@ async def main():
         ok('Aviso bajo el marcador con número y nombre del jugador', await ov.text_content('#cardTxt')=='TARJETA AMARILLA' and await ov.text_content('#cardTeam')=='· 6 MEDIO SEIS · HURACÁN', await ov.text_content('#cardTeam'))
         await E("document.querySelector('[data-card=\"2,yellow,1\"]').click()"); await W(800)
         ok('Con el + del Marcador el aviso sigue sin jugador', await E("__S().team2.yellow")==1 and await ov.text_content('#cardTeam')=='· ACONCAGUA', await ov.text_content('#cardTeam'))
+        # 2.ª amarilla = expulsión (doble toque); suma solo a las amarillas
+        await cp.click('[data-cmj="1-mid0"]'); await W(200)
+        ok('Con una amarilla, el botón pasa a "2.ª amarilla: expulsión"', '2.ª amarilla' in await cp.inner_text('[data-cmy="1"]'))
+        await cp.click('[data-cmy="1"]'); await W(300)
+        ok('2.ª amarilla: el 1.er toque solo pide confirmar', '¿Confirmar expulsión?' in await cp.inner_text('[data-cmy="1"]') and await E("__S().team1.yellow")==1 and await E("__S().team1.xi.mid[0].name")=='MEDIO SEIS')
+        await cp.click('[data-cmy="1"]'); await W(800)
+        ok('Dos amarillas: expulsado, sale de la cancha a la banca', await E("__S().team1.xi.mid[0].name")=='' and await E("__S().team1.subs.some(p=>p.name==='MEDIO SEIS')") and await E("__S().team1.ply['6|MEDIO SEIS'].r")==1 and await E("__S().team1.ply['6|MEDIO SEIS'].y")==2)
+        ok('El contador del Marcador suma solo a las amarillas (2 amarillas, 0 rojas)', await E("__S().team1.yellow")==2 and await E("__S().team1.red")==0 and await cp.text_content('#y1')=='2' and await cp.text_content('#r1')=='0')
+        ok('Aviso rojo "DOBLE AMARILLA" con el jugador', await ov.text_content('#cardTxt')=='DOBLE AMARILLA' and 'red' in await ov.get_attribute('#cardNote','class') and await ov.text_content('#cardTeam')=='· 6 MEDIO SEIS · HURACÁN')
+        ok('El expulsado por doble amarilla ya no se puede elegir', await cp.is_disabled('[data-cmj="1-mid0"]') and await E("(()=>{const b=[...document.querySelectorAll('[data-cms^=\"1-\"]')].find(x=>x.textContent.includes('MEDIO SEIS'));return !!b&&b.disabled})()"))
+        await cp.click('#btnDeshacer'); await W(800)
+        ok('Deshacer devuelve al jugador a su puesto y el contador a 1 amarilla', await E("__S().team1.xi.mid[0].name")=='MEDIO SEIS' and await E("__S().team1.yellow")==1 and await E("__S().team1.ply['6|MEDIO SEIS'].y")==1 and not await E("__S().team1.subs.some(p=>p.name==='MEDIO SEIS')"))
         # roja: doble toque, sale de la cancha a la banca y ya no se puede elegir
         await cp.click('[data-cmj="1-fwd0"]'); await cp.click('[data-cmr="1"]'); await W(300)
         ok('Roja: el 1.er toque solo pide confirmar', '¿Confirmar roja?' in await cp.inner_text('[data-cmr="1"]') and await E("__S().team1.red")==0)

@@ -350,3 +350,7 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - Datos: `{ cam, det, sho, med }` con cada prenda `{ c, c2, g, a }`. Lo guardado antes (`{ c1, c2, c3, g, a }`) se lee igual: c3 pasa al short y a las medias; el degradado de la camiseta sigue hacia Detalles.
 - Por omisión: camiseta y detalles del logo; short = camiseta oscurecida; medias = short; segundo color = Detalles.
 - `lib3d/player3d.js`: una sola función de degradado para las tres prendas (centro y tamaño de cada una; en las medias, igual en cada pierna) y mezcla de colores como la ve el ojo.
+
+## Comentarista: reglas de tarjetas (20261220-03)
+- Hasta 2 amarillas por jugador: la 2.ª (botón "🟨🟥 2.ª amarilla: expulsión", con doble toque) lo expulsa como la roja: sale de la cancha a la banca y queda bloqueado. Suma solo al contador de amarillas (decisión del usuario: dos amarillas = roja para el jugador, pero el Marcador cuenta 2 amarillas). Aviso rojo "DOBLE AMARILLA" con el jugador (`cardEv.type = 'yellow2'`).
+- Roja directa: igual que antes (doble toque, expulsión). Deshacer revierte la expulsión y el contador.

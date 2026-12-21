@@ -3,8 +3,8 @@
 let cardTimer: ReturnType<typeof setTimeout> | undefined;
 function playCard(ev: { team: number; type: string; p?: Puesto }) {
   const n = $('cardNote'), t = ev.team === 2 ? S!.team2 : S!.team1, p = ev.p;
-  n.classList.toggle('red', ev.type === 'red');
-  $('cardTxt').textContent = ev.type === 'red' ? 'TARJETA ROJA' : 'TARJETA AMARILLA';
+  n.classList.toggle('red', ev.type !== 'yellow');   // roja o doble amarilla (expulsión)
+  $('cardTxt').textContent = ev.type === 'red' ? 'TARJETA ROJA' : ev.type === 'yellow2' ? 'DOBLE AMARILLA' : 'TARJETA AMARILLA';
   $('cardTeam').textContent = '· ' + (p && p.name ? (p.num ? p.num + ' ' : '') + p.name + ' · ' : '') + t.name;   // con jugador: desde Comentarista
   n.classList.remove('hidden', 'play'); void n.offsetWidth; n.classList.add('play');
   clearTimeout(cardTimer); cardTimer = setTimeout(() => { n.classList.add('hidden'); n.classList.remove('play'); }, 4900);
