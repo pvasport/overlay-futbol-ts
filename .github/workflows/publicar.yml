@@ -1,10 +1,17 @@
-# Cada cambio en main: corre TODAS las pruebas y, solo si pasan, compila y publica en GitHub Pages.
+# Cada cambio en main: corre un set rápido de pruebas (panel, overlay, marcador, nube, seguridad y envío en vivo) y,
+# solo si pasan, compila y publica en GitHub Pages. La batería completa se corre antes de cada cambio fuera de GitHub
+# (el repositorio es privado: cada minuto de Actions cuenta) y aquí con el botón "Run workflow" (completa = sí).
 # Si una prueba falla, no se publica (queda la versión anterior) y el detalle se ve en la pestaña Actions.
 name: Publicar
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      completa:
+        description: 'Correr la batería completa (unos 22 minutos) en vez del set rápido'
+        type: boolean
+        default: true
 permissions:
   contents: read
   pages: write
@@ -28,7 +35,7 @@ jobs:
       - run: npm ci --no-audit --no-fund --prefix herramientas/revisar-svelte
       - run: pip install playwright==1.63.0 pillow==13.0.0   # Pillow: imágenes de prueba. Usa el Chrome que ya trae el servidor de GitHub (/usr/bin/google-chrome)
       - run: npm install --no-save --no-audit --no-fund --prefix /tmp/broker aedes@0.51.3 websocket-stream@5.5.2 ws@8.23.1   # servidor MQTT real para test_mqtt_real
-      - run: PARALELO=2 REINTENTAR=1 bash pruebas/correr.sh
+      - run: PARALELO=2 REINTENTAR=1 bash pruebas/correr.sh ${{ inputs.completa && ' ' || 'test_all test_ui test_bug test_svelte test_seguridad test_persist test_nube test_mqtt_real' }}
       - if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

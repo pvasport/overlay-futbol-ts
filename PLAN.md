@@ -357,3 +357,8 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 
 ## Aviso EXPULSIÓN (20261220-04)
 - Una expulsión desde el Comentarista (roja o doble amarilla) muestra 10 s "EXPULSIÓN EN {equipo}" con tarjeta roja (amarilla detrás en la doble amarilla), número, nombre y el motivo ("Tarjeta roja" o "Doble amarilla"), aunque el marcador esté oculto. Reutiliza el aviso de SUSTITUCIÓN (`aviso10` en src/overlay/animaciones.ts). La 1.ª amarilla y las tarjetas del + del Marcador siguen con el aviso chico.
+
+## Repositorio privado: menos minutos de GitHub y sitio sin información (21-dic-2026)
+- GitHub (Publicar): con cada cambio corre un set rápido (test_all, test_ui, test_bug, test_svelte, test_seguridad, test_persist, test_nube, test_mqtt_real; ~4 min) y publica. La batería completa: botón "Run workflow" (completa = sí) y, siempre, antes de cada cambio fuera de GitHub. Pruebas WebKit: solo con el botón.
+- index.html sin información del proyecto; robots.txt y "noindex" en todas las páginas; lo publicado no lleva notas .md.
+- El panel (control.html, js/panel.js, css/panel.css y css/disenos.css) queda detrás de Cloudflare Access (solo el correo del administrador); overlay.html y lo que usa quedan abiertos para OBS.

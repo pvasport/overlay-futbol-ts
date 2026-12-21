@@ -1,8 +1,7 @@
-# Prueba en WebKit (motor de Safari / iPhone) después de cada cambio. No bloquea la publicación: si falla, se ve en la pestaña Actions.
+# Prueba en WebKit (motor de Safari / iPhone), con el botón "Run workflow" (el repositorio es privado: cada minuto de
+# Actions cuenta). No bloquea la publicación.
 name: Pruebas WebKit
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
