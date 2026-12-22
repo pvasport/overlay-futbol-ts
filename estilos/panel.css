@@ -580,3 +580,9 @@ body.locked [data-panel="pre"] section { opacity:.5; pointer-events:none; user-s
 [data-bibdestino] { width:auto; max-width:240px; }
 .treq { display:block; font-style:normal; font-size:11px; color:#2ecc71; } .treq.no { color:#e67e22; }
 .ptbadge.off { color:var(--mut, #8a94a6); font-weight:400; }
+/* botonera de efectos */
+#fxk .fxgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin:10px 0; }
+#fxk .fxb { position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; gap:2px; padding:14px 8px; min-height:110px; background:var(--sf1); border:1px solid var(--line); }
+#fxk .fxb .ic { font-size:34px; } #fxk .fxb b { font-size:15px; } #fxk .fxb small { color:var(--muted); font-size:12px; }
+#fxk .fxb.on { border-color:var(--acct); } #fxk .fxb i { position:absolute; left:0; bottom:0; height:5px; background:var(--acct); }
+#fxk .fxobs { font-size:13px; } #fxk .fxobs.ok { color:var(--ok,#5d5); } #fxk .fxobs.w { color:var(--yel); }

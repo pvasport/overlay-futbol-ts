@@ -187,7 +187,7 @@
       <label class="tdchk"><input type="checkbox" id="muMon" checked={!!ui.muMon} onchange={e => escucharAqui(e.currentTarget.checked)}> 🎧 Escuchar aquí también (en este equipo)</label>
       <div class="hint"><b>El sonido sale del overlay de OBS</b>, igual que los gráficos. En la fuente de navegador de OBS activa <b>"Controlar audio mediante OBS"</b> para mezclarlo con tu micrófono. Este panel queda en silencio para que no se escuche doble (activa "Escuchar aquí" si quieres oírla en este equipo). El medidor muestra el nivel con el volumen y "Bajar para hablar" aplicados: <b class="lv-v">verde</b> hasta −20 dB, <b class="lv-a">amarillo</b> hasta −9 dB y <b class="lv-r">rojo</b> cerca de 0 dB (saturación).<br><br>
       <b>Loop sin fin:</b> toca la intro una vez y luego repite la parte entre los triángulos amarillos, sin cortes. <b>Completo con final:</b> toca el tema entero y termina con su cierre; si lo eliges mientras suena el loop, sigue desde donde va.<br>
-      Música de Pixabay: uso gratis, también comercial, sin obligación de dar crédito.</div>
+      Música de Pixabay: uso gratis, también comercial, sin obligación de dar crédito. El himno del Campeonato Nacional es de la ANFP (con derechos de autor: YouTube o Facebook podrían silenciarlo).</div>
     </div>
   </div>
 </div>

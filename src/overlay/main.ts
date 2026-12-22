@@ -56,7 +56,7 @@ const PREVIEW = new URLSearchParams(location.search).has('preview');
 const MUS = MusicEngine({ visual: PREVIEW, fromStart: true, now: () => Date.now() - clockSkew, onChange: () => musReport(true) });
 window.MUS = MUS;
 // audio encendido y los 6 temas listos de antemano; a los 8 s se bajan los videos de la tanda a memoria (sin competir por la red)
-if (!PREVIEW) { MUS.warm(); MUS.preloadAll(2500); setTimeout(() => TND_preload(() => musReport()), 8000); }
+if (!PREVIEW) { MUS.warm(); MUS.preloadAll(2500); setTimeout(() => FX_LISTA.forEach(f => MUS.fxCargar(f).catch(() => {})), 4000); setTimeout(() => TND_preload(() => musReport()), 8000); }
 // ===== Copias en el disco del computador de OBS (service worker). Solo el overlay de OBS; ?nosw lo desactiva =====
 const SWINFO = window.SWINFO = { mb: null, n: 0, ver: '' };
 const SWOK = !PREVIEW && 'serviceWorker' in navigator && (location.protocol === 'https:' || new URLSearchParams(location.search).has('swtest')) && !new URLSearchParams(location.search).has('nosw');
@@ -82,6 +82,22 @@ function purgeCheck(s: Partial<Estado> | null | undefined) {
   if (SWOK && navigator.serviceWorker.controller) swAsk('clear'); else location.reload();
 }
 $('npEq').innerHTML = '<i></i>'.repeat(9);
+/** Efecto de la botonera: audio (motor de música) y video a la par, desde donde va según la hora del toque.
+ *  Una orden vieja (ya terminada) solo detiene; al reconectarse el overlay no repite nada (render: solo con "fresh"). */
+let fxT = 0;
+function playFx(e: Estado['fx']) {
+  const f = fxDe(e.id), pos = () => fxPos(e, Date.now() - clockSkew);
+  const v = document.getElementById('fxv') as HTMLVideoElement, caja = $('fx');
+  const fin = () => { clearTimeout(fxT); caja.classList.remove('show'); v.pause(); };
+  if (!f || pos() < 0) { MUS.fxParar(); fin(); return; }
+  MUS.fx(f, pos()).catch(e => console.error('efecto:', e)).finally(() => {
+    const p = pos(); if (p < 0 || S!.fx.seq !== e.seq) return;
+    clearTimeout(fxT); fxT = setTimeout(fin, (f.dur - p) * 1000);
+    if (!f.video) { fin(); return; }
+    if (!v.src.endsWith(f.video)) v.src = f.video;
+    v.currentTime = p; v.play().catch(() => {}); caja.classList.add('show');
+  });
+}
 function musApply() { if (!S) return; try { MUS.apply(S!.music, Date.now() - clockSkew); } catch (e) { console.error('música:', e); } }
 let musLast = '', musLastAt = 0;
 // Errores del overlay: se informan al panel (indicador de OBS y Sistema → Conexión), así el operador se entera al tiro.
@@ -96,7 +112,7 @@ addEventListener('unhandledrejection', e => anotarFallo(e.reason));
 function musReport(force?: boolean) {   // informa al panel si el audio está sonando de verdad (solo el overlay de OBS, no la vista previa)
   if (!conn || PREVIEW) return;
   const st: { [k: string]: any; med?: InformeMedios } = { state: MUS.status.state, ctx: MUS.ctxState, track: MUS.trackId, err: MUS.status.err, pos: +MUS.position().toFixed(1), ready: MUS.ready, total: MUS_TRACKS.length,
-    seq: MUS.seq, shift: MUS.shift, loadMs: MUS.status.loadMs, rtt: conn.rtt(), br: conn.brokers().map(b => b.connected ? 1 : 0) };
+    seq: MUS.seq, shift: MUS.shift, loadMs: MUS.status.loadMs, fx: MUS.fxId, rtt: conn.rtt(), br: conn.brokers().map(b => b.connected ? 1 : 0) };
   const all = TND_mediaAll(), miss = TND_vidMiss();
   st.med = { musOk: MUS.rawIds, musDec: MUS.decIds, vidOk: all.length - miss.length, vidTot: all.length, vidMiss: miss,
     lastVid: TND_MEDIA.last, disk: SWINFO.mb, ver: SWINFO.ver, sw: SWOK,
@@ -104,7 +120,7 @@ function musReport(force?: boolean) {   // informa al panel si el audio está so
   if (FALLO) st.fallo = FALLO;
   if (st.state === 'playing' && st.ctx !== 'running') st.state = 'blocked';
   if (st.state === 'blocked' && st.ctx === 'running') st.state = 'playing';
-  const key = st.state + st.ctx + st.track + st.err + st.ready + st.seq + JSON.stringify(st.shift) + st.br.join('') + '|' + st.med.musDec.join() + st.med.vidOk + st.med.cuts + st.med.disk + JSON.stringify(st.med.lastVid) + (FALLO ? FALLO.at : '');
+  const key = st.fx + st.state + st.ctx + st.track + st.err + st.ready + st.seq + JSON.stringify(st.shift) + st.br.join('') + '|' + st.med.musDec.join() + st.med.vidOk + st.med.cuts + st.med.disk + JSON.stringify(st.med.lastVid) + (FALLO ? FALLO.at : '');
   if (force || key !== musLast || Date.now() - musLastAt > 3000) { musLast = key; musLastAt = Date.now(); conn.publishMusicSt(st); }
 }
 function musTick() {

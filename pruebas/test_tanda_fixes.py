@@ -21,7 +21,7 @@ async def main():
         cp = await A.new_page(); cp.on('pageerror', lambda e: ERRS.append('CP ' + str(e)))
         await cp.goto(U + '/control.html?sala=tfx01&tdlegacy&debug'); await cp.wait_for_timeout(3500)
         W = cp.wait_for_timeout; OV = ov.evaluate
-        await ov.wait_for_function('MUS.ready === 6', timeout=30000)
+        await ov.wait_for_function('MUS.ready === 7', timeout=30000)
 
         # ── 1. música: avanzar / retroceder bloques no la corta ──
         await cp.click('[data-tdprof="ent"]'); await cp.click('[data-tdmode="manual"]'); await W(300)

@@ -32,3 +32,5 @@
 <Tanda />
 <Cortina />
 <AhoraSuena />
+<!-- efecto de la botonera con video (arriba de todo; el audio lo toca el motor de música) -->
+<div id="fx"><video id="fxv" muted playsinline preload="auto"></video></div>

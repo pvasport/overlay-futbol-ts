@@ -9,6 +9,7 @@ import Goles from './secciones/Goles.svelte';
 import Penales from './secciones/Penales.svelte';
 import Campeon from './secciones/Campeon.svelte';
 import Musica from './secciones/Musica.svelte';
+import Efectos from './secciones/Efectos.svelte';
 import BibLogos from './secciones/BibLogos.svelte';
 import BibLogosTorneos from './secciones/BibLogosTorneos.svelte';
 import BibDatos from './secciones/BibDatos.svelte';
@@ -63,6 +64,9 @@ export const PESTANAS: DefPestana[] = [
   ] },
   { clave: 'musica', etiqueta: '🎵 Música', aire: 'Música sonando', secciones: [
     { clave: 'musica', titulo: 'Música de fondo', clase: 'wide', componente: Musica },
+  ] },
+  { clave: 'fx', etiqueta: '🎆 Efectos', aire: 'Efecto sonando', secciones: [
+    { clave: 'efectos', titulo: 'Botonera de efectos', clase: 'wide', componente: Efectos },
   ] },
   { clave: 'bib', etiqueta: '📚 Recursos', secciones: [
     { clave: 'biblogos', titulo: 'Logos de equipos', clase: 'wide', componente: BibLogos },

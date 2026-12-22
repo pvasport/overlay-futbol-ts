@@ -1,0 +1,52 @@
+<!-- Sección "Botonera de efectos": un toque y el efecto suena (y, si tiene, se ve) en el overlay de OBS,
+     por encima de la música y la tanda, sin cortarlas. El estado solo guarda QUÉ efecto y DESDE CUÁNDO. -->
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { estado, cambiar, panel } from '../panel/contexto.svelte';
+  import { motorMusica } from '../panel/motor-musica';
+  const S = $derived(estado());
+  const ahora = () => panel()?.ahora() ?? Date.now();
+  let tic = $state(0);
+  onMount(() => { const iv = setInterval(() => tic++, 200); return () => clearInterval(iv); });
+
+  const fx = $derived(S?.fx);
+  const pos = $derived.by(() => { void tic; return fxPos(fx, ahora()); });
+  const actual = $derived(pos >= 0 && fx ? fxDe(fx.id) : undefined);
+
+  function tocar(id: string): void { cambiar((S, c) => { S.fx = { id, seq: ((S.fx && S.fx.seq) || 0) + 1, at: c.ahora() }; }); }
+  const detener = (): void => tocar('');
+
+  // la copia local del panel sigue cada toque (suena solo con "Escuchar aquí"; si no, alimenta el medidor de respaldo)
+  let visto = -1;
+  $effect(() => {
+    const e = fx; if (!e || e.seq === visto) return;
+    const nuevo = visto >= 0; visto = e.seq; if (!nuevo) return;   // al abrir el panel no repite el último efecto
+    try { const E = motorMusica(), f = fxDe(e.id), p = fxPos(e, ahora()); if (f && p >= 0) E.fx(f, p).catch(() => {}); else E.fxParar(); } catch { /* sin audio */ }
+  });
+
+  // punto rojo de la pestaña y estado de OBS
+  $effect(() => { document.querySelector('.tabs [data-tab="fx"]')?.classList.toggle('air', !!actual); });
+  const obs = $derived.by(() => {
+    void tic; const c = panel(); if (!c) return { txt: '', cls: '' };
+    const all = Object.values(c.conexion().obs || {}).filter(x => Date.now() - x.at < 8000).map(x => x.st);
+    if (!all.length) return { txt: '⚪ Sin noticias del overlay de OBS: ábrelo para que suenen los efectos', cls: 'w' };
+    const suena = all.find(x => x.fx);
+    if (suena) return { txt: '🔊 Sonando en OBS: ' + (fxDe(suena.fx)?.name || suena.fx), cls: 'ok' };
+    return actual ? { txt: '⏳ Enviando a OBS…', cls: '' } : { txt: '✔ Overlay de OBS listo', cls: '' };
+  });
+</script>
+
+<div id="fxk">
+  <div id="fxObs" class="fxobs {obs.cls}">{obs.txt}</div>
+  <div class="fxgrid">
+    {#each FX_LISTA as f (f.id)}
+      {@const on = actual?.id === f.id}
+      <button class="fxb" class:on data-fx={f.id} onclick={() => tocar(f.id)} title="Toca para que suene en OBS (otro toque lo reinicia)">
+        <span class="ic">{f.ic}</span><b>{f.name}</b><small>{f.video ? '🎬 video + audio' : '🔊 audio'} · {f.dur} s</small>
+        <i style:width={on ? Math.min(100, pos / f.dur * 100) + '%' : '0'}></i>
+      </button>
+    {/each}
+  </div>
+  <div class="row"><button id="fxStop" class="warn" disabled={!actual} onclick={detener}>■ Detener{actual ? ' · ' + actual.name + ' ' + Math.ceil(actual.dur - pos) + ' s' : ''}</button></div>
+  <div class="hint">Los efectos salen por el overlay de OBS <b>encima de la música y la tanda, sin cortarlas</b>, con su propio volumen. El medidor de Música también los muestra.</div>
+</div>

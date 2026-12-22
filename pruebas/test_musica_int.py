@@ -32,13 +32,13 @@ async def main():
         # --- pestaña
         tabs = await cp.eval_on_selector_all('.tabs [data-tab]', 'e=>e.map(x=>x.textContent.trim())')
         ok('Pestaña', 'Existe la pestaña 🎵 Música junto a las demás', any('Música' in t for t in tabs), tabs)
-        ok('Pestaña', 'Muestra 3 perfiles y 6 temas', await cp.locator('#muk .mugrp').count() == 3 and await cp.locator('#muk .mut').count() == 6)
-        await ov.wait_for_function('MUS.ready === 6', timeout=30000)
-        ok('Siempre listo', 'El overlay descarga los 6 temas por adelantado', await OV('MUS.ready') == 6)
+        ok('Pestaña', 'Muestra 3 perfiles y 7 temas (con el himno)', await cp.locator('#muk .mugrp').count() == 3 and await cp.locator('#muk .mut').count() == 7)
+        await ov.wait_for_function('MUS.ready === 7', timeout=30000)
+        ok('Siempre listo', 'El overlay descarga los 7 temas por adelantado', await OV('MUS.ready') == 7)
         ok('Siempre listo', 'El audio de OBS queda encendido sin esperar la primera orden', await OV('MUS.ctxState') == 'running', await OV('MUS.ctxState'))
         await W(4500)
         ok('Estado OBS', 'El panel detecta el overlay de OBS conectado', 'conectado' in (await st()), await st())
-        ok('Estado OBS', 'El panel muestra que los 6 temas están listos en OBS', '6/6 temas listos' in (await st()), await st())
+        ok('Estado OBS', 'El panel muestra que los 7 temas están listos en OBS', '7/7 temas listos' in (await st()), await st())
         # --- reproducir
         await cp.click('#muPlay'); await ov.wait_for_function('MUS.playing', timeout=20000); await W(2500)
         r = await OV('MUS.rms()')

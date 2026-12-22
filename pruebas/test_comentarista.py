@@ -23,7 +23,7 @@ async def main():
         cp=await A.new_page(); cp.on('pageerror',lambda e:ERRS.append('CP '+str(e))); await cp.goto(U+'/control.html?sala=cm01&debug'); await cp.wait_for_timeout(3000)
         E=cp.evaluate; W=cp.wait_for_timeout
         tabs=await cp.eval_on_selector_all('.tabs [data-tab]','es=>es.map(e=>e.textContent.trim())')
-        ok('Pestañas: Pre-Live, OnLive, Comentarista, Tanda, Música, Recursos, Sistema', tabs==['📋 Pre-Live','🔴 OnLive','🎙 Comentarista','📺 Tanda','🎵 Música','📚 Recursos','⚙️ Sistema'], tabs)
+        ok('Pestañas: Pre-Live, OnLive, Comentarista, Tanda, Música, Efectos, Recursos, Sistema', tabs==['📋 Pre-Live','🔴 OnLive','🎙 Comentarista','📺 Tanda','🎵 Música','🎆 Efectos','📚 Recursos','⚙️ Sistema'], tabs)
         # Formación: local 4-3-3 con 2 suplentes, visita 4-4-2 con 1
         await E(f"""(()=>{{const S=__S(); S.team1.name='HURACÁN'; S.team1.formation='4-3-3'; S.team1.xi={json.dumps(xi('4-3-3'))};
           S.team1.subs=[{{num:'12',name:'SUPLENTE DOCE'}},{{num:'13',name:'SUPLENTE TRECE'}}]; S.team1.roster='12 SUPLENTE DOCE - Defensa\\n13 SUPLENTE TRECE - Delantero';

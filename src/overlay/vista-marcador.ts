@@ -12,6 +12,7 @@ function render(fresh?: boolean) {
     const e = S!.cardEv; if (!(fresh && P && e && e.id && e.id !== (P.cardEv || { id: 0 }).id)) return;
     if (e.p && e.p.name && e.type !== 'yellow') playExp(e); else if (S!.show.bug) playCard(e);
   });
+  safe(() => { const e = S!.fx; if (fresh && P && e && e.seq !== (P.fx || { seq: 0 }).seq) playFx(e); });   // botonera de efectos
   safe(() => { const e = S!.subEv; if (fresh && P && e && e.id && e.id !== (P.subEv || { id: 0 }).id && e.o && e.i) playSub(e); });
   safe(paintLogos);
   // 2. cada parte se dibuja por separado

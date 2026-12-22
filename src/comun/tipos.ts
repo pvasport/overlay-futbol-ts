@@ -134,6 +134,8 @@ interface Estado {
   /** Último cambio de jugador (Comentarista): sale o, entra i. El overlay lo muestra 10 s. */
   subEv: { team: number; o: Puesto; i: Puesto; id: number };
   music: Musica; tanda: TandaAlAire; pens: Penales;
+  /** Efecto de la botonera (FX_LISTA): seq cambia en cada toque, at = cuándo (reloj corregido); id '' = detener. */
+  fx: { id: string; seq: number; at: number };
   // sistema
   sys: { purge: number };
   // biblioteca de recursos (Etapa 7) — los datos livianos viajan con el estado

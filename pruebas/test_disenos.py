@@ -143,7 +143,7 @@ async def main():
         ok('Celular: con la tanda y su música al aire, el panel no descarga ni decodifica audio', await SM('!!(S.tanda && S.tanda.on) && !!S.music.on') and await cm.evaluate(AUD) == [0, 0, 0], await cm.evaluate(AUD))
         ok('Celular: las vistas previas parten ocultas (sin cargar el overlay)', await cm.evaluate("[...document.querySelectorAll('#pvf, #pvf2')].every(f => !f.getAttribute('src'))") and await cm.locator('#pvBox1.off').count() == 1)
         await cm.evaluate("PVA_UI.estado.tab='musica'; PVA_UI.guardar()"); await cm.wait_for_timeout(500)
-        ok('Celular: el medidor explica que está apagado para ahorrar memoria', 'Escuchar aquí' in await cm.inner_text('#muMeterSt'))
+        mst = await cm.inner_text('#muMeterSt'); ok('Celular: el medidor muestra el nivel real de OBS (o avisa que no llega), sin depender de "Escuchar aquí"', 'OBS' in mst, mst)
         await cm.check('#muMon'); await cm.wait_for_timeout(4000)
         ok('Celular: "Escuchar aquí" enciende la copia del audio (descarga el tema que suena)', (await cm.evaluate(AUD))[1] >= 1 and await cm.evaluate('MUE.muted') is False, await cm.evaluate(AUD))
         await cm.uncheck('#muMon'); await cm.wait_for_timeout(500)

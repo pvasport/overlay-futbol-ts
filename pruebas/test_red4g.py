@@ -62,7 +62,7 @@ async def main():
         ov3 = await D.new_page(); await ov3.goto(U + '/overlay.html?sala=red01'); await ov3.wait_for_timeout(1200)
         ok('Al cerrar el panel se guarda el estado completo enseguida', await ov3.inner_text('#s2') == '4', await ov3.inner_text('#s2'))
         # ---- audio y video juntos ----
-        await ov.wait_for_function("MUS.ready === 6", timeout=60000)
+        await ov.wait_for_function("MUS.ready === 7", timeout=60000)
         await cp.click('.tabs [data-tab="tanda"]') if await cp.locator('.tabs [data-tab="tanda"]').count() else None
         await cp.click('#tdPw'); await ov.wait_for_timeout(3500)
         st = await ov.evaluate("({tanda: !document.getElementById('tanda').classList.contains('off'), mus: MUS.status.state, playing: MUS.playing})")

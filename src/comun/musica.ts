@@ -9,6 +9,7 @@ interface TemaMusica { id: IdTema; prof: PerfilTanda; ic: string; name: string; 
 const MUS_TRACKS: readonly TemaMusica[] = [
   { id: 'ini1', prof: 'ini', ic: '🏟️', name: 'Epic Sport', by: 'Tunetank', desc: 'Épico orquestal', file: 'musica/epic-sport.mp3', ls: 45.9523, le: 135.4068, dur: 149.4988 },
   { id: 'ini2', prof: 'ini', ic: '🎺', name: 'Sport Motivational', by: 'The_Mountain', desc: 'Orquestal motivador', file: 'musica/sport-motivational.mp3', ls: 10.24, le: 100.24, dur: 111.4645 },
+  { id: 'ini3', prof: 'ini', ic: '🇨🇱', name: 'Himno del Campeonato Nacional', by: 'ANFP', desc: 'Himno oficial (derechos de la ANFP)', file: 'musica/himno-campeonato-nacional.mp3', ls: 0.5, le: 96.0, dur: 96.5486 },
   { id: 'ent1', prof: 'ent', ic: '⚡', name: 'Energetic Action Sport', by: 'AlexGrohl', desc: 'Rock de acción', file: 'musica/energetic-action-sport.mp3', ls: 24.0327, le: 91.2327, dur: 106.24 },
   { id: 'ent2', prof: 'ent', ic: '🎸', name: 'Action Rock', by: 'The_Mountain', desc: 'Hard rock', file: 'musica/action-rock.mp3', ls: 21.4785, le: 107.7706, dur: 124.7608 },
   { id: 'fin1', prof: 'fin', ic: '🏆', name: 'Winner Champions Victory', by: 'MFCC', desc: 'Triunfal alegre', file: 'musica/winner-champions-victory.mp3', ls: 25.1008, le: 110.9955, dur: 121.7045 },
@@ -57,6 +58,20 @@ function musTandaLevel(m: Musica | undefined, S: Estado | null | undefined, T: T
   return Math.max(0, Math.min(1, left / F));
 }
 
+// ===================== Efectos de la botonera =====================
+// Suenan en OBS por encima de la música y la tanda, con su propio volumen (no los bajan "Bajar para hablar" ni la tanda).
+// video (opcional): se ve a pantalla completa en el overlay a la par del audio, durante los mismos "dur" segundos.
+interface Efecto { id: string; ic: string; name: string; audio: Url; video?: Url; dur: number }
+const FX_LISTA: readonly Efecto[] = [
+  { id: 'piro', ic: '🎆', name: 'Pirotecnia', audio: 'efectos/pirotecnia.mp3', dur: 10 },
+];
+const fxDe = (id: string): Efecto | undefined => FX_LISTA.find(f => f.id === id);
+/** Segundos que lleva el efecto pedido (o -1 si no hay ninguno sonando a esta hora). */
+function fxPos(e: Partial<Estado['fx']> | undefined, now: number): number {
+  const f = e && e.id ? fxDe(e.id) : undefined; if (!f) return -1;
+  const p = (now - (e!.at || 0)) / 1000; return p >= 0 && p < f.dur ? p : -1;
+}
+
 // ===================== Motor de audio (solo en el overlay) =====================
 interface OpcionesMotor {
   visual?: boolean;          // no reproduce ni descarga audio (vista previa del panel): solo informa qué debería sonar
@@ -79,6 +94,8 @@ class MotorMusica {
   private ctx: AudioContext | null = null;
   private oyeToque = false;
   private master!: GainNode; private duckG!: GainNode; private tandaG!: GainNode; private outG!: GainNode;
+  private fxG: GainNode | null = null; private fxSon: { id: string; s: AudioBufferSourceNode; g: GainNode } | null = null; private fxGen = 0;
+  private readonly fxBufs = new Map<string, Promise<AudioBuffer>>();
   private an: AnalyserNode | null = null; private anL: AnalyserNode | null = null; private anR: AnalyserNode | null = null;
   private live: Sonando | null = null;
   private cfg: Musica = MUS_DEF();
@@ -117,6 +134,7 @@ class MotorMusica {
     // medidor estéreo (después del volumen y de "Bajar para hablar", antes del silencio de monitoreo)
     const sp = ctx.createChannelSplitter(2); this.anL = ctx.createAnalyser(); this.anR = ctx.createAnalyser(); this.anL.fftSize = this.anR.fftSize = 2048;
     this.master.connect(sp); sp.connect(this.anL, 0); sp.connect(this.anR, 1);
+    const fxG = this.fxG = ctx.createGain(); fxG.connect(this.outG); fxG.connect(sp);   // efectos: su propio volumen; el medidor los incluye
     if (!this.oyeToque) {   // un toque despierta el audio (iPhone solo acepta touchend o click como gesto)
       this.oyeToque = true; const wake = () => { const c = this.ctx; if (c && dormido(c)) c.resume().catch(() => {}); };
       for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, wake, { passive: true });
@@ -271,7 +289,8 @@ class MotorMusica {
     this.gen++; clearTimeout(this.preT);
     if (this.live) { try { this.live.s.onended = null; this.live.s.stop(); } catch (e) { /* ya detenido */ } this.live = null; }
     this.bufs.clear(); this.loopBufs.clear(); this.raw.clear(); this.loading.clear(); this.rawLoading.clear();
-    const ctx = this.ctx; this.ctx = null; this.an = this.anL = this.anR = null;
+    this.fxBufs.clear(); this.fxSon = null; this.fxGen++;
+    const ctx = this.ctx; this.ctx = null; this.an = this.anL = this.anR = this.fxG = null;
     if (ctx) ctx.close().catch(() => {});
     this.status.state = 'idle';
   }
@@ -316,10 +335,40 @@ class MotorMusica {
     if (this.o.visual || !this.ctx) return;
     this.gen++; const c = this.ctx;
     if (this.live) { try { this.live.s.onended = null; } catch { /* */ } this.live = null; }
-    this.bufs.clear(); this.loopBufs.clear(); this.loading.clear(); this.ctx = null; this.an = this.anL = this.anR = null;
+    this.bufs.clear(); this.loopBufs.clear(); this.loading.clear(); this.fxBufs.clear(); this.fxSon = null; this.ctx = null; this.an = this.anL = this.anR = this.fxG = null;
     c.close().catch(() => {}); this.status.state = 'idle';
     void this.apply(this.cfg, this.ahora());
   }
+  /** Deja el efecto descargado y listo (una sola vez). */
+  fxCargar(f: Efecto): Promise<AudioBuffer> {
+    let pr = this.fxBufs.get(f.id);
+    if (!pr) {
+      pr = fetch(f.audio).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(ab => this.audio().decodeAudioData(ab));
+      this.fxBufs.set(f.id, pr); pr.catch(() => this.fxBufs.delete(f.id));
+    }
+    return pr;
+  }
+  /** Toca el efecto desde "off" segundos (así entra a la par con el video y con lo que muestra el panel). Reemplaza al anterior. */
+  async fx(f: Efecto, off: number): Promise<void> {
+    this.fxParar(0.08); if (this.o.visual) return;
+    const my = ++this.fxGen, b = await this.fxCargar(f), ctx = this.ctx!;
+    if (my !== this.fxGen || !this.fxG) return;   // llegó otra orden mientras cargaba
+    if (dormido(ctx)) ctx.resume().catch(() => {});
+    const o = Math.max(0, off); if (o >= b.duration - 0.05) return;
+    const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.connect(g); g.connect(this.fxG);
+    s.start(ctx.currentTime, o); const son = this.fxSon = { id: f.id, s, g };
+    s.onended = () => { if (this.fxSon === son) { this.fxSon = null; this.avisar(); } };
+    this.avisar();
+  }
+  /** Corta el efecto con un desvanecido corto. */
+  fxParar(sec = 0.3): void {
+    this.fxGen++; const f = this.fxSon, ctx = this.ctx; if (!f || !ctx) return;
+    this.fxSon = null; const n = ctx.currentTime;
+    f.g.gain.setValueAtTime(f.g.gain.value, n); f.g.gain.linearRampToValueAtTime(0, n + sec);
+    try { f.s.stop(n + sec + 0.02); } catch { /* ya detenido */ }
+    this.avisar();
+  }
+  get fxId(): string { return this.fxSon ? this.fxSon.id : ''; }
   get ctxState(): AudioContextState | 'none' { return this.ctx ? this.ctx.state : 'none'; }
   get playing() { return this.o.visual ? !!(this.cfg.on && !musPos(this.cfg, this.ahora()).ended) : !!this.live; }
   get trackId() { return this.o.visual ? (this.cfg.on ? this.cfg.track : null) : this.live ? this.live.t.id : null; }

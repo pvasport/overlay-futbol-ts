@@ -375,3 +375,8 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 ## Medidor real de OBS y vuelta del audio en iPhone (20261221-04)
 - El overlay manda el pico de cada canal 4 veces por segundo mientras suena (mensaje corto en /musicst con lv); el medidor del panel lo usa en cualquier equipo ("📡 Nivel real de OBS"); si no llega, usa la copia local.
 - Audio dormido = "suspended" o "interrupted" (iOS); un toque (touchend/click) lo despierta. Al volver al navegador tras más de 1,5 s fuera, el panel crea un audio nuevo que entra donde va OBS (MP3 guardados).
+
+## Botonera de efectos e himno (20261222-01)
+- Pestaña 🎆 Efectos (FX_LISTA en musica.ts): S.fx = {id, seq, at}. El overlay toca el audio con el motor de música (ganancia propia fxG, entra al medidor) y, si el efecto tiene video, lo muestra a pantalla completa (#fx, z-index 30) a la par y durante la misma duración. Solo eventos "fresh": al reconectar no se repite. Primer efecto: Pirotecnia (10 s, pico limitado).
+- Himno del Campeonato Nacional (ini3, Comienzo): silencio inicial recortado y volumen igualado. Derechos de la ANFP (aviso en la sección).
+- Peso del panel al 99%: lo siguiente que crezca necesita cargar secciones aparte o subir el máximo.
