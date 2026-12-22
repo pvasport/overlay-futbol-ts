@@ -71,9 +71,13 @@ interface Sonando { t: TemaMusica; s: AudioBufferSourceNode; g: GainNode; when: 
 interface EstadoMotor { state: 'idle' | 'loading' | 'playing' | 'blocked' | 'error'; err: string; loadMs?: number }
 interface Corrimiento { seq: number; s: number; at: number }
 
+/** Audio dormido por el navegador: "suspended" o, en iPhone al salir de Safari, "interrupted". */
+const dormido = (c: BaseAudioContext): boolean => c.state !== 'running' && c.state !== 'closed';
+
 class MotorMusica {
   private readonly o: Required<Pick<OpcionesMotor, 'visual' | 'muted'>> & OpcionesMotor;
   private ctx: AudioContext | null = null;
+  private oyeToque = false;
   private master!: GainNode; private duckG!: GainNode; private tandaG!: GainNode; private outG!: GainNode;
   private an: AnalyserNode | null = null; private anL: AnalyserNode | null = null; private anR: AnalyserNode | null = null;
   private live: Sonando | null = null;
@@ -113,8 +117,10 @@ class MotorMusica {
     // medidor estéreo (después del volumen y de "Bajar para hablar", antes del silencio de monitoreo)
     const sp = ctx.createChannelSplitter(2); this.anL = ctx.createAnalyser(); this.anR = ctx.createAnalyser(); this.anL.fftSize = this.anR.fftSize = 2048;
     this.master.connect(sp); sp.connect(this.anL, 0); sp.connect(this.anR, 1);
-    const wake = () => { if (ctx.state === 'suspended') ctx.resume(); };
-    addEventListener('pointerdown', wake); addEventListener('keydown', wake);
+    if (!this.oyeToque) {   // un toque despierta el audio (iPhone solo acepta touchend o click como gesto)
+      this.oyeToque = true; const wake = () => { const c = this.ctx; if (c && dormido(c)) c.resume().catch(() => {}); };
+      for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, wake, { passive: true });
+    }
     // si el navegador tenía el sonido bloqueado y se desbloquea, se vuelve a alinear con el momento correcto
     ctx.addEventListener('statechange', () => {
       this.avisar();
@@ -244,7 +250,7 @@ class MotorMusica {
     catch (e) { if (my === this.gen) { this.status.state = 'error'; this.status.err = String((e as Error).message || e); this.avisar(); } return; }
     const c = this.cfg, ctx = this.ctx!;
     if (my !== this.gen || !c.on || c.seq !== this.want) return;   // llegó otra orden mientras cargaba
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});      // sin esperar: si está bloqueado, sigue al desbloquearse
+    if (dormido(ctx)) ctx.resume().catch(() => {});      // sin esperar: si está bloqueado, sigue al desbloquearse
     const P2 = musPos(c, this.ahora());
     if (P2.ended) return;
     const old = this.live;
@@ -282,8 +288,8 @@ class MotorMusica {
   /** Audio siempre despierto: el motor se enciende al abrir el overlay y se reactiva si se suspende. */
   warm() {
     if (this.o.visual) return;
-    const ctx = this.audio(); if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-    setInterval(() => { if (ctx.state === 'suspended') ctx.resume().catch(() => {}); }, 5000);
+    this.despertar();
+    setInterval(() => this.despertar(), 5000);
   }
   get shift() { return this._shift; }
   get seq() { return this.live ? this.live.seq : null; }
@@ -303,7 +309,17 @@ class MotorMusica {
   setMuted(v: boolean) { this.o.muted = !!v; const ctx = this.ctx; if (this.outG && ctx) this.outG.gain.setTargetAtTime(v ? 0 : 1, ctx.currentTime, 0.03); }
   get muted() { return this.o.muted; }
   /** Reactiva el audio si el navegador lo suspendió (iPhone al bloquear la pantalla o cambiar de app). */
-  despertar() { const c = this.ctx; if (c && c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {}); }
+  despertar() { const c = this.o.visual ? null : this.ctx || this.audio(); if (c && dormido(c)) c.resume().catch(() => {}); }
+  /** Audio nuevo, al volver al navegador después de salir (iPhone puede dejar el anterior mudo aunque diga "running"):
+   *  conserva los MP3 descargados y vuelve a sonar donde va el tema, sin detener ni volver a Reproducir. */
+  renovar(): void {
+    if (this.o.visual || !this.ctx) return;
+    this.gen++; const c = this.ctx;
+    if (this.live) { try { this.live.s.onended = null; } catch { /* */ } this.live = null; }
+    this.bufs.clear(); this.loopBufs.clear(); this.loading.clear(); this.ctx = null; this.an = this.anL = this.anR = null;
+    c.close().catch(() => {}); this.status.state = 'idle';
+    void this.apply(this.cfg, this.ahora());
+  }
   get ctxState(): AudioContextState | 'none' { return this.ctx ? this.ctx.state : 'none'; }
   get playing() { return this.o.visual ? !!(this.cfg.on && !musPos(this.cfg, this.ahora()).ended) : !!this.live; }
   get trackId() { return this.o.visual ? (this.cfg.on ? this.cfg.track : null) : this.live ? this.live.t.id : null; }

@@ -54,7 +54,16 @@ export function monitoreoFondo(on: boolean): void {
     if (on) temaEnPantalla(); else { m.metadata = null; m.playbackState = 'none'; }
   } catch { /* navegador sin soporte completo */ }
 }
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden || !ui.muMon || !motor) return;
-  const c = panel(); motor.despertar(); if (c) motor.apply(c.S.music || MUS_DEF(), c.ahora()); temaEnPantalla();
-});
+// Al salir de Safari (otra app) iPhone deja el audio "interrumpido" o mudo aunque diga "running": al volver
+// se crea uno nuevo que entra donde va OBS (los MP3 quedan guardados). Una vuelta rápida solo lo despierta.
+let ocultoDesde = 0;
+const alVolver = (): void => {
+  if (document.hidden) { ocultoDesde = Date.now(); return; }
+  const fuera = ocultoDesde ? Date.now() - ocultoDesde : 0; ocultoDesde = 0;
+  if (!ui.muMon || !motor) return;
+  const c = panel(); if (c) motor.apply(c.S.music || MUS_DEF(), c.ahora());
+  if (fuera > 1500) motor.renovar(); else motor.despertar();
+  monitoreoFondo(true);
+};
+document.addEventListener('visibilitychange', alVolver);
+addEventListener('pageshow', e => { if ((e as PageTransitionEvent).persisted) { ocultoDesde = ocultoDesde || 1; alVolver(); } });

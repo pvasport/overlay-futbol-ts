@@ -371,3 +371,7 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 
 ## Favicon PVA SPORT (20261221-03)
 - favicon.png (64) y apple-touch-icon.png (180): logo PVA blanco sobre fondo azul oscuro, declarados en panel, overlay e inicio. Antes no había ícono y el navegador mostraba el de tranquevergara.cl.
+
+## Medidor real de OBS y vuelta del audio en iPhone (20261221-04)
+- El overlay manda el pico de cada canal 4 veces por segundo mientras suena (mensaje corto en /musicst con lv); el medidor del panel lo usa en cualquier equipo ("📡 Nivel real de OBS"); si no llega, usa la copia local.
+- Audio dormido = "suspended" o "interrupted" (iOS); un toque (touchend/click) lo despierta. Al volver al navegador tras más de 1,5 s fuera, el panel crea un audio nuevo que entra donde va OBS (MP3 guardados).

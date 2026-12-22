@@ -119,6 +119,18 @@ function musTick() {
   if (show) { const d = MUS.levels(), bars = $('npEq').children, t = Date.now() / 160; for (let i = 0; i < bars.length; i++) (bars[i] as HTMLElement).style.height = (10 + (d ? d[1 + i * 3] / 255 : PREVIEW ? .35 + .3 * Math.sin(t + i * 1.7) : 0) * 50) + 'px'; }
   if (m.on && P.ended && MUS.playing) musApply();   // modo completo: terminó el tema
   musReport(false);
+  musNivel();
+}
+// nivel real de lo que suena, para el medidor del panel: el pico de cada canal, 4 veces por segundo mientras hay música
+// (un mensaje corto aparte del informe; al callar manda un último -99 para que el medidor baje)
+let LV = [-99, -99], lvAt = 0, lvOn = false;
+function musNivel() {
+  if (!conn || PREVIEW) return;
+  const mt = MUS.meter(), now = Date.now(), on = MUS.playing && MUS.ctxState === 'running';
+  for (let k = 0; k < 2; k++) LV[k] = Math.max(LV[k], mt[k].peak);
+  if (now - lvAt < 240) return;
+  if (on || lvOn) conn.publishMusicSt({ lv: on ? LV.map(v => Math.max(-99, Math.round(v * 10) / 10)) : [-99, -99] });
+  lvOn = on; lvAt = now; LV = [-99, -99];
 }
 setInterval(() => { try { musTick(); } catch (e) { console.error('música:', e); } }, 120);
 addEventListener('pagehide', () => { if (conn && !PREVIEW) conn.publishMusicSt({ state: 'gone' }); });   // al cerrar/recargar avisa al panel

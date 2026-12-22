@@ -114,7 +114,8 @@
     if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const g = cv.getContext('2d')!; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const t = performance.now(), dt = Math.min(0.1, (t - MTR.last) / 1000); MTR.last = t;
-    const live = E.meter(), m = musicaDe(c.S), on = m.on && !musPos(m, c.ahora()).ended;
+    const nv = c.musica().nivel, m = musicaDe(c.S), on = m.on && !musPos(m, c.ahora()).ended;
+    const live = nv ? nv.map(peak => ({ peak })) : E.meter();   // lo que sale de OBS; si no llega, la copia local del panel
     const x = (d: number) => Math.max(0, Math.min(1, (d - M_MIN) / -M_MIN)) * W;
     const xY = x(-20), xR = x(-9), barH = 9;
     for (let k = 0; k < 2; k++) {
@@ -139,7 +140,7 @@
     const top = Math.max(MTR.hold[0], MTR.hold[1]);
     db = top > M_MIN ? top.toFixed(1) + ' dB' : '-inf dB';
     dbCls = top >= -0.5 ? 'clip' : top >= -9 ? 'r' : top >= -20 ? 'y' : '';
-    medidorSt = !on ? '' : medidorApagado() ? '📱 Medidor apagado en el celular (ahorra memoria): activa "Escuchar aquí" para verlo' : E.ctxState !== 'running' ? '⚠ Haz clic en cualquier parte del panel para activar el medidor' : E.playing ? '' : '⏳ cargando…';
+    medidorSt = !on ? '' : nv ? '📡 Nivel real de OBS' : medidorApagado() ? '⚠ Sin nivel de OBS: revisa que el overlay esté abierto' : E.ctxState !== 'running' ? '⚠ Sin nivel de OBS · toca el panel para ver la copia local' : E.playing ? '⚠ Sin nivel de OBS · copia local del panel' : '⏳ cargando…';
   }
   onMount(() => {
     const iv = setInterval(vigilar, 250);

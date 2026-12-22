@@ -4,9 +4,11 @@
 // El panel solo guarda en el estado qué suena y desde cuándo; el overlay de OBS reproduce.
 const muM = () => { if (!S.music) S.music = MUS_DEF(); return S.music; };
 var MST: Record<string, { st: any; at: number }> = {};   // último informe de cada overlay de OBS conectado (var: el panel puede pintarse antes de llegar aquí)
+var MLV: { lv: number[]; at: number } | null = null;   // nivel de audio que informa el overlay de OBS (4 veces por segundo mientras suena)
 var MUP: Record<number, number> = {}, MUSHIFT: Record<number, number> = {}, MUORD = '';   // hora en que se presionó cada orden · corrimientos ya aplicados · última confirmación
 function muOnSt(st: any, from: string) {   // (el estado de música lo arma el overlay: forma libre)
   if (!st) return;
+  if (Array.isArray(st.lv)) { if (st.lv.length === 2 && st.lv.every((v: unknown) => typeof v === 'number' && isFinite(v))) MLV = { lv: st.lv.map((v: number) => Math.max(-99, Math.min(6, v))), at: Date.now() }; return; }
   if (st.state === 'gone') delete MST[from || '?']; else MST[from || '?'] = { st, at: Date.now() };
   const m = muM();
   // OBS tardó en partir pero entró desde el inicio: se corre la barra del panel para seguir sincronizados
