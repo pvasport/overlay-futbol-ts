@@ -2,7 +2,7 @@
 // Constantes: valores que nunca cambian mientras corre la aplicación.
 // =====================================================================================
 
-const STATE_VERSION = '20261222-01';   // debe coincidir con ?v= en control.html y overlay.html
+const STATE_VERSION = '20261222-02';   // debe coincidir con ?v= en control.html y overlay.html
 
 // ---- Servidores MQTT ----
 // Públicos (gratis, abiertos: cualquiera puede escuchar) y uno privado (EMQX Serverless, con usuario y clave).
@@ -88,7 +88,7 @@ const DEFAULT_STATE: Estado = {
   bugShape: 'classic',
   music: { on: false, track: 'ini1', mode: 'loop', seq: 0, at: 0, pos: 0, duck: false, vol: 0.8, np: true, auto: true, fade: 4, ptrack: { ini: 'ini1', ent: 'ent1', fin: 'fin1' }, byTanda: 0 },
   tanda: { on: false, mode: 'manual', cur: '', at: 0, run: 0, prof: 'ent' },
-  fx: { id: '', seq: 0, at: 0 },
+  fx: { id: '', seq: 0, at: 0, vol: 0.8 },
   pensStyle: 'duel',
   pens: { t1: [], t2: [], slots: 5 },
   bib: { datos: {}, videos: [] },

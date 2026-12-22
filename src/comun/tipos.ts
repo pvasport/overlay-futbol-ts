@@ -135,7 +135,7 @@ interface Estado {
   subEv: { team: number; o: Puesto; i: Puesto; id: number };
   music: Musica; tanda: TandaAlAire; pens: Penales;
   /** Efecto de la botonera (FX_LISTA): seq cambia en cada toque, at = cuándo (reloj corregido); id '' = detener. */
-  fx: { id: string; seq: number; at: number };
+  fx: { id: string; seq: number; at: number; vol: number };
   // sistema
   sys: { purge: number };
   // biblioteca de recursos (Etapa 7) — los datos livianos viajan con el estado

@@ -380,3 +380,9 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - Pestaña 🎆 Efectos (FX_LISTA en musica.ts): S.fx = {id, seq, at}. El overlay toca el audio con el motor de música (ganancia propia fxG, entra al medidor) y, si el efecto tiene video, lo muestra a pantalla completa (#fx, z-index 30) a la par y durante la misma duración. Solo eventos "fresh": al reconectar no se repite. Primer efecto: Pirotecnia (10 s, pico limitado).
 - Himno del Campeonato Nacional (ini3, Comienzo): silencio inicial recortado y volumen igualado. Derechos de la ANFP (aviso en la sección).
 - Peso del panel al 99%: lo siguiente que crezca necesita cargar secciones aparte o subir el máximo.
+
+## Pirotecnia con video transparente y volumen de efectos (20261222-02)
+- Video de pirotecnia con croma verde recortado una sola vez (chromakey + despill) a WebM VP9 con alfa, 1280x720 (se decodifica liviano en OBS). Sincronía: video adelantado 0,2 s, parte central alargada con cruces de 0,4 s y apagado natural al final; audio y video duran 8 s.
+- En OBS el video queda en memoria y cargado en el reproductor; sigue al audio (latencia de salida incluida) acelerando o frenando hasta 10 %, y salta solo si se separa más de 0,3 s. Se oculta con un fundido que termina con el audio.
+- Volumen general de efectos (S.fx.vol, 80 % por omisión). Cada audio de efecto se normaliza al agregarlo: loudnorm -16 LUFS, pico -1,5 dB.
+- Máximo del panel: 158 a 165 KB.

@@ -60,11 +60,13 @@ function musTandaLevel(m: Musica | undefined, S: Estado | null | undefined, T: T
 
 // ===================== Efectos de la botonera =====================
 // Suenan en OBS por encima de la música y la tanda, con su propio volumen (no los bajan "Bajar para hablar" ni la tanda).
-// video (opcional): se ve a pantalla completa en el overlay a la par del audio, durante los mismos "dur" segundos.
+// Cada audio se deja al mismo nivel al agregarlo (loudnorm: -16 LUFS, pico -1,5 dB) y el volumen general (fx.vol) es uno solo.
+// video (opcional, WebM con transparencia): se ve a pantalla completa en el overlay a la par del audio, durante los mismos "dur" segundos.
 interface Efecto { id: string; ic: string; name: string; audio: Url; video?: Url; dur: number }
 const FX_LISTA: readonly Efecto[] = [
-  { id: 'piro', ic: '🎆', name: 'Pirotecnia', audio: 'efectos/pirotecnia.mp3', dur: 10 },
+  { id: 'piro', ic: '🎆', name: 'Pirotecnia', audio: 'efectos/pirotecnia.mp3', video: 'efectos/pirotecnia.webm', dur: 8 },
 ];
+const FX_VOL = 0.8;   // volumen de efectos por omisión
 const fxDe = (id: string): Efecto | undefined => FX_LISTA.find(f => f.id === id);
 /** Segundos que lleva el efecto pedido (o -1 si no hay ninguno sonando a esta hora). */
 function fxPos(e: Partial<Estado['fx']> | undefined, now: number): number {
@@ -95,6 +97,7 @@ class MotorMusica {
   private oyeToque = false;
   private master!: GainNode; private duckG!: GainNode; private tandaG!: GainNode; private outG!: GainNode;
   private fxG: GainNode | null = null; private fxSon: { id: string; s: AudioBufferSourceNode; g: GainNode } | null = null; private fxGen = 0;
+  private fxVol = FX_VOL;
   private readonly fxBufs = new Map<string, Promise<AudioBuffer>>();
   private an: AnalyserNode | null = null; private anL: AnalyserNode | null = null; private anR: AnalyserNode | null = null;
   private live: Sonando | null = null;
@@ -134,7 +137,7 @@ class MotorMusica {
     // medidor estéreo (después del volumen y de "Bajar para hablar", antes del silencio de monitoreo)
     const sp = ctx.createChannelSplitter(2); this.anL = ctx.createAnalyser(); this.anR = ctx.createAnalyser(); this.anL.fftSize = this.anR.fftSize = 2048;
     this.master.connect(sp); sp.connect(this.anL, 0); sp.connect(this.anR, 1);
-    const fxG = this.fxG = ctx.createGain(); fxG.connect(this.outG); fxG.connect(sp);   // efectos: su propio volumen; el medidor los incluye
+    const fxG = this.fxG = ctx.createGain(); fxG.gain.value = this.fxVol; fxG.connect(this.outG); fxG.connect(sp);   // efectos: su propio volumen; el medidor los incluye
     if (!this.oyeToque) {   // un toque despierta el audio (iPhone solo acepta touchend o click como gesto)
       this.oyeToque = true; const wake = () => { const c = this.ctx; if (c && dormido(c)) c.resume().catch(() => {}); };
       for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, wake, { passive: true });
@@ -368,6 +371,13 @@ class MotorMusica {
     try { f.s.stop(n + sec + 0.02); } catch { /* ya detenido */ }
     this.avisar();
   }
+  /** Volumen general de los efectos (0 a 1), con un cambio suave. */
+  fxVolumen(v: number): void {
+    const x = Math.max(0, Math.min(1, +v)); if (!isFinite(x) || x === this.fxVol) return; this.fxVol = x;
+    if (this.fxG && this.ctx) this.fxG.gain.setTargetAtTime(x, this.ctx.currentTime, 0.05);
+  }
+  /** Lo que tarda el sonido en salir por los parlantes (s): el video se atrasa lo mismo para verse a la par. */
+  get fxLatencia(): number { const c = this.ctx as (AudioContext & { outputLatency?: number }) | null; return c ? (c.outputLatency || 0) + (c.baseLatency || 0) : 0; }
   get fxId(): string { return this.fxSon ? this.fxSon.id : ''; }
   get ctxState(): AudioContextState | 'none' { return this.ctx ? this.ctx.state : 'none'; }
   get playing() { return this.o.visual ? !!(this.cfg.on && !musPos(this.cfg, this.ahora()).ended) : !!this.live; }

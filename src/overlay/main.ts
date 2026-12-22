@@ -56,7 +56,7 @@ const PREVIEW = new URLSearchParams(location.search).has('preview');
 const MUS = MusicEngine({ visual: PREVIEW, fromStart: true, now: () => Date.now() - clockSkew, onChange: () => musReport(true) });
 window.MUS = MUS;
 // audio encendido y los 6 temas listos de antemano; a los 8 s se bajan los videos de la tanda a memoria (sin competir por la red)
-if (!PREVIEW) { MUS.warm(); MUS.preloadAll(2500); setTimeout(() => FX_LISTA.forEach(f => MUS.fxCargar(f).catch(() => {})), 4000); setTimeout(() => TND_preload(() => musReport()), 8000); }
+if (!PREVIEW) { MUS.warm(); MUS.preloadAll(2500); setTimeout(fxPrecargar, 4000); setTimeout(() => TND_preload(() => musReport()), 8000); }
 // ===== Copias en el disco del computador de OBS (service worker). Solo el overlay de OBS; ?nosw lo desactiva =====
 const SWINFO = window.SWINFO = { mb: null, n: 0, ver: '' };
 const SWOK = !PREVIEW && 'serviceWorker' in navigator && (location.protocol === 'https:' || new URLSearchParams(location.search).has('swtest')) && !new URLSearchParams(location.search).has('nosw');
@@ -82,23 +82,49 @@ function purgeCheck(s: Partial<Estado> | null | undefined) {
   if (SWOK && navigator.serviceWorker.controller) swAsk('clear'); else location.reload();
 }
 $('npEq').innerHTML = '<i></i>'.repeat(9);
-/** Efecto de la botonera: audio (motor de música) y video a la par, desde donde va según la hora del toque.
+/** Efecto de la botonera: audio (motor de música) y video transparente a la par, desde donde va según la hora del toque.
+ *  Los dos siguen el mismo reloj: el video se corrige solo si se separa más de 0,12 s del audio, y se oculta al terminar.
  *  Una orden vieja (ya terminada) solo detiene; al reconectarse el overlay no repite nada (render: solo con "fresh"). */
-let fxT = 0;
+const FXV: Record<string, string> = {};   // video del efecto → copia en memoria (blob:), bajada al abrir el overlay
+function fxPrecargar() {
+  for (const f of FX_LISTA) {
+    MUS.fxCargar(f).catch(() => {});
+    if (f.video && !FXV[f.video]) fetch(f.video).then(r => r.ok ? r.blob() : Promise.reject()).then(b => {
+      FXV[f.video!] = URL.createObjectURL(b);
+      const v = document.getElementById('fxv') as HTMLVideoElement;   // queda cargado en el reproductor: el primer toque parte al instante
+      if (!v.dataset.src) { v.src = FXV[f.video!]; v.dataset.src = f.video!; v.load(); }
+    }).catch(() => {});
+  }
+}
+let fxT = 0, fxSync = 0;
 function playFx(e: Estado['fx']) {
   const f = fxDe(e.id), pos = () => fxPos(e, Date.now() - clockSkew);
+  const vpos = () => Math.max(0, pos() - MUS.fxLatencia);   // el video, a la par con lo que se oye (el sonido tarda en salir)
   const v = document.getElementById('fxv') as HTMLVideoElement, caja = $('fx');
-  const fin = () => { clearTimeout(fxT); caja.classList.remove('show'); v.pause(); };
+  const fin = () => { clearTimeout(fxT); clearInterval(fxSync); caja.classList.remove('show'); setTimeout(() => { if (!caja.classList.contains('show')) v.pause(); }, 300); };
   if (!f || pos() < 0) { MUS.fxParar(); fin(); return; }
   MUS.fx(f, pos()).catch(e => console.error('efecto:', e)).finally(() => {
     const p = pos(); if (p < 0 || S!.fx.seq !== e.seq) return;
-    clearTimeout(fxT); fxT = setTimeout(fin, (f.dur - p) * 1000);
-    if (!f.video) { fin(); return; }
-    if (!v.src.endsWith(f.video)) v.src = f.video;
-    v.currentTime = p; v.play().catch(() => {}); caja.classList.add('show');
+    clearTimeout(fxT); clearInterval(fxSync);
+    if (!f.video) return;
+    const src = FXV[f.video] || f.video; if (v.dataset.src !== f.video) { v.src = src; v.dataset.src = f.video; }
+    const alDia = () => { const q = vpos(); if (pos() >= 0 && Math.abs(v.currentTime - q) > 0.08) v.currentTime = q + 0.08; };   // 0,08 s: lo que tarda en partir
+    v.playbackRate = 1; v.currentTime = vpos(); caja.classList.add('show');
+    v.play().then(() => { alDia(); setTimeout(alDia, 400); }, () => {});   // al partir y otra vez cuando ya corre (el arranque se atrasa)
+    // el video sigue al audio con el promedio de las últimas lecturas (el reloj del video avanza a saltos): acelera o
+    // frena apenas (sin cortes); solo si se separa más de 0,3 s, salta
+    const ds: number[] = [];
+    fxSync = setInterval(() => {
+      if (pos() < 0 || v.paused) return;
+      ds.push(v.currentTime - vpos()); if (ds.length > 6) ds.shift(); if (ds.length < 3) return;
+      const d = ds.reduce((a, b) => a + b) / ds.length;
+      if (Math.abs(d) > 0.3) { v.currentTime = vpos() + 0.1; ds.length = 0; v.playbackRate = 1; }
+      else v.playbackRate = Math.max(0.9, Math.min(1.1, 1 - d));
+    }, 150);
+    fxT = setTimeout(fin, Math.max(0, f.dur - p - 0.25) * 1000);   // el fundido de salida (0,25 s) termina justo con el audio
   });
 }
-function musApply() { if (!S) return; try { MUS.apply(S!.music, Date.now() - clockSkew); } catch (e) { console.error('música:', e); } }
+function musApply() { if (!S) return; try { MUS.fxVolumen(S!.fx ? S!.fx.vol : FX_VOL); MUS.apply(S!.music, Date.now() - clockSkew); } catch (e) { console.error('música:', e); } }
 let musLast = '', musLastAt = 0;
 // Errores del overlay: se informan al panel (indicador de OBS y Sistema → Conexión), así el operador se entera al tiro.
 let FALLO: { msg: string; at: number } | null = null;

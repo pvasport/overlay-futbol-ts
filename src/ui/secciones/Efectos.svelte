@@ -13,7 +13,10 @@
   const pos = $derived.by(() => { void tic; return fxPos(fx, ahora()); });
   const actual = $derived(pos >= 0 && fx ? fxDe(fx.id) : undefined);
 
-  function tocar(id: string): void { cambiar((S, c) => { S.fx = { id, seq: ((S.fx && S.fx.seq) || 0) + 1, at: c.ahora() }; }); }
+  function tocar(id: string): void { cambiar((S, c) => { const o = S.fx || { vol: FX_VOL } as Estado['fx']; S.fx = { id, seq: (o.seq || 0) + 1, at: c.ahora(), vol: o.vol ?? FX_VOL }; }); }
+  const vol = $derived(Math.round((fx?.vol ?? FX_VOL) * 100));
+  function volumen(v: number): void { cambiar(S => { S.fx = Object.assign({ id: '', seq: 0, at: 0 }, S.fx, { vol: v / 100 }); }, false); }
+  $effect(() => { try { motorMusica().fxVolumen(vol / 100); } catch { /* sin audio */ } });
   const detener = (): void => tocar('');
 
   // la copia local del panel sigue cada toque (suena solo con "Escuchar aquí"; si no, alimenta el medidor de respaldo)
@@ -48,5 +51,6 @@
     {/each}
   </div>
   <div class="row"><button id="fxStop" class="warn" disabled={!actual} onclick={detener}>■ Detener{actual ? ' · ' + actual.name + ' ' + Math.ceil(actual.dur - pos) + ' s' : ''}</button></div>
-  <div class="hint">Los efectos salen por el overlay de OBS <b>encima de la música y la tanda, sin cortarlas</b>, con su propio volumen. El medidor de Música también los muestra.</div>
+  <div class="row muvol"><span>Volumen de efectos</span><input type="range" id="fxVol" min="0" max="100" value={vol} oninput={e => volumen(+e.currentTarget.value)}><b>{vol}%</b></div>
+  <div class="hint">Los efectos salen por el overlay de OBS <b>encima de la música y la tanda, sin cortarlas</b>, con su propio volumen. Todos quedan al mismo nivel y este volumen vale para todos. El medidor de Música también los muestra.</div>
 </div>

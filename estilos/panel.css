@@ -585,4 +585,5 @@ body.locked [data-panel="pre"] section { opacity:.5; pointer-events:none; user-s
 #fxk .fxb { position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; gap:2px; padding:14px 8px; min-height:110px; background:var(--sf1); border:1px solid var(--line); }
 #fxk .fxb .ic { font-size:34px; } #fxk .fxb b { font-size:15px; } #fxk .fxb small { color:var(--muted); font-size:12px; }
 #fxk .fxb.on { border-color:var(--acct); } #fxk .fxb i { position:absolute; left:0; bottom:0; height:5px; background:var(--acct); }
+#fxk .muvol { margin-top:12px; gap:10px; } #fxk .muvol span { color:var(--muted); font-size:13px; } #fxk .muvol input { flex:1; accent-color:var(--acct); }
 #fxk .fxobs { font-size:13px; } #fxk .fxobs.ok { color:var(--ok,#5d5); } #fxk .fxobs.w { color:var(--yel); }
