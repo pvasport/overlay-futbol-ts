@@ -403,7 +403,8 @@ class Conexion {
   /** El overlay de OBS informa si está sonando y qué tiene listo (no se guarda). */
   publishMusicSt(st: unknown) { this.pub('/musicst', { st }, false); }
   /** Aviso sin datos (nada secreto viaja por aquí): "cambié los ajustes de la cuenta, léelos de la nube". */
-  publishCuenta() { this.pub('/cuenta', {}, false); }
+  /** Aviso (sin datos) de ajustes de la cuenta cambiados; se cumple al confirmarlo un servidor (máx. 2 s), para poder recargar después. */
+  publishCuenta(): Promise<void> { return new Promise(r => { const t = setTimeout(r, 2000); this.pub('/cuenta', {}, false, () => { clearTimeout(t); r(); }); }); }
   /** El overlay de OBS confirma que aplicó un cambio. */
   publishAck(ack: Confirmacion) { this.pub('/ack', { ack }, false); }
   tick() { this.pub('/tick', {}, false); }

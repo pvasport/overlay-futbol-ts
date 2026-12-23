@@ -32,7 +32,8 @@ function cambiarSala(r: string): void {
 // ---- ajustes de la cuenta: servidores en uso, usuario y clave del servidor privado (panel y OBS) y llave de GitHub ----
 // Se guardan en la nube (solo los lee su dueño) y se aplican en todos los equipos con la misma cuenta. El diseño del
 // panel y el tema quedan por equipo. Al cambiarlos, los demás paneles reciben un aviso sin datos (/cuenta) y los leen
-// de la nube; también se revisan al abrir el panel, al volver a la página y cada minuto. Gana el cambio más nuevo.
+// de la nube; también se revisan al abrir el panel, al volver a la página, al reconectarse y cada minuto. La nube manda;
+// un cambio local que no alcanzó a subir queda pendiente (ajustes_pend) y se sube primero.
 interface AjustesCuenta { red: Red; panel: { u: string; p: string } | null; obs: { u: string; p: string } | null; ghRepo: string; ghToken: string; at: number }
 function ajustesLocales(): AjustesCuenta {
   const v = Almacen.leerTexto('red');
@@ -48,35 +49,41 @@ function ajustesAplicar(a: AjustesCuenta): void {
   Almacen.guardar('ajustes_at', String(a.at));
 }
 const ajustesValidos = (x: unknown): x is AjustesCuenta => !!x && typeof x === 'object' && ['publico', 'privado', 'ambos'].includes((x as AjustesCuenta).red) && typeof (x as AjustesCuenta).at === 'number';
-let ajustesLeyendo = false, ajustesAvisado = false;
+let ajustesLeyendo = false, ajustesOtraVez = false, ajustesAvisado = false;
 /** Trae los ajustes de la cuenta. Si son más nuevos que los de este navegador, se aplican (y si cambió la conexión, se
  *  recarga para conectarse a los servidores nuevos); si los de aquí son más nuevos (o la nube no tiene), se suben. */
 async function ajustesSincronizar(): Promise<void> {
-  if (!NUBE || !NUBE.sesion || ajustesLeyendo) return;
+  if (!NUBE || !NUBE.sesion) return;
+  if (ajustesLeyendo) { ajustesOtraVez = true; return; }   // aviso durante una lectura: se vuelve a leer al terminar
   ajustesLeyendo = true;
   try {
     const raw = await NUBE.leerAjustes(); let n: unknown = null; try { n = raw ? JSON.parse(raw) : null; } catch { /* dañado */ }
-    const loc = ajustesLocales();
-    if (ajustesValidos(n) && n.at > loc.at) {
-      const recargar = conexionDe(n) !== conexionDe(loc); ajustesAplicar(n);
+    const loc = ajustesLocales(), nube = ajustesValidos(n) ? n : null;
+    if (Almacen.leerTexto('ajustes_pend') || !nube) {
+      // un cambio de aquí que no alcanzó a subir (o la cuenta aún no tiene ajustes): se sube, siempre después del de la nube
+      loc.at = Math.max(Date.now(), loc.at, nube ? nube.at + 1 : 0); Almacen.guardar('ajustes_at', String(loc.at));
+      await NUBE.guardarAjustes(JSON.stringify(loc)); Almacen.borrar('ajustes_pend');
+    } else if (nube.at !== loc.at) {
+      // la nube manda (sin comparar relojes: el del teléfono y el del computador pueden no coincidir)
+      const recargar = conexionDe(nube) !== conexionDe(loc); ajustesAplicar(nube);
       if (recargar) { toast('☁ Servidores de tu cuenta: conectando…', true); setTimeout(() => { const q = new URLSearchParams(location.search); q.delete('red'); location.href = location.pathname + '?' + q.toString(); }, 900); }
-    } else if (!ajustesValidos(n) || loc.at > n.at) {
-      if (!loc.at) { loc.at = Date.now(); Almacen.guardar('ajustes_at', String(loc.at)); }   // primer equipo: sube lo suyo
-      await NUBE.guardarAjustes(JSON.stringify(loc));
     }
   } catch { /* sin red: se reintenta en la próxima revisión */ }
-  finally { ajustesLeyendo = false; if (NUBE && NUBE.sinReglaPrivada && !ajustesAvisado) { ajustesAvisado = true; toast('☁ Ajustes de la cuenta guardados sin la carpeta privada: falta la regla de Firebase'); } }
+  finally { ajustesLeyendo = false; if (ajustesOtraVez) { ajustesOtraVez = false; ajustesSincronizar(); } if (NUBE && NUBE.sinReglaPrivada && !ajustesAvisado) { ajustesAvisado = true; toast('☁ Ajustes de la cuenta guardados sin la carpeta privada: falta la regla de Firebase'); } }
 }
-/** Guarda en este navegador y en la cuenta un cambio de ajustes, y avisa a los otros paneles de la cuenta. */
+/** Guarda en este navegador y en la cuenta un cambio de ajustes, y avisa a los otros paneles de la cuenta. Si no
+ *  alcanza a subir, queda pendiente y se sube en la próxima revisión. */
 async function ajustesGuardar(c: Partial<AjustesCuenta>): Promise<void> {
-  const a = Object.assign(ajustesLocales(), c, { at: Date.now() }); ajustesAplicar(a);
+  const loc = ajustesLocales(), a = Object.assign(loc, c, { at: Math.max(Date.now(), loc.at + 1) }); ajustesAplicar(a);
+  Almacen.guardar('ajustes_pend', '1');
   if (!NUBE || !NUBE.sesion) return;
-  try { await NUBE.guardarAjustes(JSON.stringify(a)); if (conn) conn.publishCuenta(); }
+  try { await NUBE.guardarAjustes(JSON.stringify(a)); Almacen.borrar('ajustes_pend'); if (conn) await conn.publishCuenta(); }   // (aviso antes de recargar: si no, se corta)
   catch { toast('☁ No se pudieron guardar los ajustes en tu cuenta (se reintenta al volver)'); }
 }
 if (NUBE) {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && nubeLista) ajustesSincronizar(); });
   setInterval(() => { if (document.visibilityState === 'visible' && nubeLista) ajustesSincronizar(); }, 60000);
+  if (conn) conn.onConnect(() => { if (nubeLista) ajustesSincronizar(); });   // al reconectar (teléfono desbloqueado): se revisa enseguida
 }
 
 async function nubeIniciar(): Promise<void> {

@@ -12,7 +12,7 @@ export async function aplicarRed(red: Red, panelCred: Credencial | null, obsCred
   for (const [k, c] of [['priv_panel', panelCred], ['priv_obs', obsCred]] as const)
     if (c && c.u) Almacen.guardar(k, c); else Almacen.borrar(k);
   // con la cuenta iniciada, también en la nube: los otros equipos de la cuenta quedan con lo mismo (y se reconectan)
-  const c = panel(); if (c) await Promise.race([c.ajustesGuardar({ red, panel: panelCred && panelCred.u ? panelCred : null, obs: obsCred && obsCred.u ? obsCred : null }), new Promise(r => setTimeout(r, 4000))]);
+  const c = panel(); if (c) await Promise.race([c.ajustesGuardar({ red, panel: panelCred && panelCred.u ? panelCred : null, obs: obsCred && obsCred.u ? obsCred : null }), new Promise(r => setTimeout(r, 6000))]);
   const q = new URLSearchParams(location.search); q.delete('red');
   location.href = location.pathname + '?' + q.toString();
 }

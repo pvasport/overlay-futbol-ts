@@ -418,3 +418,4 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 ## Ajustes de la cuenta sincronizados (20261223-06)
 - Servidores en uso, usuario y clave del privado (panel y OBS) y llave de GitHub se guardan en la nube (usuarios/{uid}/privado/ajustes; si las reglas no lo permiten, en temas/ajustes con aviso) y se aplican en todos los equipos de la cuenta. Gana el más nuevo (at). Al cambiarlos se publica /cuenta (sin datos) y los demás paneles los leen y se reconectan; también al abrir, al volver a la página y cada minuto. Diseño del panel y tema siguen por equipo.
 - Máximo del overlay: 80 a 84 KB (el aviso /cuenta va en la conexión común).
+- 20261223-07: el aviso /cuenta se espera (confirmación del servidor, máx. 2 s) antes de recargar; avisos durante una lectura no se pierden; se revisa al reconectar. Sin comparar relojes: la nube manda y un cambio local sin subir queda pendiente (ajustes_pend).

@@ -3,7 +3,7 @@ src=open(__import__('os').path.join(__import__('os').path.dirname(__import__('os
 src=src.replace('    except Exception as e: print("DELIVER ERR", str(e)[:300])','    except Exception as e: ERRS.append("DELIVER "+str(e)[:200])')
 ERRS=[]; exec(src)
 from playwright.async_api import async_playwright
-import os, json as J, urllib.parse as UP
+import time, os, json as J, urllib.parse as UP
 U=os.environ.get('TU','http://localhost:8766'); RES=[]
 def ok(n,c,x=''):
     c=bool(c); RES.append(c); print(('OK   ' if c else 'FALLA')+' '+n+(('  -> '+str(x)[:200]) if x and not c else ''))
@@ -132,6 +132,19 @@ async def main():
         await cp.evaluate("ajustesGuardar({red:'publico', panel:null, obs:null})"); await cp.wait_for_timeout(500)
         ok('Volver a "Públicos" en un equipo: el otro también vuelve', await esperar_async(lambda: cp2.evaluate("Almacen.leerTexto('red')==='publico' && BROKERS.length===3 && !Almacen.credencial('priv_panel')"), 15))
         await cp2.wait_for_timeout(1500)
+        # ---- desde la pantalla real (Aplicar recarga el panel): el aviso tiene que salir antes de la recarga ----
+        await cp.evaluate('''() => { const v = (id, x) => { const e = document.getElementById(id); e.value = x; e.dispatchEvent(new Event('input', {bubbles: true})); };
+          document.getElementById('redPriv').click(); setTimeout(() => { v('privUsu', 'panelu2'); v('privClave', 'clave3'); v('obsUsu', 'obsu2'); v('obsClave', 'clave4');
+          setTimeout(() => { document.getElementById('redAplicar').click(); setTimeout(() => document.getElementById('dlgSi').click(), 300); }, 200); }, 200); }''')
+        t0=time.time()
+        ok('Aplicar servidores en la pantalla: el otro equipo se reconecta solo en segundos (sin esperar la revisión de cada minuto)', await esperar_async(lambda: cp2.evaluate("Almacen.leerTexto('red')==='ambos' && BROKERS.length===4 && (Almacen.credencial('priv_panel')||{}).u==='panelu2'"), 12), await cp2.evaluate("[Almacen.leerTexto('red'), BROKERS.length]"))
+        ok('…y el que hizo el cambio queda igual tras recargar', await esperar_async(lambda: cp.evaluate("Almacen.leerTexto('red')==='ambos' && BROKERS.length===4"), 10))
+        # el reloj del teléfono adelantado una hora no debe impedir que reciba el cambio
+        await cp2.evaluate("Almacen.guardar('ajustes_at', String(Date.now()+3600000))")
+        await cp.wait_for_timeout(1500); await cp.evaluate("ajustesGuardar({red:'publico', panel:null, obs:null})")
+        ok('Con el reloj de otro equipo adelantado, igual recibe el cambio (no se compara con su reloj)', await esperar_async(lambda: cp2.evaluate("Almacen.leerTexto('red')==='publico' && BROKERS.length===3"), 15), await cp2.evaluate("[Almacen.leerTexto('red'), BROKERS.length]"))
+        await cp2.wait_for_timeout(1500); await cp.wait_for_timeout(1500)
+        ok('…y no devuelve sus ajustes viejos a la nube', (aj() or {}).get('red')=='publico', aj())
         # ---- recrear la sala ----
         await cp2.click('#moverSala'); await cp2.click('#dlgSi'); await cp2.wait_for_timeout(4500)
         nueva=await cp2.inner_text('#roomCode')

@@ -3,7 +3,7 @@
 // · Música, videos, imágenes: primero la copia guardada; si no está, se baja de internet y se guarda.
 // · Páginas y código (html/js/css): primero internet, para recibir siempre las actualizaciones; sin red, la copia.
 const MEDIA_VER = 'm1';              // cambiar SOLO cuando cambien la música o los videos (así no se re-bajan ~31 MB en cada actualización)
-const APP_VER = '20261223-06';       // = STATE_VERSION
+const APP_VER = '20261223-07';       // = STATE_VERSION
 const MEDIA = 'pva2-media-' + MEDIA_VER, APP = 'pva2-app-' + APP_VER;
 
 self.addEventListener('install', () => self.skipWaiting());
