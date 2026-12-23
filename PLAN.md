@@ -402,3 +402,9 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - Sin selector de kit (qui/aflp): Campeón, Penales, Formación, hinchas y tanda usan paletaDe (colores del jugador 3D o del escudo). Con fondo verde, un verde vivo se oscurece en el Campeón.
 - Jugador 3D en la formación: FotoEquipo.j3d (celebra | domina), a la derecha (P3D side formacion, modo, key); reemplaza a la foto. El del holograma tiene prioridad.
 - Consola: ¡GOL! sin abreviatura, periodo, ⟲ Reiniciar reloj y ✕ Tarjetas por equipo (doble toque). Penales: Central | Barra TV y Gol | Falló | ↶ en una fila. Tandas: solo la del partido activo. Textos de ayuda de Música, Tandas y Penales con .solopc (ocultos en pantallas táctiles).
+
+## Ambiente de estadio en Efectos (20261223-03)
+- Dos ambientes neutros en loop (AMB_LISTA, `efectos/ambiente-neutro-*.mp3`, -18 LUFS, vuelta de 3 a 83 s), mezclados desde una grabación propia. El archivo ya viene empalmado: el loop no lleva el cruce de la música (MUS_XF), que subiría 3 dB por ser el mismo sonido.
+- Canal propio en MotorMusica (ambG) con su volumen: S.amb = { id, vol, tanda? }. Suena con la música y los efectos; al recargar OBS vuelve a entrar. Solo a mano; no entra en Deshacer ni en los respaldos.
+- Al encender la tanda Entretiempo (ambConTanda) queda apagado y OBS lo desvanece en 4 s desde que la música de la tanda suena. Comienzo y Final no lo tocan.
+- OBS guarda los dos en disco y decodifica solo el que suena (~30 MB); el panel solo los baja con "Escuchar aquí".

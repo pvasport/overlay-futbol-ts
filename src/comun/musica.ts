@@ -85,6 +85,22 @@ function fxPos(e: Partial<Estado['fx']> | undefined, now: number): number {
   const p = (now - (e!.at || 0)) / 1000; return p >= 0 && p < f.dur ? p : -1;
 }
 
+// ===================== Ambiente de estadio (loop, en Efectos) =====================
+// Canal propio: suena junto con la música y los efectos, con su volumen. Se enciende y apaga solo a mano; la única excepción
+// es encender la tanda Entretiempo: se desvanece encima de la música que entra y no vuelve solo.
+// ls/le = vuelta del loop (s). El archivo ya viene empalmado (lo que sigue a "le" es igual a lo que sigue a "ls"): sin cruce.
+interface Ambiente { id: string; ic: string; name: string; audio: Url; ls: number; le: number }
+const AMB_LISTA: readonly Ambiente[] = [
+  { id: 'neutro1', ic: '🏟️', name: 'Ambiente neutro 1', audio: 'efectos/ambiente-neutro-1.mp3', ls: 3, le: 83 },
+  { id: 'neutro2', ic: '🏟️', name: 'Ambiente neutro 2', audio: 'efectos/ambiente-neutro-2.mp3', ls: 3, le: 83 },
+];
+const AMB_FADE = 1.5, AMB_FADE_TANDA = 4;   // fundido a mano y al encender la tanda Entretiempo (s)
+const ambDe = (id?: string): Ambiente | undefined => AMB_LISTA.find(a => a.id === id);
+/** Enciende un ambiente ('' = apagar). tanda: lo apaga la tanda Entretiempo (salida larga, sobre su música). */
+function ambPoner(S: Estado, id: string, tanda?: boolean): void { S.amb = { id, vol: S.amb?.vol ?? FX_VOL, ...(tanda && { tanda }) }; }
+/** Se encendió una tanda: si es la de Entretiempo y hay ambiente, sale. */
+function ambConTanda(S: Estado): void { if (S.tanda.prof === 'ent' && S.amb?.id) ambPoner(S, '', true); }
+
 // ===================== Motor de audio (solo en el overlay) =====================
 interface OpcionesMotor {
   visual?: boolean;          // no reproduce ni descarga audio (vista previa del panel): solo informa qué debería sonar
@@ -95,6 +111,7 @@ interface OpcionesMotor {
   /** ¿Dejar listo el tema elegido mientras la música está apagada? (el overlay sí; el panel solo si se escucha ahí) */
   precargar?: () => boolean;
 }
+interface Son { id: string; s: AudioBufferSourceNode; g: GainNode }   // efecto o ambiente sonando
 interface Sonando { t: TemaMusica; s: AudioBufferSourceNode; g: GainNode; when: number; off: number; loop: boolean; seq: number; fadeStart?: number }
 interface EstadoMotor { state: 'idle' | 'loading' | 'playing' | 'blocked' | 'error'; err: string; loadMs?: number }
 interface Corrimiento { seq: number; s: number; at: number }
@@ -107,7 +124,8 @@ class MotorMusica {
   private ctx: AudioContext | null = null;
   private oyeToque = false;
   private master!: GainNode; private duckG!: GainNode; private tandaG!: GainNode; private outG!: GainNode;
-  private fxG: GainNode | null = null; private fxSon: { id: string; s: AudioBufferSourceNode; g: GainNode } | null = null; private fxGen = 0;
+  private fxG: GainNode | null = null; private fxSon: Son | null = null; private fxGen = 0;
+  private ambG: GainNode | null = null; private ambSon: Son | null = null; private ambGen = 0; private ambE: Estado['amb'];
   private fxVol = FX_VOL;
   private readonly fxBufs = new Map<string, Promise<AudioBuffer>>();
   private an: AnalyserNode | null = null; private anL: AnalyserNode | null = null; private anR: AnalyserNode | null = null;
@@ -149,6 +167,7 @@ class MotorMusica {
     const sp = ctx.createChannelSplitter(2); this.anL = ctx.createAnalyser(); this.anR = ctx.createAnalyser(); this.anL.fftSize = this.anR.fftSize = 2048;
     this.master.connect(sp); sp.connect(this.anL, 0); sp.connect(this.anR, 1);
     const fxG = this.fxG = ctx.createGain(); fxG.gain.value = this.fxVol; fxG.connect(this.outG); fxG.connect(sp);   // efectos: su propio volumen; el medidor los incluye
+    const amG = this.ambG = ctx.createGain(); amG.gain.value = this.ambE?.vol ?? FX_VOL; amG.connect(this.outG); amG.connect(sp);   // ambiente: igual
     if (!this.oyeToque) {   // un toque despierta el audio (iPhone solo acepta touchend o click como gesto)
       this.oyeToque = true; const wake = () => { const c = this.ctx; if (c && dormido(c)) c.resume().catch(() => {}); };
       for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, wake, { passive: true });
@@ -303,8 +322,8 @@ class MotorMusica {
     this.gen++; clearTimeout(this.preT);
     if (this.live) { try { this.live.s.onended = null; this.live.s.stop(); } catch (e) { /* ya detenido */ } this.live = null; }
     this.bufs.clear(); this.loopBufs.clear(); this.raw.clear(); this.loading.clear(); this.rawLoading.clear();
-    this.fxBufs.clear(); this.fxSon = null; this.fxGen++;
-    const ctx = this.ctx; this.ctx = null; this.an = this.anL = this.anR = this.fxG = null;
+    this.fxGen++; this.soltarFx();
+    const ctx = this.ctx; this.ctx = null; this.an = this.anL = this.anR = null;
     if (ctx) ctx.close().catch(() => {});
     this.status.state = 'idle';
   }
@@ -349,12 +368,14 @@ class MotorMusica {
     if (this.o.visual || !this.ctx) return;
     this.gen++; const c = this.ctx;
     if (this.live) { try { this.live.s.onended = null; } catch { /* */ } this.live = null; }
-    this.bufs.clear(); this.loopBufs.clear(); this.loading.clear(); this.fxBufs.clear(); this.fxSon = null; this.ctx = null; this.an = this.anL = this.anR = this.fxG = null;
+    this.bufs.clear(); this.loopBufs.clear(); this.loading.clear(); this.soltarFx(); this.ctx = null; this.an = this.anL = this.anR = null;
     c.close().catch(() => {}); this.status.state = 'idle';
     void this.apply(this.cfg, this.ahora());
+    const e = this.ambE; this.ambE = undefined; this.ambiente(e);
   }
+  private soltarFx() { this.fxBufs.clear(); this.fxSon = this.ambSon = this.fxG = this.ambG = null; this.ambGen++; }
   /** Deja el efecto descargado y listo (una sola vez). */
-  fxCargar(f: Efecto): Promise<AudioBuffer> {
+  fxCargar(f: Efecto | Ambiente): Promise<AudioBuffer> {
     let pr = this.fxBufs.get(f.id);
     if (!pr) {
       pr = fetch(f.audio).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(ab => this.audio().decodeAudioData(ab));
@@ -369,19 +390,45 @@ class MotorMusica {
     if (my !== this.fxGen || !this.fxG) return;   // llegó otra orden mientras cargaba
     if (dormido(ctx)) ctx.resume().catch(() => {});
     const o = Math.max(0, off); if (o >= b.duration - 0.05) return;
-    const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.connect(g); g.connect(this.fxG);
-    s.start(ctx.currentTime, o); const son = this.fxSon = { id: f.id, s, g };
+    const son = this.fxSon = this.nuevoSon(f.id, b, this.fxG), s = son.s; s.start(ctx.currentTime, o);
     s.onended = () => { if (this.fxSon === son) { this.fxSon = null; this.avisar(); } };
     this.avisar();
   }
   /** Corta el efecto con un desvanecido corto. */
   fxParar(sec = 0.3): void {
-    this.fxGen++; const f = this.fxSon, ctx = this.ctx; if (!f || !ctx) return;
-    this.fxSon = null; const n = ctx.currentTime;
-    f.g.gain.setValueAtTime(f.g.gain.value, n); f.g.gain.linearRampToValueAtTime(0, n + sec);
-    try { f.s.stop(n + sec + 0.02); } catch { /* ya detenido */ }
+    this.fxGen++; const f = this.fxSon; if (!f) return;
+    this.fxSon = null; this.cortar(f, sec);
+  }
+  private nuevoSon(id: string, b: AudioBuffer, a: GainNode): Son {
+    const s = this.ctx!.createBufferSource(), g = this.ctx!.createGain(); s.buffer = b; s.connect(g); g.connect(a); return { id, s, g };
+  }
+  /** Desvanece y detiene un efecto o ambiente. */
+  private cortar({ s, g: { gain } }: Son, sec: number): void {
+    const n = this.ctx!.currentTime, v = gain.value;
+    gain.cancelScheduledValues(n); gain.setValueAtTime(v, n); gain.linearRampToValueAtTime(0, n + sec);
+    try { s.stop(n + sec + 0.02); } catch { /* ya detenido */ }
     this.avisar();
   }
+  /** Ambiente en loop: sigue lo que dice el estado (repetir la misma orden no hace nada; al recargar OBS vuelve a entrar). */
+  ambiente(e: Estado['amb']): void {
+    const P = this.ambE, id = e?.id || ''; this.ambE = e; if (this.o.visual) return;
+    if (this.ambG && e && e.vol !== P?.vol) this.ambG.gain.setTargetAtTime(e.vol, this.ctx!.currentTime, 0.05);
+    if (id === (P?.id || '')) return;
+    const my = ++this.ambGen, f = ambDe(id), t0 = Date.now();
+    const salir = (sec: number) => { const a = this.ambSon; if (a) { this.ambSon = null; this.fxBufs.delete(a.id); this.cortar(a, sec); } };   // decodificado ocupa ~30 MB: se suelta
+    if (!f) {   // con la tanda: empieza a bajar cuando su música ya suena (espera 2,5 s como máximo)
+      const ir = () => { if (my !== this.ambGen) return; if (e?.tanda && this.status.state === 'loading' && Date.now() - t0 < 2500) setTimeout(ir, 60); else salir(e?.tanda ? AMB_FADE_TANDA : AMB_FADE); };
+      ir(); return;
+    }
+    this.fxCargar(f).then(b => {
+      if (my !== this.ambGen || !this.ambG) return;
+      salir(AMB_FADE); this.despertar();
+      const { s, g } = this.ambSon = this.nuevoSon(id, b, this.ambG), n = this.ctx!.currentTime;
+      s.loop = true; s.loopStart = f.ls; s.loopEnd = f.le; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(1, n + AMB_FADE); s.start(n, f.ls);
+      this.avisar();
+    }).catch(() => setTimeout(() => { if (my === this.ambGen) { this.ambE = undefined; this.ambiente(e); } }, 3000));   // sin red: reintenta
+  }
+  get ambId(): string { return this.ambSon ? this.ambSon.id : ''; }
   /** Volumen general de los efectos (0 a 1), con un cambio suave. */
   fxVolumen(v: number): void {
     const x = Math.max(0, Math.min(1, +v)); if (!isFinite(x) || x === this.fxVol) return; this.fxVol = x;

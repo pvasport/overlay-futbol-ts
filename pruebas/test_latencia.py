@@ -85,7 +85,7 @@ async def main():
         await sw.wait_for_function("TND_mediaAll().every(u=>TND_MEDIA.st[u]==='ok') && MUS.ready===7", timeout=120000)
         await sw.wait_for_timeout(1500)
         k = await sw.evaluate("caches.open('pva2-media-m1').then(c=>c.keys()).then(k=>k.map(r=>r.url.split('/').pop()))")
-        ok('Quedan guardados en disco los 7 temas, el efecto y los 14 videos', sum(x.endswith('.mp3') for x in k) == 8 and sum(x.endswith('.mp4') for x in k) == 14, k)
+        ok('Quedan guardados en disco los 7 temas, el efecto, los 2 ambientes y los 14 videos', sum(x.endswith('.mp3') for x in k) == 10 and sum(x.endswith('.mp4') for x in k) == 14, k)
         ok('Las páginas y el código también tienen copia (para cortes de red)', await sw.evaluate("caches.keys().then(k=>k.some(x=>x.startsWith('pva2-app-')))"))
         await sw.reload(); await sw.wait_for_timeout(1000)
         t0 = await sw.evaluate("performance.now()")

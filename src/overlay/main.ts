@@ -95,6 +95,7 @@ function fxPrecargar() {
       if (!v.dataset.src) { v.src = FXV[f.video!]; v.dataset.src = f.video!; v.load(); }
     }).catch(() => {});
   }
+  for (const a of AMB_LISTA) fetch(a.audio).then(r => r.blob()).catch(() => {});   // ambientes: solo la copia en disco
 }
 let fxT = 0, fxSync = 0;
 function playFx(e: Estado['fx']) {
@@ -126,7 +127,7 @@ function playFx(e: Estado['fx']) {
     fxT = setTimeout(fin, Math.max(0, f.dur - p - 0.25) * 1000);   // el fundido de salida (0,25 s) termina justo con el audio
   });
 }
-function musApply() { if (!S) return; try { MUS.fxVolumen(S!.fx ? S!.fx.vol : FX_VOL); MUS.apply(S!.music, Date.now() - clockSkew); } catch (e) { console.error('música:', e); } }
+function musApply() { if (!S) return; try { MUS.fxVolumen(S!.fx ? S!.fx.vol : FX_VOL); MUS.apply(S!.music, Date.now() - clockSkew); MUS.ambiente(S!.amb); } catch (e) { console.error('música:', e); } }
 let musLast = '', musLastAt = 0;
 // Errores del overlay: se informan al panel (indicador de OBS y Sistema → Conexión), así el operador se entera al tiro.
 let FALLO: { msg: string; at: number } | null = null;
@@ -140,7 +141,7 @@ addEventListener('unhandledrejection', e => anotarFallo(e.reason));
 function musReport(force?: boolean) {   // informa al panel si el audio está sonando de verdad (solo el overlay de OBS, no la vista previa)
   if (!conn || PREVIEW) return;
   const st: { [k: string]: any; med?: InformeMedios } = { state: MUS.status.state, ctx: MUS.ctxState, track: MUS.trackId, err: MUS.status.err, pos: +MUS.position().toFixed(1), ready: MUS.ready, total: MUS_TRACKS.length,
-    seq: MUS.seq, shift: MUS.shift, loadMs: MUS.status.loadMs, fx: MUS.fxId, rtt: conn.rtt(), br: conn.brokers().map(b => b.connected ? 1 : 0) };
+    seq: MUS.seq, shift: MUS.shift, loadMs: MUS.status.loadMs, fx: MUS.fxId, amb: MUS.ambId, rtt: conn.rtt(), br: conn.brokers().map(b => b.connected ? 1 : 0) };
   const all = TND_mediaAll(), miss = TND_vidMiss();
   st.med = { musOk: MUS.rawIds, musDec: MUS.decIds, vidOk: all.length - miss.length, vidTot: all.length, vidMiss: miss,
     lastVid: TND_MEDIA.last, disk: SWINFO.mb, ver: SWINFO.ver, sw: SWOK,
@@ -148,7 +149,7 @@ function musReport(force?: boolean) {   // informa al panel si el audio está so
   if (FALLO) st.fallo = FALLO;
   if (st.state === 'playing' && st.ctx !== 'running') st.state = 'blocked';
   if (st.state === 'blocked' && st.ctx === 'running') st.state = 'playing';
-  const key = st.fx + st.state + st.ctx + st.track + st.err + st.ready + st.seq + JSON.stringify(st.shift) + st.br.join('') + '|' + st.med.musDec.join() + st.med.vidOk + st.med.cuts + st.med.disk + JSON.stringify(st.med.lastVid) + (FALLO ? FALLO.at : '');
+  const key = st.fx + st.amb + st.state + st.ctx + st.track + st.err + st.ready + st.seq + JSON.stringify(st.shift) + st.br.join('') + '|' + st.med.musDec.join() + st.med.vidOk + st.med.cuts + st.med.disk + JSON.stringify(st.med.lastVid) + (FALLO ? FALLO.at : '');
   if (force || key !== musLast || Date.now() - musLastAt > 3000) { musLast = key; musLastAt = Date.now(); conn.publishMusicSt(st); }
 }
 function musTick() {

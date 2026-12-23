@@ -221,7 +221,7 @@
   #muk .must { padding:10px 12px; border-radius:8px; background:var(--in); border:1px solid var(--line); font-size:14px; margin-bottom:12px; }
   #muk .must.ok { border-color:#1f8f45; color:#8ff0b0; } #muk .must.e { border-color:#c0392b; color:#ffb3aa; } #muk .must.w { color:var(--muted); }
   #muk .mucols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; } @media (max-width:900px) { #muk .mucols { grid-template-columns:1fr; } }
-  #muk .mugrp { font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--acct); margin:12px 2px 4px; } #muk .mugrp:first-child { margin-top:0; }
+  #muk .mugrp, #fxk .mugrp { font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--acct); margin:12px 2px 4px; } #muk .mugrp:first-child { margin-top:0; }
   #muk .mut { display:flex; align-items:center; gap:10px; width:100%; text-align:left; background:var(--sf1); border:1px solid var(--line); padding:9px 12px; margin:4px 0; font-weight:400; }
   #muk .mut .ic { font-size:22px; } #muk .mut .nm { flex:1; min-width:0; } #muk .mut b { display:block; font-size:14px; } #muk .mut small { color:var(--muted); font-size:12px; }
   #muk .mut.sel { border-color:var(--acct); background:#2a2f14; } #muk .mut .pl { background:var(--yel); color:#111; border-radius:20px; padding:2px 8px; font-size:12px; font-weight:800; }
@@ -582,7 +582,7 @@ body.locked [data-panel="pre"] section { opacity:.5; pointer-events:none; user-s
 #fxk .fxb .ic { font-size:34px; } #fxk .fxb b { font-size:15px; } #fxk .fxb small { color:var(--muted); font-size:12px; }
 #fxk .fxb.on { border-color:var(--acct); } #fxk .fxb i { position:absolute; left:0; bottom:0; height:5px; background:var(--acct); }
 #fxk .muvol { margin-top:12px; gap:10px; } #fxk .muvol span { color:var(--muted); font-size:13px; } #fxk .muvol input { flex:1; accent-color:var(--acct); }
-#fxk .fxobs { font-size:13px; } #fxk .fxobs.ok { color:var(--ok,#5d5); } #fxk .fxobs.w { color:var(--yel); }
+#fxk .mugrp { margin-top:20px; } #fxk .fxobs { font-size:13px; } #fxk .fxobs.ok { color:var(--ok,#5d5); } #fxk .fxobs.w { color:var(--yel); }
 .eqfijo { display:flex; align-items:baseline; gap:10px; padding:6px 0; } .eqfijo b { font-size:17px; } .eqfijo .eqab { color:var(--muted); font-weight:600; letter-spacing:.05em; }
 .eqf > .fld:first-child, .eqf .eqfijo, .eqf [data-eqguardar] { grid-column:1/-1; } .eqf [data-eqguardar] { justify-self:start; }
 /* textos de ayuda: solo en computador (en teléfono y tablet, táctiles, se ocultan) */

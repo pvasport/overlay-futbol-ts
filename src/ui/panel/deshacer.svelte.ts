@@ -7,7 +7,7 @@ type Restaurar = Record<string, unknown>;
 export const deshacer = $state<{ txt: string; hasta: number; quedan: number }>({ txt: '', hasta: 0, quedan: 0 });
 let restaurar: Restaurar | null = null, tic: ReturnType<typeof setInterval> | undefined;
 /** Claves que nunca se deshacen: avisos de animación (gol, tarjeta) y el bloqueo. */
-const NUNCA = new Set(['goal', 'cardEv', 'subEv', 'fx', 'lock']);
+const NUNCA = new Set(['goal', 'cardEv', 'subEv', 'fx', 'amb', 'lock']);
 
 /** Ejecuta una acción y, si cambió algo, deja disponible "Deshacer". */
 export function conDeshacer(txt: string, accion: () => void): void {

@@ -130,7 +130,7 @@ export function mostrar(i: number): void {   // al cambiar de bloque con la tand
   if ((!alAireAqui(S, c.TT, ahora()) && !MODO_ANTIGUO) || !esActiva()) { c.revisarBloque(i); return; }
   c.terminarRevision();
   const a = tdC(S), mismo = alAireAqui(S, c.TT, ahora());
-  if (mismo && !a.run) a.run = a.at; a.prof = perfil(); a.cur = b.id; a.at = ahora(); if (!mismo) a.run = a.at; a.on = true; c.commit();
+  if (mismo && !a.run) a.run = a.at; a.prof = perfil(); a.cur = b.id; a.at = ahora(); if (!mismo) { a.run = a.at; ambConTanda(S); } a.on = true; c.commit();
   c.avisarSiFaltaEnOBS(null, [b]);
 }
 export function encenderApagar(): void {
@@ -141,6 +141,7 @@ export function encenderApagar(): void {
   if (a.on && !p.ended) a.on = false;
   else {
     const en = habilitados(); a.prof = perfil(); a.cur = B()[en.length ? en[0] : 0].id; a.at = a.run = ahora(); a.on = true;
+    ambConTanda(S);   // Entretiempo: el ambiente de estadio sale encima de la música que entra
     // música automática: entra el tema elegido para este perfil (si ya sonaba ese mismo, sigue sin reiniciar)
     const m = S.music || (S.music = MUS_DEF());
     if (m.auto !== false) {

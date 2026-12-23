@@ -139,6 +139,8 @@ interface Estado {
   fx: { id: string; seq: number; at: number; vol: number; gol?: boolean };
   /** Pirotecnia automática 2 s después de cada ¡GOL! (por omisión, sí). */
   fxGol?: boolean;
+  /** Ambiente de estadio en loop (AMB_LISTA); id '' = apagado; tanda: lo apagó la tanda Entretiempo (salida larga). */
+  amb?: { id: string; vol: number; tanda?: boolean };
   // sistema
   sys: { purge: number };
   // biblioteca de recursos (Etapa 7) — los datos livianos viajan con el estado

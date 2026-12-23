@@ -59,7 +59,7 @@ function applyBackup(data: RespaldoPanel, mergeLib?: boolean) {
   // el cronómetro se restaura detenido en el tiempo que marcaba al respaldar
   if (st.clock.running) st.clock = { running: false, startedAt: 0, baseMs: st.clock.baseMs + Math.max(0, (data.savedAt || Date.now()) - st.clock.startedAt) };
   // no repetir animaciones de gol / tarjeta al restaurar
-  st.goal = S.goal; st.cardEv = S.cardEv; st.subEv = S.subEv; st.fx = S.fx;
+  st.goal = S.goal; st.cardEv = S.cardEv; st.subEv = S.subEv; st.fx = S.fx; st.amb = S.amb;
   S = st; lockSync();   // un respaldo cargado a propósito pasa a ser la configuración vigente
   const eq0 = L.eq, tor0 = L.tor;
   L = Object.assign({}, DEFAULT_LOGOS, data.logos || {});
