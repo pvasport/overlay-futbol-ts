@@ -112,6 +112,23 @@ async def main():
         ok('Tandas', 'Con un partido activo solo se ve su tanda', await cp.evaluate('__S().partidos.length') == n0 + 1 and filas == 1, filas)
         ok('Tandas', 'Es la del partido activo, abierta', '● Activa' in (await cp.text_content('[data-tdfila="0"] .pthead') or '') and await cp.is_visible('#tdPw'))
 
+        # ---- versión: se ve, se revisa y se actualiza ----
+        await cp.evaluate("PVA_UI.estado.tab='sys'; PVA_UI.guardar()"); await W(600)
+        ver = await cp.evaluate('STATE_VERSION')
+        ok('Versión', 'Sistema → Versión muestra la versión de este panel', await cp.inner_text('#verActual') == ver, ver)
+        await cp.click('#verBuscar'); await W(1500)
+        ok('Versión', '"Buscar actualización": es la última', await cp.inner_text('#verPub') == ver and await cp.locator('#verAct').count() == 0)
+        async def nueva(route):
+            r = await route.fetch(); t = (await r.text()).replace('panel.js?v=' + ver, 'panel.js?v=29991231-01')
+            await route.fulfill(response=r, body=t)
+        await cp.route('**/control.html', nueva)
+        await cp.click('#verBuscar'); await W(1500)
+        ok('Versión', 'Si hay una publicada más nueva, ofrece "Actualizar"', await cp.inner_text('#verPub') == '29991231-01' and await cp.is_visible('#verAct'))
+        await cp.unroute('**/control.html')
+        async with cp.expect_navigation(timeout=15000): await cp.click('#verAct')
+        await cp.wait_for_timeout(3000)
+        ok('Versión', '"Actualizar" recarga el panel (sin perder la sala)', 'sala=vv01' in cp.url and await cp.evaluate('STATE_VERSION') == ver)
+
         pe = [e for e in ERRS if not e.startswith('DELIVER') and 'WebGL' not in e and 'P3D' not in e]
         ok('Errores', 'Sin errores en la consola', not pe, pe[:4])
         await br.close()

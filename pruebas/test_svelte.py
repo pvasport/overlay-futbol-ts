@@ -19,7 +19,7 @@ async def main():
         await cp.goto(U + '/control.html?sala=sv01&nolock'); await cp.wait_for_timeout(2500)
 
         # ---- la página la dibuja Svelte, antes que el código heredado ----
-        ok('La página viene de js/ui.js (el HTML solo trae los scripts)', await cp.evaluate("!!window.PVA_UI && document.querySelectorAll('section[data-sec]').length===29 && !!document.querySelector('header + main')"))
+        ok('La página viene de js/ui.js (el HTML solo trae los scripts)', await cp.evaluate("!!window.PVA_UI && document.querySelectorAll('section[data-sec]').length===30 && !!document.querySelector('header + main')"))
         ok('Cabecera y página quedan justo antes del script de la página (después del cliente MQTT)', await cp.evaluate("[...document.body.children].find(e=>e.tagName!=='SCRIPT').tagName==='HEADER' && document.querySelector('main').nextElementSibling.src.includes('js/panel.js') && document.querySelector('header').previousElementSibling.src.includes('js/mqtt.min.js')"))
         ok('El código heredado funciona (marcador y nombres pintados)', await cp.inner_text('#n1') != '' and await cp.inner_text('#roomCode') == 'sv01')
 
@@ -39,7 +39,7 @@ async def main():
         ok('Con el teclado (Enter) se vuelve a abrir', not await cp.evaluate("document.querySelector('[data-sec=sala]').classList.contains('collapsed')"))
         await cp.click('#expandAll'); await cp.wait_for_timeout(150)   # ⇕ con todo abierto: contrae
         cerr = await cp.evaluate("[...document.querySelectorAll('section[data-sec]')].filter(s=>s.classList.contains('collapsed')).map(s=>s.dataset.sec).join()")
-        ok('⇕ "Contraer todo" pliega solo las secciones de la pestaña abierta', cerr == 'diseno,conexion,sala,respaldo,rendimiento', cerr)
+        ok('⇕ "Contraer todo" pliega solo las secciones de la pestaña abierta', cerr == 'diseno,conexion,sala,respaldo,rendimiento,version', cerr)
         await cp.click('#expandAll'); await cp.wait_for_timeout(150)
         ok('⇕ "Expandir todo" las vuelve a abrir', await cp.evaluate("document.querySelectorAll('section.collapsed').length") == 0)
         await cp.click('[data-sec="respaldo"] h2.sh'); await cp.wait_for_timeout(150)

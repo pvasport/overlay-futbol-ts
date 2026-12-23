@@ -10,6 +10,7 @@ import Penales from './secciones/Penales.svelte';
 import Campeon from './secciones/Campeon.svelte';
 import Musica from './secciones/Musica.svelte';
 import Efectos from './secciones/Efectos.svelte';
+import Version from './secciones/Version.svelte';
 import BibLogos from './secciones/BibLogos.svelte';
 import BibDatos from './secciones/BibDatos.svelte';
 import BibImagenes from './secciones/BibImagenes.svelte';
@@ -81,5 +82,6 @@ export const PESTANAS: DefPestana[] = [
     { clave: 'sala', titulo: 'Sala y links', clase: 'wide lnksec', componente: Sala },
     { clave: 'respaldo', titulo: 'Respaldo', componente: Respaldo },
     { clave: 'rendimiento', titulo: 'Rendimiento', componente: Rendimiento },
+    { clave: 'version', titulo: 'Versión', componente: Version },
   ] },
 ];

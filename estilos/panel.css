@@ -590,3 +590,4 @@ body.locked [data-panel="pre"] section { opacity:.5; pointer-events:none; user-s
 .pvrev { margin:6px 0 0; gap:8px; font-size:13px; color:var(--yel); }
 .pstyle { flex-wrap:nowrap; } .pstyle button { flex:1; white-space:nowrap; }
 .prow .pbtn { display:flex; gap:6px; flex-wrap:nowrap; } .prow .pbtn button { white-space:nowrap; }
+.verrow { gap:18px; flex-wrap:wrap; } #verPub.nueva { color:var(--yel); }
