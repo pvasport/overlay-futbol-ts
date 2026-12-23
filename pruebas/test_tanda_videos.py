@@ -23,13 +23,13 @@ async def main():
         g = await cp.inner_text('#tdTpl')
         gu = g.upper()
         ok('La galería tiene el grupo "Videos propios" con las dos plantillas', 'VIDEOS PROPIOS' in gu and 'VIDEO ARFA SUB 17' in gu and 'VIDEO PVA SPORT' in gu, g[:200])
-        ok('Cada plantilla indica sus versiones y duración', '1 VERSIÓN' in gu and '11 VERSIONES' in gu and '5 S' in gu)
+        ok('Cada plantilla indica sus versiones y duración', '1 VERSIÓN' in gu and '12 VERSIONES' in gu and '5 S' in gu)
         n0 = await cp.evaluate('__TT().blocks.length')
         await cp.click('[data-t="ovPva"]'); await W(600)
         tb = await cp.evaluate('__TT().blocks'); nb = [b for b in tb if b['type'] == 'vPva']
         ok('Agregar "Video PVA SPORT" crea el bloque en el perfil', len(tb) == n0 + 1 and len(nb) == 1 and nb[0]['clip'] == 'pva-negro', nb)
         opts = await cp.eval_on_selector_all('#tdFields select[data-tdp="clip"] option', 'e=>e.map(o=>o.textContent)')
-        ok('El editor permite escoger solo una versión (lista desplegable)', opts[:4] == ['⚫ Negro', '🔴 Rojo vino', '🔵 Azul', '⚫ Negro · versión 2'] and len(opts) == 11 and all('PVA 2027 · ' in o for o in opts[4:]), opts)
+        ok('El editor permite escoger solo una versión (lista desplegable)', opts[:4] == ['⚫ Negro', '🔴 Rojo vino', '🔵 Azul', '⚫ Negro · versión 2'] and len(opts) == 12 and all('PVA 2027 · ' in o for o in opts[4:11]) and opts[11].startswith('🏟️ Túnel a la cancha'), opts)
         dis = await cp.evaluate('document.querySelector("#tdDur").disabled'); dv = await cp.input_value('#tdDur')
         ok('La duración es la del video (5 s) y no se puede cambiar', dis and dv == '5', dv)
         await cp.select_option('#tdFields select[data-tdp="clip"]', 'pva-rojo'); await W(800)
@@ -50,6 +50,40 @@ async def main():
             await cp.click('#tdView'); await ov.wait_for_timeout(1800)
             i = await ov.evaluate("(()=>{const v=document.querySelector('#tblocks .blk.on video.clipv'); return v&&{src:v.dataset.src,t:v.currentTime,paused:v.paused,w:v.videoWidth,dur:v.duration}})()")
             ok('PVA 2027 al aire: ' + k, d == '6' and i and i['src'] == f'videos/clips/pva-2027-{k}.mp4' and not i['paused'] and i['t'] > 0.3 and i['w'] == 1920 and abs(i['dur'] - 6) < .1, (d, i))
+        # Túnel a la cancha: dura 13 s y, al terminar, sale con el blanco que se desvanece (sin cortina); los demás videos siguen saliendo con cortina
+        CUENTA = """(()=>{window.__wipes=0;window.__flashes=0;const w=document.getElementById('wipe'),f=document.getElementById('tflash');
+          new MutationObserver(()=>{if(w.classList.contains('go'))window.__wipes++}).observe(w,{attributes:true,attributeFilter:['class']});
+          new MutationObserver(()=>{if(f.classList.contains('go'))window.__flashes++}).observe(f,{attributes:true,attributeFilter:['class']});})()"""
+        async def hasta_apagar(seg):
+            for _ in range(int(seg * 10)):
+                if await ov.evaluate("document.getElementById('tanda').classList.contains('off')"): return True
+                await ov.wait_for_timeout(100)
+            return False
+        await cp.select_option('#tdFields select[data-tdp="clip"]', 'pva-tunel'); await W(500); d = await cp.input_value('#tdDur')
+        await cp.click('#tdView'); await ov.wait_for_timeout(1200)
+        i = await ov.evaluate("(()=>{const v=document.querySelector('#tblocks .blk.on video.clipv'); return v&&{src:v.dataset.src,t:v.currentTime,paused:v.paused,w:v.videoWidth,dur:v.duration}})()")
+        ok('Túnel a la cancha al aire: 13 s, 1920×1080, se reproduce', d == '13' and i and i['src'] == 'videos/clips/pva-tunel.mp4' and not i['paused'] and i['w'] == 1920 and abs(i['dur'] - 13) < .1, (d, i))
+        await ov.evaluate(CUENTA)
+        await ov.wait_for_timeout(11000)   # el video llega al final y queda en blanco hasta que se apaga la tanda
+        for _ in range(40):
+            blanco = await ov.evaluate("(()=>{const v=document.querySelector('#tblocks .blk.on video.clipv'); return v&&{t:v.currentTime,ended:v.ended}})()")
+            if blanco and (blanco['ended'] or blanco['t'] > 12.6): break
+            await ov.wait_for_timeout(100)
+        ok('El túnel termina y queda en blanco al aire', blanco and (blanco['ended'] or blanco['t'] > 12.5), blanco)
+        await cp.click('#tdk [data-tds="ctl"]'); await cp.click('#tdPw'); fin = await hasta_apagar(3); await cp.click('#tdk [data-tds="ed"]'); await W(300)
+        r = await ov.evaluate("({w:window.__wipes,f:window.__flashes,op:+getComputedStyle(document.getElementById('tflash')).opacity})")
+        ok('Al apagar la tanda tras el túnel sale con el blanco (sin la cortina de colores)', fin and r['f'] == 1 and r['w'] == 0 and r['op'] > .1, r)
+        await ov.wait_for_timeout(1400)
+        op = await ov.evaluate("+getComputedStyle(document.getElementById('tflash')).opacity")
+        ok('El blanco se desvanece y deja ver la transmisión', op < .02, op)
+        await ov.screenshot(path='/tmp/ov/vid_tunel_salida.png')
+        await cp.select_option('#tdFields select[data-tdp="clip"]', 'pva-negro'); await W(500)
+        await cp.click('#tdView'); await ov.wait_for_timeout(1200); await ov.evaluate(CUENTA); await ov.wait_for_timeout(4500)
+        await cp.click('#tdk [data-tds="ctl"]'); await cp.click('#tdPw'); fin = await hasta_apagar(3); await cp.click('#tdk [data-tds="ed"]'); await W(300)
+        await ov.wait_for_timeout(2000)
+        r = await ov.evaluate("({w:window.__wipes,f:window.__flashes,off:document.getElementById('tanda').classList.contains('off')})")
+        ok('Otro video (Negro) sigue saliendo con la cortina de colores y sin blanco', fin and r['w'] >= 1 and r['f'] == 0 and r['off'], r)
+        await cp.select_option('#tdFields select[data-tdp="clip"]', 'pva-rojo'); await W(500); await cp.click('#tdView'); await ov.wait_for_timeout(1500)   # la tanda vuelve al aire, como estaba antes de estas pruebas
         await cp.select_option('#tdFields select[data-tdp="clip"]', 'pva-rojo'); await W(500); await cp.click('#tdView'); await ov.wait_for_timeout(500)
         # volver a ponerlo al aire: parte desde el inicio
         await ov.wait_for_timeout(2000); t1 = await ov.evaluate("document.querySelector('#tblocks .blk.on video.clipv').currentTime")

@@ -408,3 +408,7 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - Canal propio en MotorMusica (ambG) con su volumen: S.amb = { id, vol, tanda? }. Suena con la música y los efectos; al recargar OBS vuelve a entrar. Solo a mano; no entra en Deshacer ni en los respaldos.
 - Al encender la tanda Entretiempo (ambConTanda) queda apagado y OBS lo desvanece en 4 s desde que la música de la tanda suena. Comienzo y Final no lo tocan.
 - OBS guarda los dos en disco y decodifica solo el que suena (~30 MB); el panel solo los baja con "Escuchar aquí".
+
+## Túnel a la cancha en la tanda (20261223-04)
+- Bloque "Video PVA SPORT": versión nueva "🏟️ Túnel a la cancha" (`videos/clips/pva-tunel.mp4`, 1080p 30 fps, 13 s, sin audio, 7 MB: el recorrido del túnel hasta el destello blanco, con 0,5 s de blanco al final). OBS lo baja una sola vez con los demás clips (`MEDIA_VER` no cambia).
+- Salida en blanco (TND_CLIPS_BLANCO / TND_finBlanco): cuando un video que termina en blanco llega al final, la capa `#tflash` (blanco, z-index 8) se desvanece en 1,1 s sobre lo que viene. Si es el último bloque, la tanda se apaga sin la cortina de colores (40 ms en vez de 480 ms) y el blanco se abre directo a la transmisión; si sigue otro bloque, se abre sobre ese bloque. Si lo cortan a mano antes del final, sale con la cortina de siempre.

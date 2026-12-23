@@ -81,25 +81,32 @@ function tEsperaMusica(): boolean {
   if (Date.now() - tEsperaDesde > 1500) { tEsperaDesde = 0; return false; }
   return true;
 }
+/** El bloque al aire terminó solo (no lo cortaron a mano): el video llegó al final. */
+const tTermino = (b: BloqueTanda, now: number): boolean => (now - tStart) / 1000 >= TND_secs(b) - 0.5;
+/** Salida en blanco (videos que terminan en blanco): una capa blanca se desvanece sobre lo que viene. */
+function tFlash() { const f = $('tflash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 function tandaUpdate() {
   if (S) tandaElegir();
   if (!S || !T) return;
   if (T._prof !== tProf()) { TND_useProf(T, tProf()); tKey = ''; tIdx = -1; tBuild(); }   // cambió el perfil al aire
   const now = Date.now() - clockSkew, p = TND_plan(T, S!, now), want = p.idx >= 0;
   if (want && !tTarget && tEsperaMusica()) return;   // audio y video juntos: la tanda entra cuando su música ya suena
-  if (want !== tTarget) {   // encender / apagar con cortina
-    tTarget = want; const w = $('wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go');
+  if (want !== tTarget) {   // encender / apagar con cortina (o, si el último video termina en blanco, con el blanco que se desvanece)
+    const cur = !want && tOn && tIdx >= 0 ? T.blocks![tIdx] : null, blanco = !!cur && TND_finBlanco(cur) && tTermino(cur, now);
+    tTarget = want;
+    if (blanco) tFlash(); else { const w = $('wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); }
     clearTimeout(tPowT);
     tPowT = setTimeout(() => {
       tOn = tTarget; document.querySelectorAll<ElementoUI>('#tblocks .blk').forEach(b => b.classList.remove('on', 'leave')); tVideos(null); if (!tOn) tChampHide();
       $('tanda').classList.toggle('off', !tOn); lowerSync(); perSync(); $('tbg').classList.remove('show'); $('strip').classList.remove('show'); tKey = ''; tIdx = -1;
       tandaUpdate();
-    }, 480);
+    }, blanco ? 40 : 480);
     return;
   }
   if (!tOn || !want) return;
   if (p.key !== tKey) {
-    const prev = tIdx >= 0 && tIdx !== p.idx ? tEl(tIdx) : null, e = tEl(p.idx), b = T.blocks![p.idx];
+    const prev = tIdx >= 0 && tIdx !== p.idx ? tEl(tIdx) : null, e = tEl(p.idx), b = T.blocks![p.idx], pb = tIdx >= 0 ? T.blocks![tIdx] : null;
+    if (pb && TND_finBlanco(pb) && tTermino(pb, now)) tFlash();   // el video anterior terminó en blanco: se desvanece sobre el bloque nuevo
     tKey = p.key!; tIdx = p.idx; tStart = p.start!;
     document.querySelectorAll<ElementoUI>('#tblocks .blk.on').forEach(x => { if (x !== e && x !== prev) x.classList.remove('on'); });
     const enter = () => { if (tIdx !== p.idx || !e) return; document.querySelectorAll<ElementoUI>('#tblocks .blk.on').forEach(x => { if (x !== e) x.classList.remove('on'); }); e.classList.remove('leave', 'on'); void e.offsetWidth; e.classList.add('on'); TND_fit(e); tAfterEnter(e, b); };
