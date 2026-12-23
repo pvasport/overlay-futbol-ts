@@ -37,16 +37,20 @@ function fillHolo(n: number) {
 let p3dW: { team: number; [k: string]: unknown } = { team: 0 }, p3dLoad: Promise<unknown> | null = null;
 /** Colores sacados de cada logo (por logo), para lo que el equipo no definió. */
 const p3dLogo = new Map<string, readonly [string, string]>();
+/** Pose del jugador 3D en la formación de un equipo ('' = sin jugador): se elige en Formaciones, por equipo. */
+function j3dDe(n: number): string { try { const v = (JSON.parse(String(L['cam:' + claveEquipo(eqS(n).name)] || '{}')) || {}).j3d; return v === 'celebra' || v === 'domina' ? v : ''; } catch { return ''; } }
 function syncPlayer() {
-  const n = S!.show.holo || 0, on = !!n && S!.holoPlayer !== false;
-  if (on) {
-    const x = colores3dDe(L, eqS(n).name), cr = teamLogo(S, L, n as Lado), a = p3dLogo.get(cr);
+  // uno a la vez: el del holograma (su ciclo) o, si no hay holograma, el de la formación (celebrando o dominando)
+  const h = S!.show.holo || 0, hOn = !!h && S!.holoPlayer !== false, lu = hOn ? 0 : S!.show.lineup || 0, modo = lu ? j3dDe(lu) : '';
+  const n = hOn ? h : modo ? lu : 0;
+  if (n) {
+    const x = colores3dDe(L, eqS(n).name), cr = teamLogo(S, L, n as Lado), a = p3dLogo.get(cr), side = hOn ? S!.holoPos || 'left' : 'formacion';
     if (!a && !(x.cam.c && x.det)) coloresDelLogo(cr).then(v => { p3dLogo.set(cr, v); if (S) syncPlayer(); });
-    p3dW = { team: n, col: colores3dFinales(x, a || ['', '']), crest: cr, side: S!.holoPos || 'left', lite: !!S!.lite, verde: VERDE, delay: .55 };
+    p3dW = { team: n, key: [n, side, modo || 'ciclo'].join('|'), modo: modo || 'ciclo', col: colores3dFinales(x, a || ['', '']), crest: cr, side, lite: !!S!.lite, verde: VERDE, delay: .55 };
   } else p3dW = { team: 0 };
   if (window.P3D) { window.P3D.set(p3dW); return; }
-  if (S!.holoPlayer === false || p3dLoad) return;
-  if (on) loadPlayer();
+  if ((S!.holoPlayer === false && !n) || p3dLoad) return;
+  if (n) loadPlayer();
   else if (!p3dPre) p3dPre = setTimeout(loadPlayer, 4000);   // precarga en segundo plano: listo antes de mostrar el holograma
 }
 let p3dPre = 0;

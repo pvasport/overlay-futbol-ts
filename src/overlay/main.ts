@@ -102,6 +102,8 @@ function playFx(e: Estado['fx']) {
   const vpos = () => Math.max(0, pos() - MUS.fxLatencia);   // el video, a la par con lo que se oye (el sonido tarda en salir)
   const v = document.getElementById('fxv') as HTMLVideoElement, caja = $('fx');
   const fin = () => { clearTimeout(fxT); clearInterval(fxSync); caja.classList.remove('show'); setTimeout(() => { if (!caja.classList.contains('show')) v.pause(); }, 300); };
+  const falta = f ? e.at - (Date.now() - clockSkew) : 0;   // programado (la pirotecnia del gol parte 2 s después)
+  if (f && falta > 0) { clearTimeout(fxT); fxT = setTimeout(() => { if (S!.fx.seq === e.seq) playFx(e); }, falta); return; }
   if (!f || pos() < 0) { MUS.fxParar(); fin(); return; }
   MUS.fx(f, pos()).catch(e => console.error('efecto:', e)).finally(() => {
     const p = pos(); if (p < 0 || S!.fx.seq !== e.seq) return;

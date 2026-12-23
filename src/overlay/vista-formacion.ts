@@ -3,7 +3,8 @@
 function paintLineup(n: number) {
   const t = eqS(n), el = $('lineup'), pitch = S!.lineupMode === 'pitch';
   $('luLogo').src = teamLogo(S, L, n as Lado); $('luName').textContent = t.name;
-  el.classList.toggle('pm', pitch); el.classList.toggle('kit-qui', t.kit === 'qui');
+  el.classList.toggle('pm', pitch);
+  const pl = paletaEquipo(n); el.style.setProperty('--kc', pl.c); el.style.setProperty('--kac', pl.ac);   // círculos con los colores del equipo
   const X = xiLines(t);
   const flat = XI_KEYS.flatMap(k => X[k].filter(p => p.name).map(p => Object.assign({ pos: XI_POS[k] }, p)));
   $('luList').innerHTML = flat.map((p, i) => `<div class="pl" style="animation-delay:${.35 + i * .06}s"><div class="n">${esc(p.num)}</div><span>${esc(p.name)}</span><div class="ps">${esc(p.pos)}</div></div>`).join('')
@@ -28,8 +29,9 @@ function paintLineup(n: number) {
 let fjVisto = false;
 function fotoLineup() {
   if (!S) return;
-  const lu = S.show.lineup || 0, u = lu ? urlSegura(L['fj' + lu]) : '', d = u ? String(L['fjd' + lu] || 1) : '', el = $('luFj'), im = el.querySelector('img')!;
+  // con jugador 3D (a la derecha) no va la foto: la tarjeta se corre a la izquierda
+  const lu = S.show.lineup || 0, j = lu && !S.show.holo ? j3dDe(lu) : '', u = lu && !j ? urlSegura(L['fj' + lu]) : '', d = u ? String(L['fjd' + lu] || 1) : '', el = $('luFj'), im = el.querySelector('img')!;
   if (u) { el.dataset.d = d; if (im.getAttribute('src') !== u) im.src = u; }
-  const lc = $('lineup').classList; lc.toggle('fjI', !!u && d !== '2'); lc.toggle('fjD', d === '2');
+  const lc = $('lineup').classList; lc.toggle('fjI', !!u && d !== '2'); lc.toggle('fjD', d === '2' || !!j);
   toggle(el, !!u, fjVisto); fjVisto = !!u;
 }

@@ -122,11 +122,11 @@
   <div id="tdCloseNo" class="hint" style:display={vista.hayCortina ? 'none' : null}>No hay una cortina de salida incluida (☑) en la tanda.</div>
   <div id="tdDistSum" class={td.reparto ? (vista.ok ? 'okk' : 'err') : ''}>{vista.txt}</div>
   <label class="tdchk"><input type="checkbox" id="tdKeep" bind:checked={mantener}> Mantener el total al agregar, quitar o desmarcar bloques</label>
-  <div class="hint">Reparto proporcional. <b>Autopromoción, Presentado por y Muro de auspiciadores reciben más tiempo.</b> Los bloques con 🔒 conservan su duración. Cada bloque recibe al menos lo necesario para que su animación se vea completa.</div>
+  <div class="hint solopc">Reparto proporcional. <b>Autopromoción, Presentado por y Muro de auspiciadores reciben más tiempo.</b> Los bloques con 🔒 conservan su duración. Cada bloque recibe al menos lo necesario para que su animación se vea completa.</div>
   <div class="row"><button id="tdDistOk" class="go" disabled={!vista.ok} onclick={aplicarReparto}>✔ Aplicar reparto</button><button id="tdDistNo" onclick={() => (td.reparto = false)}>Cancelar</button></div>
 </div>
 </div>
-<div class="tdl tdsep">Bloques · clic en el nombre: con la tanda apagada se revisa solo en la Pre-visualización; encendida, sale al aire · ☑ = incluido en el modo automático</div>
+<div class="tdl tdsep">Bloques<span class="solopc"> · clic en el nombre: con la tanda apagada se revisa solo en la VISTA PREVIA; encendida, sale al aire · ☑ = incluido en el modo automático</span></div>
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div id="tdList" bind:this={lista} onclick={clicLista} onpointerdown={bajar} onpointermove={mover} onpointerup={soltar} onpointercancel={soltar}>
   {#if Tt}

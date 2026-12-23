@@ -1,11 +1,13 @@
 // Jugador 3D (Mixamo) junto al holograma. Se carga solo cuando se usa.
 // Pelota dibujada aquí: llega con un pase, se conduce (física simple con los pies) y hace dominadas.
-// API: P3D.set({ team, col: { cam, det, sho, med } (cada prenda: { c color, c2 2.º color, g degradado, a ángulo }; det = cuello y puños), crest, side, lite, verde })  ·  team 0 = ocultar
+// API: P3D.set({ team, key, col: { cam, det, sho, med } (cada prenda: { c color, c2 2.º color, g degradado, a ángulo }; det = cuello y puños), crest, side, modo, lite, verde })  ·  team 0 = ocultar
+// modo: 'ciclo' (holograma: recepción → dominadas → celebración), 'celebra' (brazos arriba) o 'domina' (dominadas sin parar).
+// key: si cambia (otro equipo, otro lugar u otra pose), sale y vuelve a entrar.
 import * as THREE from './three.module.min.js';
 import { GLTFLoader } from './GLTFLoader.js';
 
 const W = 560, H = 800;              // tamaño del recuadro en el lienzo 1920×1080
-const SIDE_X = { left: 1110, center: 1460, right: 250 };   // según la posición del holograma (el jugador va en el espacio libre)
+const SIDE_X = { left: 1110, center: 1460, right: 250, formacion: 1300 };   // según la posición del holograma (el jugador va en el espacio libre); en la formación, a la derecha
 
 const cv = document.createElement('canvas');
 cv.id = 'p3d';
@@ -99,14 +101,14 @@ function applyKit(col, src) {
 const mixer = new THREE.AnimationMixer(model), acts = {};
 for (const c of gltf.animations) acts[c.name] = mixer.clipAction(c);
 const SEQ = ['receive', 'kick', 'victory'], KICKS = 3;
-let cur = 'idle', T = 0, paso = 0, nextAt = 2.8, pend = null;
+let cur = 'idle', T = 0, paso = 0, nextAt = 2.8, pend = null, modo = 'ciclo';
 function go(name, fade = .5) {
   const a = acts[name], b = acts[cur];
-  a.reset(); a.setLoop(THREE.LoopRepeat, name === 'idle' ? Infinity : name === 'kick' ? KICKS : 1); a.clampWhenFinished = true; a.play();
+  a.reset(); a.setLoop(THREE.LoopRepeat, name === 'idle' || (name === 'kick' && modo === 'domina') ? Infinity : name === 'kick' ? KICKS : 1); a.clampWhenFinished = true; a.play();
   if (b && b !== a) a.crossFadeFrom(b, fade, true);
   cur = name;
 }
-mixer.addEventListener('finished', () => { if (cur !== 'idle') { go('idle', .5); nextAt = T + 3.5; } });
+mixer.addEventListener('finished', () => { if (cur !== 'idle') { go('idle', .5); nextAt = T + (modo === 'celebra' ? 1.2 : 3.5); } });
 
 // pelota: dibujada aquí (sin archivos), en el espacio del modelo (cm)
 const R = 11, G = 980, v3 = () => new THREE.Vector3();
@@ -181,7 +183,7 @@ function pelota(dt) {
     t = acts.kick.time; if (t < B.kt - .5) B.rep++; B.kt = t;
     if (t < .533) lerpV(B.p, B.a, K0, ss(t / .533));
     else if (t < .7) pos(toeL, B.p).add(ON);
-    else if (B.rep >= KICKS - 1) { B.st = 'lejos'; B.v.set(260, 520, 430); B.t0 = T; segsAhora(); }   // la última la manda fuera de cuadro
+    else if (B.rep >= KICKS - 1 && modo !== 'domina') { B.st = 'lejos'; B.v.set(260, 520, 430); B.t0 = T; segsAhora(); }   // la última la manda fuera de cuadro
     else if (t < 1.133) vuelo(B.p, K07, K113, .7, 1.133, t);
     else if (t < 1.2) pos(toeL, B.p).add(ON);
     else if (t < 1.267) { const u = (t - 1.2) / .067; lerpV(B.p, K12, G127, u); B.p.y = K12.y + (R - K12.y) * u * u; }
@@ -197,7 +199,8 @@ function pelota(dt) {
   if (d > 1e-3) ball.rotateOnWorldAxis(n.set(vz / d, 0, -vx / d), d / R);
 }
 function siguiente() {
-  const name = SEQ[paso++ % SEQ.length];
+  if (modo === 'celebra') { go('victory', .5); nextAt = Infinity; return; }   // solo la celebración, una y otra vez
+  const name = modo === 'domina' && paso > 1 ? 'kick' : SEQ[paso++ % SEQ.length];
   if (name === 'receive') { pos(hips, tmp); lanzar('pase', q.set(tmp.x - 330, 150, tmp.z + 190), RC, .63); pend = { at: T + .3, name }; nextAt = Infinity; return; }
   if (name === 'kick') { if (B.st === 'off') return siguiente(); B.st = 'kick'; B.a.copy(B.p); B.rep = 0; B.kt = 0; }
   go(name, .5); nextAt = Infinity;
@@ -240,13 +243,14 @@ function loop(now) {
 }
 function reconcile() {
   const w = want;
-  if (shown.team && (!w.team || w.team !== shown.team)) { dir = -1; startLoop(); return; }   // primero sale (los colores cambian en el lugar)
+  const k = w.team ? String(w.key ?? w.team) : '';
+  if (shown.team && (!w.team || k !== shown.key)) { dir = -1; startLoop(); return; }   // primero sale (los colores cambian en el lugar)
   if (!shown.team && w.team) {
-    applyKit(w.col, w.crest); place(w);
-    shown = { team: w.team }; prog = 0; dir = 1; delay = w.delay || 0; T = 0; nextAt = 2.8; paso = 0; pend = null; B.st = 'off'; ball.visible = false; go('idle', 0);
+    modo = w.modo || 'ciclo'; applyKit(w.col, w.crest); place(w);
+    shown = { team: w.team, key: k }; prog = 0; dir = 1; delay = w.delay || 0; T = 0; nextAt = modo === 'ciclo' ? 2.8 : 1.4; paso = 0; pend = null; B.st = 'off'; ball.visible = false; go('idle', 0);
     cv.style.display = 'block'; startLoop(); return;
   }
-  if (shown.team && w.team === shown.team) { applyKit(w.col, w.crest); place(w); if (prog < 1 && dir <= 0) { dir = 1; startLoop(); } }
+  if (shown.team && k === shown.key) { applyKit(w.col, w.crest); place(w); if (prog < 1 && dir <= 0) { dir = 1; startLoop(); } }
 }
 function place(w) {
   cv.style.left = (SIDE_X[w.side] ?? SIDE_X.left) + 'px';

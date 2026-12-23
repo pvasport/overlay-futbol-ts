@@ -1,7 +1,7 @@
 <!-- Equipos del partido (dentro de "Partido y equipos"): un menú por lado con los clubes de la asociación, Mis equipos y
      "✍ Otro". Un equipo conocido trae su logo, nombre y abreviatura, fijos (no se escriben: salen de la lista global o de
      Recursos → Mis equipos). Solo "Otro" se escribe a mano, y se puede guardar en Mis equipos. Además, los colores de
-     Campeón/Penales/Formación y del jugador 3D, e intercambiar local / visita. -->
+     del equipo (jugador 3D, Campeón, Penales y Formación), e intercambiar local / visita. -->
 <script lang="ts">
   import { edicion as estado, seguir, cambiarEdicion as cambiar, panel, vistaPartido } from '../panel/contexto.svelte';
   import { partidoAbierto } from '../panel/partidos';
@@ -20,7 +20,6 @@
     return { grupos, logo: { 1: teamLogo(V, c.L, 1), 2: teamLogo(V, c.L, 2) }, conocido: { 1: equipoConocido(V.team1, c.L), 2: equipoConocido(V.team2, c.L) } };
   }));
 
-  const KITS = [['qui', 'ANFA Quillota (azul y amarillo)'], ['aflp', 'Los Placeres (amarillo y verde)']] as const;
   function elegir(n: Lado, id: string): void {
     const c = panel(), x = c && candidatosEquipo(c.L).find(y => y.id === id);
     cambiar(S => { const t = n === 1 ? S.team1 : S.team2; if (x) elegirEquipo(t, x); else t.logoId = ''; });   // "Otro": se queda con su nombre, ahora editable
@@ -63,7 +62,6 @@
         <div class="fld ab"><label>Abreviatura</label><Campo ed ruta="team{n}.abbr" maxlength="12" /></div>
         <button class="mini" data-eqguardar={n} onclick={() => guardar(n)} title="Guárdalo en Recursos → Mis equipos: la próxima vez lo eliges del menú">＋ Guardar en Mis equipos</button>
       {/if}
-      <div class="fld"><label>Colores de Campeón, Penales y Formación</label><select data-kit={n} value={t?.kit || 'qui'} onchange={e => { const v = e.currentTarget.value; cambiar(S => { (n === 1 ? S.team1 : S.team2).kit = v; }); }}>{#each KITS as [v, txt] (v)}<option value={v}>{txt}</option>{/each}</select></div>
     </div>
     <Colores3D {n} />
   </div>

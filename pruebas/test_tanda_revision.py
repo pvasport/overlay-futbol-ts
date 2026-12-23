@@ -35,7 +35,7 @@ async def main():
             ok(f'{pr}: la vista previa en vivo tampoco', await F1(ONBLK) == '')
             ok(f'{pr}: la Pre-visualización sí lo muestra', await F2(ONBLK) == 'k-' + ty, await F2(ONBLK))
             ok(f'{pr}: el bloque queda marcado "en revisión"', await cp.evaluate("document.querySelector('#tdList .bl:nth-child(2)').classList.contains('rev')"))
-        ok('Aviso en la Pre-visualización: no sale al aire', 'no sale al aire' in await cp.inner_text('#pvwTag'))
+        ok('Aviso debajo de la VISTA PREVIA (no encima): no sale al aire', 'no sale al aire' in await cp.inner_text('.pvrev') and await cp.locator('#pvwTag').count() == 0)
         # siguiente / anterior recorren la revisión sin salir al aire
         ty3 = await cp.evaluate("(()=>{const T=__TT(); const en=T.blocks.map((b,i)=>b.on?i:-1).filter(i=>i>=0); return T.blocks[en[en.indexOf(1)+1]].type})()")
         await cp.click('#tdNext'); await W(2500)
@@ -48,13 +48,13 @@ async def main():
         await cp.click('[data-tds="ctl"]'); await W(200)
         # cerrar la revisión
         await cp.click('#tdRevX'); await W(2000)
-        ok('Cerrar revisión: la Pre-visualización vuelve a lo que está al aire', await F2(ONBLK) == '' and not await cp.inner_text('#pvwTag'))
+        ok('Cerrar revisión: la Pre-visualización vuelve a lo que está al aire', await F2(ONBLK) == '' and await cp.locator('.pvrev').count() == 0)
         ok('…y se quita la marca de la lista', await cp.locator('#tdList .bl.rev').count() == 0)
         # encender: recién ahí sale al aire
         await cp.click('#tdList .bl:nth-child(3) .nm'); await W(800)
         await cp.click('#tdPw'); await W(3000)
         ok('Encender la tanda: recién ahí sale al aire en OBS', (await cp.evaluate('__S().tanda'))['on'] and await ov.evaluate(ONBLK) != '')
-        ok('Al encender se termina la revisión', await cp.locator('#tdList .bl.rev').count() == 0 and 'Revisión' not in await cp.inner_text('#pvwTag'))
+        ok('Al encender se termina la revisión', await cp.locator('#tdList .bl.rev').count() == 0 and await cp.locator('.pvrev').count() == 0)
         ok('Editor (encendida): el botón vuelve a "Poner al aire"', 'Poner al aire' in await cp.inner_text('#tdView'))
         ty4 = await cp.evaluate("__TT().blocks[3].type")
         await cp.click('#tdList .bl:nth-child(4) .nm'); await ov.wait_for_timeout(2500)

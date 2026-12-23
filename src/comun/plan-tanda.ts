@@ -92,14 +92,14 @@ const TND_VIDEOS: readonly Url[] = ['videos/promo1.mp4', 'videos/promo2.mp4'];
 const TND_media = (b: BloqueTanda): string => b.media || (b.img ? 'photo' : 'draw');
 
 // ── Datos del partido (siempre del marcador global) ──
-interface DatosEquipoTanda { name: string; abbr: string; logo: Url; score: number; yellow: number; red: number; goals: string[]; kit: string; pens: number; hasPens: boolean }
+interface DatosEquipoTanda { name: string; abbr: string; logo: Url; score: number; yellow: number; red: number; goals: string[]; kc: [Color, Color, Color]; pens: number; hasPens: boolean }
 function TND_match(S: Estado, L?: Logos | null): DatosEquipoTanda[] {
   const t = (n: Lado): Partial<Equipo> => S[('team' + n) as ClaveEquipo] || {}, logo = (n: Lado) => (typeof teamLogo === 'function' ? teamLogo(S, (L || {}) as Logos, n) : '') || '';
   const mn = (g: Gol) => (g.min == null ? '' : String(g.min)).trim().replace(/['’´"]+$/, '');   // "12'" o "12" → 12'
   const goals = (n: Lado) => (t(n).goals || []).filter(g => (g.name || '').trim() || mn(g)).map(g => `${mn(g) ? mn(g) + "' " : ''}${(g.name || '').trim()}`.trim());
   const pens = (n: Lado) => (((S.pens || {}) as Partial<Penales>)[('t' + n) as 't1' | 't2'] || []).filter(x => x === 'g').length, hasPens = (((S.pens || {}) as Partial<Penales>).t1 || []).length + (((S.pens || {}) as Partial<Penales>).t2 || []).length > 0;
   return ([1, 2] as Lado[]).map(n => ({ name: t(n).name || '', abbr: t(n).abbr || '', logo: logo(n), score: t(n).score ?? 0, yellow: t(n).yellow || 0, red: t(n).red || 0, goals: goals(n),
-    kit: t(n).kit || (n === 1 ? 'qui' : 'aflp'), pens: pens(n), hasPens }));
+    kc: (p => [p.c, p.ac, p.c2] as [Color, Color, Color])(paletaDe(L, t(n).name || '', logo(n))), pens: pens(n), hasPens }));
 }
 // Resultado final según el marcador: los penales solo cuentan si el partido terminó empatado.
 // w = ganador (1 o 2; 0 = todavía sin ganador: empate sin penales o penales igualados)
@@ -112,7 +112,6 @@ function TND_final(S: Estado, L?: Logos | null) {
 function TND_winner(S: Estado): 0 | 1 | 2 { return TND_final(S).w; }
 // Equipo campeón de un bloque "Campeón" (automático = el ganador del marcador; 0 = aún no hay ganador)
 const TND_champN = (b: BloqueTanda, S: Estado): 0 | 1 | 2 => b.team === 'auto' || !b.team ? TND_winner(S) : (+b.team === 2 ? 2 : 1);
-const TND_KIT: Record<string, [Color, Color, Color]> = { qui: ['#2F62D0', '#F2DA45', '#1B3F93'], aflp: ['#FFD21F', '#1E8E3E', '#C9A400'] };
 const TND_dt = (t: Partial<Equipo>): string => { const st = ((t.holo || {}) as Partial<Holograma>).staff || []; const d = st.find(x => /DIRECTOR/.test(x.role || '')) || st.find(x => /TÉCNICO|ENTRENADOR/.test(x.role || '')); return d ? d.name : ''; };
 // Firma de lo que cada bloque toma del marcador (para redibujar solo si cambia)
 function TND_sig(b: BloqueTanda, S: Estado | null, L?: Logos | null): string {

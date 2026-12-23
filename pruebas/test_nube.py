@@ -111,6 +111,9 @@ async def main():
         await entrar(cp2,'admin@pva.cl','clave-admin'); await cp2.wait_for_timeout(4000)
         ok('…abre la sala de la cuenta', await cp2.inner_text('#roomCode')=='nubesala1' and 'sala=' not in cp2.url, [await cp2.inner_text('#roomCode'), cp2.url])
         ok('…y carga sus datos desde la nube aunque el servidor MQTT no tenga nada', await cp2.input_value('[data-f="team1.name"]')=='EQUIPO DE LA NUBE', await cp2.input_value('[data-f="team1.name"]'))
+        await cp2.fill('[data-f="team1.name"]','EQUIPO DE LA NUBE 2'); await cp.wait_for_timeout(2500)
+        ok('Otro equipo con la misma cuenta cambia la sala: sin aviso de "otro dispositivo"', await cp.locator('#avisoIntruso').count()==0 and await cp.input_value('[data-f="team1.name"]')=='EQUIPO DE LA NUBE 2', await cp.input_value('[data-f="team1.name"]'))
+        await cp2.fill('[data-f="team1.name"]','EQUIPO DE LA NUBE'); await cp.wait_for_timeout(1500)
         ok('…y los vuelve a dejar en el servidor MQTT para OBS', any(k.endswith('nubesala1/state') for k in retained) and any(k.endswith('nubesala1/tanda') for k in retained), list(retained)[:4])
         # ---- recrear la sala ----
         await cp2.click('#moverSala'); await cp2.click('#dlgSi'); await cp2.wait_for_timeout(4500)

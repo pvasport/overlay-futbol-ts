@@ -394,3 +394,11 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - Recursos: solo "Mis equipos" (L.eq, sin asociación): crear, renombrar, abreviatura, logo, borrar. Se quitaron la sección de asociaciones, el catálogo inicial (datos/catalogo.json) y el catálogo compartido de la nube (cada cuenta guarda lo suyo).
 - Una lista vacía de un servidor no borra Mis equipos; solo se publica vacía si se borró el último a propósito (vacia: true).
 - Pre-Live: "Ajustes del partido" + "Equipos" = una sección "Partido y equipos". Menú por lado: clubes de la asociación (primero), Mis equipos y "✍ Otro". Conocido = nombre y abreviatura fijos (fijarEquipos, en todos los partidos); solo "Otro" se escribe, con "＋ Guardar en Mis equipos". Un nombre escrito igual a un club o a uno de Mis equipos pasa a ser ese equipo.
+
+## Cambios del 23-dic (20261223-02)
+- Vistas: sin el aviso amarillo encima de la VISTA PREVIA (la revisión de tanda deja "Cerrar revisión" debajo). Nombres: AL AIRE y VISTA PREVIA.
+- Sin aviso de "otro dispositivo" con la cuenta iniciada (solo se anota en el registro).
+- Pirotecnia con cada gol: S.fx programado 2 s después en el mismo cambio que el gol (fxConGol); se cancela si se quita el gol antes (− gol o Deshacer: fxQuitarGol). Interruptor S.fxGol en Efectos.
+- Sin selector de kit (qui/aflp): Campeón, Penales, Formación, hinchas y tanda usan paletaDe (colores del jugador 3D o del escudo). Con fondo verde, un verde vivo se oscurece en el Campeón.
+- Jugador 3D en la formación: FotoEquipo.j3d (celebra | domina), a la derecha (P3D side formacion, modo, key); reemplaza a la foto. El del holograma tiene prioridad.
+- Consola: ¡GOL! sin abreviatura, periodo, ⟲ Reiniciar reloj y ✕ Tarjetas por equipo (doble toque). Penales: Central | Barra TV y Gol | Falló | ↶ en una fila. Tandas: solo la del partido activo. Textos de ayuda de Música, Tandas y Penales con .solopc (ocultos en pantallas táctiles).

@@ -30,8 +30,8 @@ export function olvidar(): void { clearInterval(tic); restaurar = null; deshacer
 export function deshacerUltima(): void {
   const r = restaurar; if (!r) return;
   const txt = deshacer.txt;
-  const volver = () => cambiar(S => {
-    const s = S as unknown as Record<string, unknown>;
+  const volver = () => cambiar((S, c) => {
+    const s = S as unknown as Record<string, unknown>; fxQuitarGol(S, c.ahora());   // un gol deshecho no lanza su pirotecnia
     for (const [k, v] of Object.entries(r)) {
       if (k === 'team1' || k === 'team2') Object.assign(s[k] as object, structuredClone(v));
       else s[k] = structuredClone(v);

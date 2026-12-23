@@ -24,15 +24,15 @@
       ajustar(S);
     });
   }
-  const ESTILOS = [['duel', '⚔️ Duelo central'], ['bar', '📺 Barra inferior TV']] as const;
+  const ESTILOS = [['duel', '⚔️ Central'], ['bar', '📺 Barra TV']] as const;
 </script>
 
-<div class="row"><span>Diseño en pantalla:</span>{#each ESTILOS as [k, txt] (k)}<button data-pstyle={k} class={(S?.pensStyle === 'bar' ? 'bar' : 'duel') === k ? 'on' : ''} onclick={() => cambiar(S => { S.pensStyle = k; })}>{txt}</button>{/each}</div>
+<div class="row pstyle"><span class="solopc">Diseño en pantalla:</span>{#each ESTILOS as [k, txt] (k)}<button data-pstyle={k} class={(S?.pensStyle === 'bar' ? 'bar' : 'duel') === k ? 'on' : ''} onclick={() => cambiar(S => { S.pensStyle = k; })}>{txt}</button>{/each}</div>
 <div class="pens">
   {#each LADOS as n (n)}
     {@const a = S ? tiros(S, n) : []}
     <div class="prow"><img id="pl{n}" alt="" src={logo(n)}><b id="pn{n}" class="pname">{S ? equipo(S, n).name : ''}</b><div class="pdots" id="pdots{n}">{#each { length: posiciones } as _, i (i)}<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions --><i data-dot="{n},{i}" class={a[i] || ''} onclick={() => circulo(n, i)}>{a[i] === 'g' ? '✓' : a[i] === 'm' ? '✕' : ''}</i>{/each}</div><span class="pcnt" id="pcnt{n}">{a.filter(x => x === 'g').length}</span>
-      <button class="go" data-pen="{n},g" onclick={() => marcar(n, 'g')}>✓ Gol</button><button class="warn" data-pen="{n},m" onclick={() => marcar(n, 'm')}>✕ Falló</button><button data-undo={n} onclick={() => deshacer(n)}>↶</button></div>
+      <div class="pbtn"><button class="go" data-pen="{n},g" onclick={() => marcar(n, 'g')}>✓ Gol</button><button class="warn" data-pen="{n},m" onclick={() => marcar(n, 'm')}>✕ Falló</button><button data-undo={n} title="Deshacer el último lanzamiento" onclick={() => deshacer(n)}>↶</button></div></div>
   {/each}
 </div>
 <div class="row" style="margin-top:12px">

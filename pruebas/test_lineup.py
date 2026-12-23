@@ -72,7 +72,8 @@ async def main():
         ok('Cancha: 11 jugadores en su puesto', len(pk)==11 and by['1']['gk'] and all(55<by[n]['y']<70 for n in '2345') and all(30<by[n]['y']<45 for n in ['6','8','10']) and all(by[n]['y']<20 for n in ['7','9','17']))
         ok('Cancha: solo número y nombre', all(x['t'] and 'DEFENSA' not in x['t'] for x in pk))
         col=await ov.eval_on_selector('#luPks .pk:not(.gk) .sh','e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e).color]')
-        ok('Cancha Quillota: círculos azules con número amarillo', col==['rgb(30, 79, 184)','rgb(242, 218, 69)'], col)
+        pal=await ov.evaluate('paletaEquipo(1)'); rgb=lambda h:'rgb(%d, %d, %d)'%tuple(int(h[i:i+2],16) for i in (1,3,5))
+        ok('Cancha: círculos con los colores del propio equipo', col==[rgb(pal['c']),rgb(pal['ac'])], [col,pal])
         await ov.screenshot(path='/tmp/ov/xi_433.png')
         # cambio de esquema: 3er delantero -> 4to medio
         await cp.click('[data-form="1,4-4-2"]'); await ov.wait_for_timeout(1800)
@@ -102,7 +103,7 @@ async def main():
         # sin hinchas ni selector de camiseta en Formaciones (los colores 3D quedan en Equipos)
         await cp.click('[data-lumode="list"]'); await ov.wait_for_timeout(1500)
         ok('Formación sin hinchas animados', await ov.locator('#fans').count()==0 and await cp.locator('#fansTg').count()==0)
-        ok('Colores 3D (holograma, campeón, penales) ahora en Equipos', await cp.locator('[data-sec="equipos"] [data-kit]').count()==2 and await cp.locator('[data-sec="formaciones"] [data-kit]').count()==0)
+        ok('Sin selector de "camiseta" (Campeón, Penales y Formación usan los colores del equipo)', await cp.locator('[data-kit]').count()==0)
         # foto de jugador
         ok('Sin foto por omisión', not await ov.is_visible('#luFj') and await cp.locator('[data-fjr="1"]').count()==0)
         await cp.select_option('[data-fjd="1"]','1'); await ov.wait_for_timeout(3500)

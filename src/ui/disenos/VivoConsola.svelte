@@ -2,7 +2,7 @@
 <script lang="ts">
   import { estado } from '../panel/contexto.svelte';
   import { pre, etiqueta } from '../panel/previsualizacion.svelte';
-  import { gol, sumar, tarjeta, relojIniciarPausar, relojAjustar, tomar, sacarTodo } from '../panel/acciones';
+  import { gol, sumar, tarjeta, tarjetasCero, relojIniciarPausar, relojAjustar, relojReiniciar, fijarPeriodo, tomar, sacarTodo } from '../panel/acciones';
   import { equipo, LADOS } from '../panel/util';
   import { irA } from '../estado.svelte';
   import BotonConfirmar from '../componentes/BotonConfirmar.svelte';
@@ -28,7 +28,7 @@
         <button class="dz-tomar" disabled={!pre.id} data-dz="tomar" onclick={tomar}>TOMAR ▶</button>
         <BotonConfirmar class="dz-sacar" data-dz="sacar" accion={sacarTodo}>Sacar todo</BotonConfirmar>
       </div>
-      <p class="dz-ayuda">Tocas una tecla y queda en <b>PREVIO</b> (amarillo, se ve en la Pre-visualización). <b>TOMAR</b> la manda al aire (verde). Lo que está al aire se saca con un toque. "Sacar todo" deja solo el marcador.</p>
+      <p class="dz-ayuda">Tocas una tecla y queda en <b>PREVIO</b> (amarillo, se ve en la VISTA PREVIA). <b>TOMAR</b> la manda al aire (verde). Lo que está al aire se saca con un toque. "Sacar todo" deja solo el marcador.</p>
     </div>
     <div class="dz-panel dz-centro">
       <div class="dz-equipos">
@@ -42,7 +42,7 @@
         <div class="dz-goles" data-dz="g2">{S ? equipo(S, 2).score : 0}</div>
       </div>
       <div class="dz-dos">
-        {#each LADOS as n (n)}<button class="dz-gol" data-dz="gol{n}" onclick={() => gol(n)}>⚽ ¡GOL! {S ? equipo(S, n).abbr : ''}</button>{/each}
+        {#each LADOS as n (n)}<button class="dz-gol" data-dz="gol{n}" onclick={() => gol(n)}>⚽ ¡GOL!</button>{/each}
       </div>
       <div class="dz-dos">
         {#each LADOS as n (n)}
@@ -50,6 +50,7 @@
             <button class="dz-sec" data-dz="menos{n}" onclick={() => sumar(n, -1)}>− gol</button>
             <button class="dz-sec dz-am" title="Tarjeta amarilla" onclick={() => tarjeta(n, 'yellow', 1)}>Amarilla {S ? equipo(S, n).yellow || 0 : 0}</button>
             <button class="dz-sec dz-ro" title="Tarjeta roja" onclick={() => tarjeta(n, 'red', 1)}>Roja {S ? equipo(S, n).red || 0 : 0}</button>
+            <BotonConfirmar class="dz-sec" data-dz="tcero{n}" title="Amarillas y rojas de este equipo a cero (doble toque)" accion={() => tarjetasCero(n)}>✕ Tarjetas</BotonConfirmar>
           </div>
         {/each}
       </div>
@@ -57,7 +58,9 @@
         <button class="dz-reloj-b {S?.clock.running ? 'warn' : 'go'}" data-dz="reloj" onclick={relojIniciarPausar}>{S?.clock.running ? '❚❚ Pausar reloj' : '▶ Iniciar reloj'}</button>
         <button class="dz-sec" onclick={() => relojAjustar(60)}>+1 min</button>
         <button class="dz-sec" onclick={() => relojAjustar(-60)}>−1 min</button>
+        <BotonConfirmar class="dz-sec" data-dz="relojcero" accion={relojReiniciar}>⟲ Reiniciar</BotonConfirmar>
       </div>
+      <div class="dz-seg dz-per-c">{#each S ? periodosDe(S) : [] as [k, txt] (k)}<button class:on={S?.period === k} data-per-c={k} aria-pressed={S?.period === k} onclick={() => fijarPeriodo(k)}>{txt}</button>{/each}</div>
     </div>
     <div class="dz-lado">
       <div class="dz-panel"><div class="dz-tit">Tanda</div><TandaMini /></div>

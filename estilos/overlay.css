@@ -309,9 +309,9 @@
   #lineup .pk.gk .sh { background:#fff; color:#111; border-color:var(--accent); }
   #lineup .pk .nm { background:rgba(0,0,0,.72); color:#fff; font-size:20px; line-height:1.15; font-weight:700; padding:3px 10px; border-radius:8px; text-align:center; overflow-wrap:anywhere; }
   #lineup .ftag { position:absolute; right:22px; top:18px; z-index:2; font-size:22px; font-weight:800; letter-spacing:3px; background:rgba(0,0,0,.65); color:var(--accent); padding:6px 16px; border-radius:8px; }
-  #lineup.kit-qui .pk .sh { background:#1E4FB8; color:#F2DA45; border-color:#fff; }
-  #lineup.kit-qui .pk.gk .sh { background:#fff; color:#1E4FB8; border-color:#F2DA45; }
-  #lineup .pk.vac .sh, #lineup.kit-qui .pk.vac .sh { background:rgba(0,0,0,.25); border:4px dashed rgba(255,255,255,.8); box-shadow:none; }
+  #lineup .pk .sh { background:var(--kc, var(--accent)); color:var(--kac, var(--ink)); border-color:#fff; }
+  #lineup .pk.gk .sh { background:#fff; color:var(--kc, #1E4FB8); border-color:var(--kac, #F2DA45); }
+  #lineup .pk.vac .sh { background:rgba(0,0,0,.25); border:4px dashed rgba(255,255,255,.8); box-shadow:none; }
   #lineup.in .pk { animation:popIn .5s cubic-bezier(.3,1.5,.5,1) both; }
   body.verde #lineup .pitch .g1 { fill:#1f4f6e; } body.verde #lineup .pitch .g2 { fill:#1a4560; }
   body.verde #lineup .pk .nm { background:#0b0f14; }

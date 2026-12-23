@@ -19,7 +19,7 @@ export function camDe(L: Logos, nombre: string): FotoEquipo {
   try { x = JSON.parse((L['cam:' + claveEq(nombre)] as string) || '{}') || {}; } catch { /* dañada: por omisión */ }
   return { d: FJ_DISENOS.some(([d]) => d === x.d) ? x.d as number : 0, r: Math.min(ROSTROS, Math.max(0, Math.round(+(x.r as number)) || 0)),
     c1: HEX.test(x.c1 || '') ? x.c1! : '', c2: HEX.test(x.c2 || '') ? x.c2! : '', pat: FJ_PATRONES.some(([p]) => p === x.pat) ? x.pat! : 'liso', esc: x.esc !== false,
-    lg: ajusteDe(x.lg), au: ajusteDe(x.au) };
+    lg: ajusteDe(x.lg), au: ajusteDe(x.au), j3d: x.j3d === 'celebra' || x.j3d === 'domina' ? x.j3d : '' };
 }
 const entre = (v: unknown, a: number, b: number, def: number) => { const n = Math.round(+(v as number)); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : def; };
 /** Ajuste de un logo, siempre válido (por omisión: en su lugar, 100 %, 15 % de transparencia, estampado). */

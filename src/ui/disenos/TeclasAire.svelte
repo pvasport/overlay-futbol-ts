@@ -1,4 +1,4 @@
-<!-- Teclas de los gráficos (como un switcher de TV): 1er toque = PREVIO (amarillo, se ve en la Pre-visualización),
+<!-- Teclas de los gráficos (como un switcher de TV): 1er toque = PREVIO (amarillo, se ve en la VISTA PREVIA),
      TOMAR o 2º toque = AL AIRE (verde). Lo que está al aire se saca con un toque. -->
 <script lang="ts">
   import { estado } from '../panel/contexto.svelte';

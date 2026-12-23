@@ -71,7 +71,8 @@ interface Prenda3D { c: string; c2: string; g: boolean; a: number }
 /** Colores del jugador 3D de un equipo (por su nombre, en L['c3d:' + NOMBRE]): camiseta, detalles (cuello y puños),
  *  short y medias. */
 interface Colores3D { cam: Prenda3D; det: string; sho: Prenda3D; med: Prenda3D }
-interface FotoEquipo { d: number; r: number; c1: string; c2: string; pat: string; esc: boolean; lg: AjusteLogo; au: AjusteLogo }
+/** j3d: jugador 3D junto a la formación ('' = no, 'celebra' = brazos arriba, 'domina' = dominando el balón; reemplaza a la foto). */
+interface FotoEquipo { d: number; r: number; c1: string; c2: string; pat: string; esc: boolean; lg: AjusteLogo; au: AjusteLogo; j3d: '' | 'celebra' | 'domina' }
 /** Escudo o auspiciador en la camiseta: corrimiento (px), tamaño (%), transparencia (%) y estampado (toma pliegues y sombras). */
 interface AjusteLogo { x: number; y: number; s: number; o: number; e: boolean }
 /** Persona de la transmisión (Biblioteca → Personas). on = presente hoy (entra en la rotación). Foto: L['per:' + id]. */
@@ -135,7 +136,9 @@ interface Estado {
   subEv: { team: number; o: Puesto; i: Puesto; id: number };
   music: Musica; tanda: TandaAlAire; pens: Penales;
   /** Efecto de la botonera (FX_LISTA): seq cambia en cada toque, at = cuándo (reloj corregido); id '' = detener. */
-  fx: { id: string; seq: number; at: number; vol: number };
+  fx: { id: string; seq: number; at: number; vol: number; gol?: boolean };
+  /** Pirotecnia automática 2 s después de cada ¡GOL! (por omisión, sí). */
+  fxGol?: boolean;
   // sistema
   sys: { purge: number };
   // biblioteca de recursos (Etapa 7) — los datos livianos viajan con el estado

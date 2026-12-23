@@ -35,9 +35,9 @@ async def main():
         ok('Crear partido crea su tanda: copia de la DEFAULT (con bloques propios)', r == [2, True, True, True], r)
         await E(f"(()=>{{const d=__S().partidos[1].datos; Object.assign(d.team1,{{name:'Everton',abbr:'EVE'}}); Object.assign(d.team2,{{name:'Wanderers',abbr:'WAN'}}); __commit();}})()"); await W(500)
         await tab('tanda'); await W(300)
-        ok('Pestaña Tanda: una fila por partido', await cp.locator('[data-sec="tandas"] [data-tdfila="1"]').count() == 1 and 'sin activar' in await cp.text_content('[data-tdfila="1"] .pthead'))
-        await cp.click('[data-tdabrir="1"]'); await W(500)
-        ok('Abrir la tanda del partido 2: una fila a la vez y se edita esa tanda', await cp.locator('[data-sec="tandas"] .ptfila.abierta').count() == 1 and await E("[tdPid, TT===__TS().tandas[tdPid]]") == [p[1], True])
+        ok('Pestaña Tanda: solo la tanda del partido activo (las demás no se muestran)', await cp.locator('[data-sec="tandas"] [data-tdfila]').count() == 1 and 'Activa' in await cp.text_content('[data-tdfila="0"] .pthead'))
+        await E(f"(UI.tdPartido='{p[1]}', tdElegir())"); await W(500)   # (desde la página solo se ve la del activo; aquí se edita la del partido 2 por dentro)
+        ok('Se edita la tanda del partido 2', await E("[tdPid, TT===__TS().tandas[tdPid]]") == [p[1], True])
         ok('Solo la tanda del partido activo sale al aire: el botón está desactivado', await cp.is_disabled('#tdPw') and 'partido activo' in await cp.inner_text('#tdPw'))
         n0 = await E(f"__TS().tandas['{p[0]}'].profiles.ent.blocks.filter(b=>b.on).length")
         await cp.uncheck('#tdList .bl:nth-child(2) input[type=checkbox]'); await W(600)
@@ -61,7 +61,7 @@ async def main():
         ok('Borrar un partido borra su tanda (ninguna tanda queda sin partido)', r == [2, 2, True], r)
 
         # ---- al aire: la del activo; cambiar de partido con la tanda al aire ----
-        await tab('tanda'); await cp.click('[data-tdabrir="0"]'); await W(400)
+        await tab('tanda'); await E(f"(UI.tdPartido='{p[0]}', tdElegir())"); await W(400)
         await cp.click('#tdPw'); await W(1500)
         ok('La tanda DEFAULT (partido activo) sale al aire', await E("__S().tanda.on") is True and await ov.evaluate(f"T===TND_conjunto(TC,'').tandas['{p[0]}']"))
         await tab('pre'); await cp.click('[data-ptactivar="1"]'); await W(500)
@@ -76,7 +76,7 @@ async def main():
         await tab('tanda'); await W(300)
 
         # ---- imágenes nombradas ----
-        await cp.click('[data-tdabrir="1"]'); await W(400)
+        await W(400)   # (el partido 2 ya es el activo: se ve su tanda)
         j = await E("TT.blocks.findIndex(b=>b.type==='pres')")
         await cp.click('#tdk [data-tds="ed"]'); await cp.select_option('#tdSel', str(j)); await W(400)
         open('/tmp/tn_logo.png', 'wb').write(base64.b64decode(PNG.split(',')[1]))

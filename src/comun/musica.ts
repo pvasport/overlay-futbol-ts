@@ -68,6 +68,17 @@ const FX_LISTA: readonly Efecto[] = [
 ];
 const FX_VOL = 0.8;   // volumen de efectos por omisión
 const fxDe = (id: string): Efecto | undefined => FX_LISTA.find(f => f.id === id);
+/** Pirotecnia con cada ¡GOL!: parte FX_GOL_MS después (la orden va con el gol, así OBS la dispara exacta). */
+const FX_GOL_MS = 2000;
+function fxConGol(S: Estado, now: number): void {
+  if (S.fxGol === false || !fxDe('piro')) return;
+  const o = S.fx || ({ vol: FX_VOL } as Estado['fx']);
+  S.fx = { id: 'piro', seq: (o.seq || 0) + 1, at: now + FX_GOL_MS, vol: o.vol ?? FX_VOL, gol: true };
+}
+/** Si se quitó el gol antes de que partiera su pirotecnia, no sale. */
+function fxQuitarGol(S: Estado, now: number): void {
+  const o = S.fx; if (o && o.gol && o.id && o.at > now) S.fx = { id: '', seq: o.seq + 1, at: now, vol: o.vol };
+}
 /** Segundos que lleva el efecto pedido (o -1 si no hay ninguno sonando a esta hora). */
 function fxPos(e: Partial<Estado['fx']> | undefined, now: number): number {
   const f = e && e.id ? fxDe(e.id) : undefined; if (!f) return -1;

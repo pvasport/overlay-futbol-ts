@@ -79,7 +79,7 @@ async def main():
         await cp.click('[data-goal="1"]'); await cp.wait_for_timeout(400)
         ok('Goleadores: el gol aparece en la lista del panel', await cp.locator('#gList1 .gr').count() >= 1)
         await cp.click('#tIntro'); await cp.wait_for_timeout(300)
-        ok('Mostrar en pantalla: 1er toque prepara (amarillo) y avisa en la pre-visualización', 'pv' in (await cp.get_attribute('#tIntro', 'class')) and 'Mostrar Presentación' in await cp.inner_text('#pvwTag'))
+        ok('Mostrar en pantalla: 1er toque prepara (amarillo), sin texto encima de la VISTA PREVIA', 'pv' in (await cp.get_attribute('#tIntro', 'class')) and await cp.locator('#pvwTag').count() == 0)
         await cp.wait_for_timeout(600); await cp.click('#tIntro'); await ov.wait_for_timeout(800)
         ok('Mostrar en pantalla: 2º toque sale al aire', 'on' in (await cp.get_attribute('#tIntro', 'class')).split() and await ov.is_visible('#intro'))
         await cp.click('#tIntro'); await cp.wait_for_timeout(300)

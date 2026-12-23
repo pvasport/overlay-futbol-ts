@@ -29,7 +29,7 @@ async def main():
         ok('Equipos ocupa todo el ancho', await cp.evaluate("document.querySelector('[data-sec=equipos]').classList.contains('wide')"))
         ok('Equipos: logo de cada equipo a la vista', await cp.evaluate("['eqL1','eqL2'].every(i=>document.getElementById(i).naturalWidth>0)"))
         rows = await cp.evaluate("(()=>{const f=document.querySelector('.eqcard .eqf'); const ys=new Set([...f.children].map(c=>Math.round(c.getBoundingClientRect().top))); return ys.size})()")
-        ok('Equipos: menú, nombre, guardar y colores en 4 filas (equipo escrito a mano)', rows == 4, rows)
+        ok('Equipos: menú, nombre y guardar en 3 filas (equipo escrito a mano)', rows == 3, rows)
 
         # ── Formación y Holograma: categorías alineadas entre equipos ──
         mis = await cp.evaluate("""(()=>{const bad=[]; document.querySelectorAll('.cats .cat:not(.head)').forEach(c=>{const cc=c.querySelectorAll(':scope > .cc'); if(cc.length===2){const a=cc[0].getBoundingClientRect().top,b=cc[1].getBoundingClientRect().top; if(Math.abs(a-b)>1) bad.push(c.querySelector('.cath').textContent)}}); return bad})()""")
@@ -109,7 +109,7 @@ async def main():
         f2 = cp.frame_locator('#pvf2')
         ok('1er toque: se ve en la pre-visualización', 'hidden' not in (await f2.locator('#intro').get_attribute('class') or ''))
         ok('La vista previa en vivo no cambia', 'hidden' in (await cp.frame_locator('#pvf').locator('#intro').get_attribute('class') or ''))
-        ok('Aviso con cuenta regresiva en la pre-visualización', 'toca el botón otra vez' in await cp.inner_text('#pvwTag'))
+        ok('Sin texto encima de la VISTA PREVIA (el botón preparado queda amarillo)', await cp.locator('#pvwTag').count() == 0 and 'pv' in (await cp.get_attribute('#tIntro', 'class')).split())
         await cp.click('#tIntro'); await ov.wait_for_timeout(1500)
         ok('2º toque: sale al aire', await cp.evaluate("__S().show.intro") and 'hidden' not in (await ov.get_attribute('#intro', 'class') or '') and 'on' in (await cp.get_attribute('#tIntro', 'class')).split())
         await cp.click('#tHg1'); await W(400); await cp.click('#tLu1'); await W(400)
@@ -117,7 +117,7 @@ async def main():
         await cp.click('#tHg1'); await W(300)
         ok('…y el anterior ya no se confirma con un toque', not await cp.evaluate("__S().show.holo"))
         await W(10500)
-        ok('Sin 2º toque en 10 s: vuelve a la normalidad', 'pv' not in (await cp.get_attribute('#tHg1', 'class')).split() and not await cp.evaluate("__S().show.holo") and not await cp.inner_text('#pvwTag'))
+        ok('Sin 2º toque en 10 s: vuelve a la normalidad', 'pv' not in (await cp.get_attribute('#tHg1', 'class')).split() and not await cp.evaluate("__S().show.holo") )
         ok('…y la pre-visualización vuelve a mostrar lo que está al aire', 'hidden' not in (await f2.locator('#intro').get_attribute('class') or '') and await f2.locator('#hg.on').count() == 0)
         await cp.click('#tIntro'); await W(400)
         ok('Ocultar algo que está al aire: un solo toque, inmediato', not await cp.evaluate("__S().show.intro") and 'pv' not in (await cp.get_attribute('#tIntro', 'class')).split())

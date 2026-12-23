@@ -3,10 +3,6 @@
 // ---- banner CAMPEÓN (cinta flameante, hinchas con banderas, papel picado, fuegos y gritos) ----
 /** Colores del campeón por camiseta (b1/b2 bandas, ac acento, dk oscuro, fg letra, conf papel picado). */
 interface ColoresCampeon { b1: string; b2: string; ac: string; dk: string; fg: string; conf: string[]; cheers?: string[] }
-const CH_COL: Record<string, ColoresCampeon> = {
-  qui:  { b1: '#1E4FB8', b2: '#123784', ac: '#F2DA45', dk: '#0a1f52', fg: '#fff', cheers: ['¡CAMPEONES!', '¡AGUANTE QUILLOTA!', '¡DALE AZUL!', '¡OLÉ, OLÉ!'], conf: ['#1E4FB8', '#F2DA45', '#ffffff', '#3468D6'] },
-  aflp: { b1: '#FFD21F', b2: '#e8b800', ac: '#1E8E3E', dk: '#0b3a1c', fg: '#0b3a1c', cheers: ['¡CAMPEONES!', '¡LEPELEPELE!', '¡VAMOS PLACERES!', '¡OLÉ, OLÉ!'], conf: ['#FFD21F', '#1E8E3E', '#ffffff', '#FFE45C'] }
-};
 let champTeam = 0, champKey = '', champTimers: ReturnType<typeof setTimeout>[] = [], champHide: ReturnType<typeof setTimeout> | undefined;
 const CH_ANIMS: Animation[] = [];
 function chAnim(el: Element, kf: Keyframe[], opt: KeyframeAnimationOptions) { try { const a = el.animate(kf, opt); CH_ANIMS.push(a); return a; } catch (e) { return null; } }
@@ -33,9 +29,11 @@ function champRibbon(W: number, H: number, c: ColoresCampeon, cr: string, title:
   return s;
 }
 function paintChamp(n: number, info?: { name: string; line: string } | null) {   // info (solo desde la tanda): { name, line } = nombre del campeón y resultado bajo la cinta
-  const box = $('champ'), t = eqS(n), base = CH_COL[t.kit] || CH_COL.qui;
-  const c = VERDE && t.kit === 'aflp' ? Object.assign({}, base, { ac: '#0B3A1C', conf: ['#FFD21F', '#0B3A1C', '#ffffff', '#FFE45C'] }) : base;
-  const kit = fanKit(t), cr = teamLogo(S, L, n as Lado), title = (S!.champTitle || 'CAMPEÓN').trim(), sub = (S!.champSub || '').trim();
+  const box = $('champ'), t = eqS(n), p = paletaEquipo(n), nom = (t.name || '').toLocaleUpperCase('es-CL');
+  // con fondo verde (chroma), un verde vivo se oscurece para que no se borre
+  const v = (x: string): string => { const [r, g, b] = colRgb(x); return VERDE && g > r + 40 && g > b + 40 ? colSombra(x, .35) : x; };
+  const c: ColoresCampeon = { b1: v(p.c), b2: v(p.c2), ac: v(p.ac), dk: colSombra(p.c, .4), fg: p.fg, conf: [p.c, p.ac, '#ffffff', p.c2].map(v), cheers: ['¡CAMPEONES!', nom ? `¡VAMOS ${nom}!` : '¡VAMOS!', '¡DALE CAMPEÓN!', '¡OLÉ, OLÉ!'] };
+  const kit = fanKit(n), cr = teamLogo(S, L, n as Lado), title = (S!.champTitle || 'CAMPEÓN').trim(), sub = (S!.champSub || '').trim();
   clearTimeout(champHide); champStop(); box.classList.remove('out'); box.innerHTML = ''; fanUid = 0;
   (['b1', 'b2', 'ac', 'dk', 'fg'] as const).forEach(k => box.style.setProperty('--' + k, c[k]));
   const tail = `<svg viewBox="0 0 110 200" width="110" height="200"><path d="M110 15 L0 45 L38 100 L0 155 L110 185 Z" fill="${c.b2}" stroke="${c.ac}" stroke-width="8"/></svg>`;
@@ -109,6 +107,6 @@ function hideChamp() {
 }
 function renderChamp() {
   const n = S!.show.champ || 0; if (!n) { if (!tChampN) hideChamp(); champKey = ''; return; }   // si la tanda muestra el campeón, no se oculta
-  const t = eqS(n), key = [n, t.kit, t.logo, t.name, S!.champTitle, S!.champSub, !!S!.lite, teamLogo(S, L, n as Lado).length].join('|');
+  const t = eqS(n), key = [n, JSON.stringify(paletaEquipo(n)), t.logo, t.name, S!.champTitle, S!.champSub, !!S!.lite, teamLogo(S, L, n as Lado).length].join('|');
   if (key !== champKey || !champTeam) { champKey = key; paintChamp(n); }
 }

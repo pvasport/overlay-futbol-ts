@@ -77,7 +77,12 @@
 
 {#if cam}
   <div class="fjcfg" data-fj={n}>
-    <label class="fld">Diseño
+    <label class="fld">Jugador 3D
+      <select data-j3d={n} value={cam.j3d} onchange={e => guardar({ j3d: e.currentTarget.value as FotoEquipo['j3d'] })}>
+        <option value="">Ninguno</option><option value="celebra">🙌 Celebrando (brazos arriba)</option><option value="domina">⚽ Dominando el balón</option>
+      </select></label>
+    {#if cam.j3d}<small class="hint" style="margin:0">Va a la derecha de la formación, con los colores del equipo (en su lugar no va la foto).</small>{/if}
+    <label class="fld">Foto de jugador
       <select data-fjd={n} value={cam.d} onchange={e => guardar({ d: +e.currentTarget.value })}>
         {#each FJ_DISENOS as [d, t] (d)}<option value={d}>{t}</option>{/each}
       </select></label>

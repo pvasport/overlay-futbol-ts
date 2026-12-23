@@ -4,7 +4,10 @@
 //   · No → se ofrece mover todo a una sala nueva (Sistema → Sala y links).
 // Los cambios de otros dispositivos quedan en un registro (los últimos 50) en Sistema → Conexión con OBS.
 // Lo guardado que llega al conectar (retenido) solo se anota: puede ser de otro equipo propio de antes.
+// Con la cuenta iniciada no hay aviso: la sala es de la cuenta y todos sus dispositivos son del mismo usuario
+// (una sesión, en todos sus equipos). Solo se anota en el registro.
 import { panel } from './contexto.svelte';
+import { acceso } from './acceso.svelte';
 
 export interface CambioAjeno { at: number; dev: string; tema: string; guardado: boolean; n: number }
 const TEMAS: Record<string, string> = {
@@ -32,7 +35,7 @@ export function cambioAjeno(sub: string, dev: string, at: number, guardado: bool
   if (u && u.dev === id && u.tema === tema && u.guardado === guardado && at - u.at < 10000) { u.at = at; u.n++; }
   else { R.unshift({ at: at || Date.now(), dev: id, tema, guardado, n: 1 }); if (R.length > MAX) R.length = MAX; }
   guardar('registro', $state.snapshot(R));
-  if (!guardado && !conocidos().includes(id) && !intrusos.alerta) intrusos.alerta = R[0];
+  if (!guardado && !acceso.usuario && !conocidos().includes(id) && !intrusos.alerta) intrusos.alerta = R[0];
 }
 /** "Sí, es mío": el dispositivo queda como conocido en esta sala. */
 export function esMio(): void {

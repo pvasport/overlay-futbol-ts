@@ -1,4 +1,4 @@
-<!-- Sección "Mostrar en pantalla": cada botón pasa primero por la pre-visualización
+<!-- Sección "Mostrar en pantalla": cada botón pasa primero por la VISTA PREVIA
      (lógica en src/ui/panel/previsualizacion.svelte.ts). -->
 <script lang="ts">
   import { estado, cambiar } from '../panel/contexto.svelte';
@@ -41,4 +41,4 @@
     {/each}
   </div>
 {/each}
-<div class="hint">Verde = al aire. <b>1er toque:</b> el cambio se ve solo en la <b>Pre-visualización</b> y el botón queda amarillo. <b>2º toque antes de 10 s:</b> sale al aire. Si no lo vuelves a tocar, se cancela solo. <b>Ocultar</b> algo que está al aire es inmediato: un solo toque.</div>
+<div class="hint">Verde = al aire. <b>1er toque:</b> el cambio se ve solo en la <b>VISTA PREVIA</b> y el botón queda amarillo. <b>2º toque antes de 10 s:</b> sale al aire. Si no lo vuelves a tocar, se cancela solo. <b>Ocultar</b> algo que está al aire es inmediato: un solo toque.</div>

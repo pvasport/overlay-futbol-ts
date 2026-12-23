@@ -1,11 +1,14 @@
 // Dibujo de los hinchas y de sus banderas que flamean (los usa el banner de campeón).
 // Todos los archivos del overlay comparten el mismo ámbito global (se cargan en orden en overlay.html).
-/** Colores de los hinchas por camiseta. */
+/** Colores de los hinchas (los del equipo: paletaEquipo). */
 interface KitHincha { base: string[]; trim: string; cross: boolean; chant: string }
-const FAN_KIT: Record<string, KitHincha> = {
-qui:  { base: ['#3468D6', '#1E4FB8', '#123784'], trim: '#F2DA45', cross: true, chant: '¡AGUANTE QUILLOTA!' },
-aflp: { base: ['#FFE45C', '#FFD21F', '#D9A800'], trim: '#1E8E3E', cross: false, chant: 'LEPELEPELE!' }
-};
+/** Colores del equipo (paletaDe); cuando termina de leer los de su escudo, vuelve a dibujar. */
+const PAL_ESPERA = new Set<string>();
+function paletaEquipo(n: number): ColoresEquipo {
+  const cr = teamLogo(S, L, n as Lado), p = paletaDe(L, eqS(n).name, cr);
+  if (!p.listo && !PAL_ESPERA.has(cr)) { PAL_ESPERA.add(cr); coloresDelLogo(cr).then(() => { if (S) render(); }); }
+  return p;
+}
 // Seis hinchas distintos (sexo, edad, rasgos): tres a la izquierda y tres a la derecha
 /** Un hincha: rasgos y posición. */
 interface Hincha { id: string; skin: string; hair: string; hairC: string; male: number; age: string; beard?: string; glasses?: number; earring?: number; paint?: number; prop: string; s: number; x: number; jump: number }
@@ -125,4 +128,7 @@ function waveFlag(x0: number, y0: number, w: number, h: number, kit: KitHincha, 
   }
   return `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${content}</defs></svg>${strips}`;
 }
-function fanKit(t: Equipo): KitHincha { const k = FAN_KIT[t.kit] || FAN_KIT.qui; return VERDE && k.trim === '#1E8E3E' ? Object.assign({}, k, { trim: '#0B3A1C' }) : k; }
+function fanKit(n: number): KitHincha {
+  const p = paletaEquipo(n), nom = (eqS(n).name || '').toLocaleUpperCase('es-CL');
+  return { base: [colHex(colRgb(p.c).map(x => x + (255 - x) * .18)), p.c, p.c2], trim: VERDE && /^#[0-9a-f]{2}[c-f]/i.test(p.ac) && colRgb(p.ac)[1] > 120 && colRgb(p.ac)[0] < 90 ? colSombra(p.ac, .4) : p.ac, cross: false, chant: nom ? `¡VAMOS ${nom}!` : '¡VAMOS!' };
+}

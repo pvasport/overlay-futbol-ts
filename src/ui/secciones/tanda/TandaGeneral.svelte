@@ -34,7 +34,7 @@
   <div class="tdl">Franja inferior con el marcador</div>
   <div class="row"><button id="tdStrip" class:on={!!Tt?.g.strip} onclick={() => alternar('strip')}>Mostrar franja</button></div>
   <div class="tdf"><label id="tdStripLbl">Texto de la franja (perfil {TND_PNAME[perfil()]})</label><input type="text" data-tdg="stripT" value={g('stripT')}></div>
-  <div class="hint">El marcador, los nombres y los escudos de la franja se toman automáticamente del marcador global: <b id="tdScore">{S ? `${S.team1.name} ${S.team1.score} – ${S.team2.score} ${S.team2.name}` : ''}</b></div>
+  <div class="hint solopc">El marcador, los nombres y los escudos de la franja se toman automáticamente del marcador global: <b id="tdScore">{S ? `${S.team1.name} ${S.team1.score} – ${S.team2.score} ${S.team2.name}` : ''}</b></div>
   <div class="tdl">Final</div>
   <div class="row"><button id="tdEnd" class:on={!!Tt?.g.endOff} onclick={() => alternar('endOff')}>Apagar sola al terminar la cuenta regresiva</button></div>
   <div class="tdl">Ejemplo</div>

@@ -1,5 +1,6 @@
 // Vista del marcador: dibujo general (render), tarjetas, penales y goles.
 // Todos los archivos del overlay comparten el mismo ámbito global (se cargan en orden en overlay.html).
+let lineupPal = '';   // colores con que se pintó la formación (si cambian, se repinta)
 function render(fresh?: boolean) {
   const P = prev;
   const safe = (f: () => void) => { try { f(); } catch (e) { console.error('overlay:', e); } };
@@ -48,7 +49,7 @@ function render(fresh?: boolean) {
   safe(paintGoals);
   safe(() => {
     const lu = S!.show.lineup || 0, plu = P ? (P.show.lineup || 0) : 0;
-    if (lu && (lu !== plu || !P || JSON.stringify([eqS(lu).xi, eqS(lu).subs]) !== JSON.stringify([eqDe(P, lu)!.xi, eqDe(P, lu)!.subs]) || eqS(lu).name !== eqDe(P, lu)!.name || S!.lineupMode !== P.lineupMode || eqS(lu).formation !== eqDe(P, lu)!.formation || eqS(lu).logo !== eqDe(P, lu)!.logo || eqS(lu).kit !== eqDe(P, lu)!.kit)) paintLineup(lu);
+    if (lu && (lu !== plu || !P || JSON.stringify([eqS(lu).xi, eqS(lu).subs]) !== JSON.stringify([eqDe(P, lu)!.xi, eqDe(P, lu)!.subs]) || eqS(lu).name !== eqDe(P, lu)!.name || S!.lineupMode !== P.lineupMode || eqS(lu).formation !== eqDe(P, lu)!.formation || eqS(lu).logo !== eqDe(P, lu)!.logo || JSON.stringify(paletaEquipo(lu)) !== (lineupPal || ''))) { lineupPal = JSON.stringify(paletaEquipo(lu)); paintLineup(lu); }
     if (lu && plu && lu !== plu) { const el = $('lineup'); el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
     toggle($('lineup'), !!lu, !!plu);
     fotoLineup();
@@ -78,7 +79,6 @@ function paintCards(n: number) {
 }
 
 // colores de cada lado según la camiseta del equipo (Quillota azul, Los Placeres amarillo)
-const PEN_COL: Record<string, string[]> = { qui: ['#1E4FB8', '#123784', '#fff'], aflp: ['#FFD21F', '#e8b800', '#0b1410'] };
 function penWinner(a: string[], b: string[], reg: number) {
   const ga = a.filter(x => x === 'g').length, gb = b.filter(x => x === 'g').length, na = a.length, nb = b.length;
   if (na <= reg && nb <= reg) {
@@ -91,7 +91,7 @@ function paintPens() {
   const P = S!.pens || { t1: [], t2: [], slots: 5 }, PP = prev && prev.pens, el = $('pens');
   const style = S!.pensStyle === 'bar' ? 'bar' : 'duel';
   el.classList.toggle('st-duel', style === 'duel'); el.classList.toggle('st-bar', style === 'bar');
-  [1, 2].forEach(n => { const c = PEN_COL[eqS(n).kit] || PEN_COL[n === 1 ? 'qui' : 'aflp'], k = n === 1 ? 'a' : 'b';
+  [1, 2].forEach(n => { const q = paletaEquipo(n), c = [q.c, q.c2, q.fg], k = n === 1 ? 'a' : 'b';
     el.style.setProperty('--p' + k, c[0]); el.style.setProperty('--p' + k + '2', c[1]); el.style.setProperty('--p' + k + 'fg', c[2]);
     $('pS' + n).classList.toggle('dk', c[2] !== '#fff'); });
   const a = P.t1 || [], b = P.t2 || [], w = penWinner(a, b, 5);

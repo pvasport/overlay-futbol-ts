@@ -24,7 +24,9 @@
   $effect(() => {
     const e = fx; if (!e || e.seq === visto) return;
     const nuevo = visto >= 0; visto = e.seq; if (!nuevo) return;   // al abrir el panel no repite el último efecto
-    try { const E = motorMusica(), f = fxDe(e.id), p = fxPos(e, ahora()); if (f && p >= 0) E.fx(f, p).catch(() => {}); else E.fxParar(); } catch { /* sin audio */ }
+    const tocarLocal = () => { try { const E = motorMusica(), f = fxDe(e.id), p = fxPos(e, ahora()); if (f && p >= 0) E.fx(f, p).catch(() => {}); else E.fxParar(); } catch { /* sin audio */ } };
+    const falta = e.id ? e.at - ahora() : 0;   // programado: la pirotecnia del gol parte 2 s después
+    if (falta > 0) setTimeout(() => { if (S?.fx?.seq === e.seq) tocarLocal(); }, falta); else tocarLocal();
   });
 
   // punto rojo de la pestaña y estado de OBS
@@ -51,6 +53,7 @@
     {/each}
   </div>
   <div class="row"><button id="fxStop" class="warn" disabled={!actual} onclick={detener}>■ Detener{actual ? ' · ' + actual.name + ' ' + Math.ceil(actual.dur - pos) + ' s' : ''}</button></div>
+  <label class="row fxgol"><input type="checkbox" id="fxGol" checked={S?.fxGol !== false} onchange={e => { const v = e.currentTarget.checked; cambiar(S => { S.fxGol = v; }); }}> 🎆 Pirotecnia con cada gol (2 s después del ¡GOL!)</label>
   <div class="row muvol"><span>Volumen de efectos</span><input type="range" id="fxVol" min="0" max="100" value={vol} oninput={e => volumen(+e.currentTarget.value)}><b>{vol}%</b></div>
   <div class="hint">Los efectos salen por el overlay de OBS <b>encima de la música y la tanda, sin cortarlas</b>, con su propio volumen. Todos quedan al mismo nivel y este volumen vale para todos. El medidor de Música también los muestra.</div>
 </div>

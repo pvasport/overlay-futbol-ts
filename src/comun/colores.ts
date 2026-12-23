@@ -60,8 +60,19 @@ function coloresDelLogo(src: string): Promise<[string, string]> {
   const def: [string, string] = ['#1E4FB8', '#FFFFFF'];
   if (!src) return Promise.resolve(def);
   let p = colDeLogos.get(src);
-  if (!p) { p = colLeerLogo(src).then(v => v || def, () => def); colDeLogos.set(src, p); }
+  if (!p) { p = colLeerLogo(src).then(v => v || def, () => def); p.then(v => colLogoListo.set(src, v)); colDeLogos.set(src, p); }
   return p;
+}
+const colLogoListo = new Map<string, [string, string]>();
+/** Colores de un equipo para Campeón, Penales, Formación, hinchas y tanda: los del jugador 3D (lo configurado en el
+ *  equipo o, si falta, los de su escudo). c = principal, c2 = más oscuro, ac = detalle (siempre contrasta), fg = letra
+ *  legible sobre c. listo = false mientras se leen los colores del escudo (se puede volver a pedir después). */
+interface ColoresEquipo { c: string; c2: string; ac: string; fg: string; listo: boolean }
+function paletaDe(L: Logos | null | undefined, nombre: string, logo: string): ColoresEquipo {
+  const lg = logo ? colLogoListo.get(logo) : undefined; if (logo && !lg) coloresDelLogo(logo);
+  const f = colores3dFinales(colores3dDe((L || {}) as Logos, nombre), lg || ['', '']), c = f.cam.c;
+  let ac = f.det; if (Math.abs(colLuz(ac) - colLuz(c)) < 60) ac = colLuz(c) > 140 ? '#111111' : '#FFFFFF';
+  return { c, c2: colSombra(c, .72), ac, fg: colLuz(c) > 150 ? '#0b1410' : '#ffffff', listo: !logo || !!lg };
 }
 async function colLeerLogo(src: string): Promise<[string, string] | null> {
   const im = await cargarImagen(src);

@@ -4,17 +4,13 @@
   import { onMount } from 'svelte';
   import { ui, guardarUI, vistas } from '../estado.svelte';
   import { panel } from '../panel/contexto.svelte';
-  import { pre, etiqueta, ESPERA_MS } from '../panel/previsualizacion.svelte';
   import { EQUIPO_LIVIANO } from '../panel/motor-musica';
 
-  // aviso sobre la pre-visualización: botón preparado (con cuenta regresiva) o revisión de un bloque de la tanda
+  // revisión de un bloque de la tanda en VISTA PREVIA: solo el botón para cerrarla, debajo (nada encima de la imagen;
+  // un botón preparado ya se ve amarillo, con su cuenta regresiva)
   let ahora = $state(Date.now());
-  onMount(() => { const t = setInterval(() => (ahora = Date.now()), 250); return () => clearInterval(t); });
-  const aviso = $derived.by(() => {
-    void ahora; const c = panel(); if (!c) return { txt: '', cerrar: false };
-    if (pre.id) return { txt: `👁 ${etiqueta(c.S, pre.id)} · toca el botón otra vez para enviarlo (${Math.max(0, Math.ceil((pre.at + ESPERA_MS - Date.now()) / 1000))} s)`, cerrar: false };
-    const r = c.revisionTanda(); return { txt: r || '', cerrar: !!r };
-  });
+  onMount(() => { const t = setInterval(() => (ahora = Date.now()), 500); return () => clearInterval(t); });
+  const revision = $derived.by(() => { void ahora; return !!panel()?.revisionTanda(); });
 
   // En celulares y tablets parten ocultas (cada una es un overlay completo: videos, 3D…, y con la tanda al aire
   // el teléfono se quedaba sin memoria). Si las muestras, se recuerda.
@@ -38,15 +34,16 @@
 
 <aside class="colpv">
   <div class="pvbox" id="pvBox1" class:off={oculta1} style:width={ancho(ui.pvw1)}>
-    <div class="pvhead"><b><i class="pvdot live"></i>Vista previa en vivo</b><button id="pvTg" onclick={() => alternar('pv')}>{oculta1 ? 'Mostrar' : 'Ocultar'}</button></div>
+    <div class="pvhead"><b><i class="pvdot live"></i>AL AIRE</b><button id="pvTg" onclick={() => alternar('pv')}>{oculta1 ? 'Mostrar' : 'Ocultar'}</button></div>
     <div class="preview" id="pv"><iframe id="pvf" title="preview" src={!oculta1 && vistas[1] ? vistas[1] : undefined}></iframe></div>
-    <div class="pvoff hint" id="pvOff">Vista previa oculta (ahorra recursos en este equipo{EQUIPO_LIVIANO ? '; en el celular parte oculta para no agotar la memoria' : ''}).</div>
+    <div class="pvoff hint" id="pvOff">AL AIRE oculta (ahorra recursos en este equipo{EQUIPO_LIVIANO ? '; en el celular parte oculta para no agotar la memoria' : ''}).</div>
     <div class="pvgrip" data-grip="1" title="Arrastra para cambiar el tamaño" role="separator" aria-orientation="vertical" onpointerdown={e => arrastrar(e, 1)}>⋮</div>
   </div>
   <div class="pvbox pvw" id="pvBox2" class:off={oculta2} style:width={ancho(ui.pvw2)}>
-    <div class="pvhead"><b><i class="pvdot pre"></i>Pre-visualización</b><button id="pvTg2" onclick={() => alternar('pv2')}>{oculta2 ? 'Mostrar' : 'Ocultar'}</button></div>
-    <div class="preview" id="pv2"><iframe id="pvf2" title="pre-visualización" src={!oculta2 && vistas[2] ? vistas[2] : undefined}></iframe><div class="pvwtag" id="pvwTag" class:on={!!aviso.txt}>{aviso.txt}{#if aviso.cerrar} <button id="tdRevX">✕ Cerrar revisión</button>{/if}</div></div>
-    <div class="pvoff hint" id="pvOff2">Pre-visualización oculta.</div>
+    <div class="pvhead"><b><i class="pvdot pre"></i>VISTA PREVIA</b><button id="pvTg2" onclick={() => alternar('pv2')}>{oculta2 ? 'Mostrar' : 'Ocultar'}</button></div>
+    <div class="preview" id="pv2"><iframe id="pvf2" title="vista previa" src={!oculta2 && vistas[2] ? vistas[2] : undefined}></iframe></div>
+    {#if revision}<div class="row pvrev"><span>👁 Revisando un bloque de la tanda (no sale al aire)</span><button id="tdRevX" class="mini">✕ Cerrar revisión</button></div>{/if}
+    <div class="pvoff hint" id="pvOff2">Vista previa oculta.</div>
     <div class="hint pvwhelp">Botones de <b>Mostrar en pantalla</b>: 1er toque = se ve aquí (botón amarillo). 2º toque antes de 10 s = sale al aire. Ocultar: un toque.</div>
     <div class="pvgrip" data-grip="2" title="Arrastra para cambiar el tamaño" role="separator" aria-orientation="vertical" onpointerdown={e => arrastrar(e, 2)}>⋮</div>
   </div>

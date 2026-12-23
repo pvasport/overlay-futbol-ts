@@ -8,11 +8,11 @@ const nom = (n: Lado): string => { const c = panel(); return c ? equipo(c.S, n).
 
 // ---- marcador ----
 /** + / − sin animación. */
-export function sumar(n: Lado, d: number): void { conDeshacer(`${d > 0 ? '+' : '−'} gol ${nom(n)}`, () => cambiar(S => { const t = equipo(S, n); t.score = Math.max(0, t.score + d); })); }
-/** ¡GOL!: suma 1, lanza la animación y anota el minuto del cronómetro (12:30 → 12'). */
+export function sumar(n: Lado, d: number): void { conDeshacer(`${d > 0 ? '+' : '−'} gol ${nom(n)}`, () => cambiar((S, c) => { const t = equipo(S, n); t.score = Math.max(0, t.score + d); if (d < 0) fxQuitarGol(S, c.ahora()); })); }
+/** ¡GOL!: suma 1, lanza la animación, anota el minuto del cronómetro (12:30 → 12') y, 2 s después, la pirotecnia. */
 export function gol(n: Lado): void {
-  conDeshacer(`¡GOL! ${nom(n)}`, () => cambiar(S => {
-    const t = equipo(S, n); t.score++; S.goal = { team: n, id: Date.now() };
+  conDeshacer(`¡GOL! ${nom(n)}`, () => cambiar((S, c) => {
+    const t = equipo(S, n); t.score++; S.goal = { team: n, id: Date.now() }; fxConGol(S, c.ahora());
     (t.goals = t.goals || []).push({ min: minutoDeJuego(S), name: '' });   // en el descuento: "45+2"
   }));
 }
@@ -26,6 +26,10 @@ export function tarjeta(n: Lado, tipo: 'yellow' | 'red', d: number): void {
 
 // ---- cronómetro ----
 /** Iniciar / pausar. Al iniciar se bloquea Pre-Live ("Partido en curso"). */
+/** Reloj a cero (detenido). */
+export function relojReiniciar(): void { conDeshacer('Reloj reiniciado', () => cambiar(S => { S.clock = { running: false, startedAt: 0, baseMs: 0 }; })); }
+/** Tarjetas de un equipo a cero (amarillas y rojas del marcador). */
+export function tarjetasCero(n: Lado): void { conDeshacer(`Tarjetas de ${nom(n)} a cero`, () => cambiar(S => { const t = equipo(S, n); if (!t.yellow && !t.red) return false; t.yellow = 0; t.red = 0; })); }
 export function relojIniciarPausar(): void {
   const c0 = panel(); const corre = !!c0?.S.clock.running;
   conDeshacer(corre ? 'Reloj pausado' : 'Reloj iniciado', () => cambiar((S, c) => {

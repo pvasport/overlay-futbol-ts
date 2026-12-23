@@ -77,7 +77,7 @@ const TND_TYPES = {
     html: (b, e, img, _br, m, S1) => {
       const n = b.team === '2' ? 2 : 1, t = S1['team' + n] || {}, X: Partial<OnceTitular> = typeof xiLines === 'function' && t.xi ? xiLines(t) : {}, rows: [string, string, string][] = [];
       (typeof XI_KEYS !== 'undefined' ? XI_KEYS : []).forEach(k => (X[k] || []).forEach((p: Puesto) => { if (p.name) rows.push([p.num, p.name, XI_POS[k]]); }));
-      const dt = TND_dt(t), K = TND_KIT[m[n - 1].kit] || TND_KIT.qui;
+      const dt = TND_dt(t), K = m[n - 1].kc;
       return `<div class="side" style="--k1:${K[0]};--k2:${K[1]}">${img(m[n - 1].logo)}<b>${e(m[n - 1].name)}</b><div class="fm">${e(t.formation || '')}</div>${dt ? `<div class="dt"><small>DIRECTOR TÉCNICO</small>${e(dt)}</div>` : ''}</div>
         <div class="lst"><div class="lead">${e(b.title)}</div>${rows.length ? `<div class="pls">${rows.map((r, i) => `<div class="pl" style="animation-delay:${.5 + i * .07}s"><i style="background:${K[0]};color:${K[1]}">${e(r[0])}</i><span>${e(r[1])}</span><small>${e(r[2])}</small></div>`).join('')}</div>` : '<div class="none">Formación por confirmar</div>'}</div>`;
     }
@@ -193,7 +193,7 @@ const TND_TYPES = {
     fit: [['.ttl2', 1700], ['.who b', 760], ['.who small', 760], ['.who em', 760]],
     firma: TND_sigM,
     html: (b, e, img, _br, m) => {
-      const n = b.team === '2' ? 2 : 1, K = TND_KIT[m[n - 1].kit] || TND_KIT.qui;
+      const n = b.team === '2' ? 2 : 1, K = m[n - 1].kc;
       return `<div class="stars">${'★'.repeat(5).split('').map((x, i) => `<i style="animation-delay:${.8 + i * .12}s">★</i>`).join('')}</div><div class="ttl2">${e(b.title)}</div>
         <div class="card2"><div class="ph3">${b.photo ? img(b.photo) : `<svg viewBox="0 0 200 200"><path d="M50 30 L80 18 Q100 34 120 18 L150 30 L182 62 L158 86 L148 76 L148 186 L52 186 L52 76 L42 86 L18 62 Z" fill="${K[0]}" stroke="${K[2]}" stroke-width="5"/><text x="100" y="140" text-anchor="middle" font-family="Poppins,Arial" font-weight="800" font-size="72" fill="${K[1]}">${e(b.num)}</text></svg>`}</div>
         <div class="who">${img(m[n - 1].logo)}<b>${e(b.player)}</b><small>${b.num ? '#' + e(b.num) + ' · ' : ''}${e(m[n - 1].name)}</small>${b.note ? `<em>${e(b.note)}</em>` : ''}</div></div>`;
