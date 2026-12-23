@@ -19,6 +19,7 @@ def puede(uid, ruta, escribir):
     p=ruta.split('/')
     if p[0]=='usuarios' and len(p)>=2:
         if escribir: return uid==p[1] and uid!=OBS
+        if len(p)>=3 and p[2]=='privado': return uid==p[1]   # regla recomendada: los ajustes de la cuenta solo los lee su dueño
         return uid==p[1] or uid==ADMIN or (uid==OBS and p[1]==ADMIN)
     return False
 async def firebase(route):
@@ -53,6 +54,13 @@ async def firebase(route):
     if not puede(uid,ruta,False): DENEGADOS.append(ruta); return await resp(403,{'error':{'status':'PERMISSION_DENIED'}})
     if ruta not in DB: return await resp(404,{'error':{'status':'NOT_FOUND'}})
     return await resp(200,{'name':PRE+ruta,'fields':DB[ruta]})
+async def esperar_async(f, seg):
+    for _ in range(int(seg*4)):
+        try:
+            if await f(): return True
+        except Exception: pass
+        await asyncio.sleep(.25)
+    return False
 def tema(ruta):
     d=DB.get(ruta)
     if not d: return None
@@ -115,6 +123,15 @@ async def main():
         ok('Otro equipo con la misma cuenta cambia la sala: sin aviso de "otro dispositivo"', await cp.locator('#avisoIntruso').count()==0 and await cp.input_value('[data-f="team1.name"]')=='EQUIPO DE LA NUBE 2', await cp.input_value('[data-f="team1.name"]'))
         await cp2.fill('[data-f="team1.name"]','EQUIPO DE LA NUBE'); await cp.wait_for_timeout(1500)
         ok('…y los vuelve a dejar en el servidor MQTT para OBS', any(k.endswith('nubesala1/state') for k in retained) and any(k.endswith('nubesala1/tanda') for k in retained), list(retained)[:4])
+        # ---- ajustes de la cuenta: servidores, claves del privado y llave de GitHub en todos los equipos ----
+        await cp.evaluate("ajustesGuardar({red:'ambos', panel:{u:'panelu',p:'clave1'}, obs:{u:'obsu',p:'clave2'}, ghRepo:'pvasport/videos', ghToken:'tok123'})")
+        aj=lambda: J.loads((DB.get('usuarios/'+ADMIN+'/privado/ajustes') or {}).get('t',{}).get('stringValue','null') or 'null')
+        ok('Los ajustes se guardan en la cuenta, en su carpeta privada', await esperar(lambda: (aj() or {}).get('red')=='ambos', 6) and aj()['panel']=={'u':'panelu','p':'clave1'} and aj()['ghToken']=='tok123')
+        ok('El otro equipo de la cuenta recibe el aviso, se pone igual y se reconecta solo (Privado + Públicos)', await esperar_async(lambda: cp2.evaluate("Almacen.leerTexto('red')==='ambos' && BROKERS.length===4"), 15), await cp2.evaluate("[Almacen.leerTexto('red'), BROKERS.length]"))
+        ok('…con el usuario y la clave del privado y la llave de GitHub', await cp2.evaluate("JSON.stringify([Almacen.credencial('priv_panel'), Almacen.credencial('priv_obs'), Almacen.leerTexto('gh_repo'), Almacen.leerTexto('gh_token')])") == J.dumps([{'u':'panelu','p':'clave1'},{'u':'obsu','p':'clave2'},'pvasport/videos','tok123'], separators=(',',':')))
+        await cp.evaluate("ajustesGuardar({red:'publico', panel:null, obs:null})"); await cp.wait_for_timeout(500)
+        ok('Volver a "Públicos" en un equipo: el otro también vuelve', await esperar_async(lambda: cp2.evaluate("Almacen.leerTexto('red')==='publico' && BROKERS.length===3 && !Almacen.credencial('priv_panel')"), 15))
+        await cp2.wait_for_timeout(1500)
         # ---- recrear la sala ----
         await cp2.click('#moverSala'); await cp2.click('#dlgSi'); await cp2.wait_for_timeout(4500)
         nueva=await cp2.inner_text('#roomCode')
@@ -142,7 +159,7 @@ async def main():
             await cp2.wait_for_timeout(200)
         ok('…y se quita al llegar', not await cp2.is_visible('#accCargando') and await cp2.input_value('[data-f="team1.name"]')=='EQUIPO DE LA NUBE')
         pedidos=PEDIDOS[n0:]
-        ok('Al recargar: no pide una llave nueva y lee todo en una sola consulta (más una por las partes largas)', not any('securetoken' in u for u in pedidos) and sum(u.endswith(':batchGet') for u in pedidos)<=2 and not any('/documents/' in u and not u.endswith((':batchGet',':commit')) for u in pedidos), pedidos)
+        ok('Al recargar: no pide una llave nueva y lee todo en una sola consulta (más una por las partes largas y otra por los ajustes de la cuenta)', not any('securetoken' in u for u in pedidos) and sum(u.endswith(':batchGet') for u in pedidos)<=3 and not any('/documents/' in u and not u.endswith((':batchGet',':commit')) for u in pedidos), pedidos)
         # ---- varias cuentas en el mismo navegador ----
         await cp2.click('#accSalir'); await cp2.wait_for_timeout(1500)
         ok('Salir borra también la llave recordada', await cp2.evaluate("sessionStorage.getItem('pva2_nube_tk')") is None)

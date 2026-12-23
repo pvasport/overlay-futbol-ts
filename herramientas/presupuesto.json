@@ -10,7 +10,7 @@
     ]
   },
   "overlay": {
-    "max": 82000,
+    "max": 86016,
     "archivos": [
       "js/mqtt.min.js",
       "js/overlay.js",

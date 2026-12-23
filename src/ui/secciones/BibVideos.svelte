@@ -24,10 +24,12 @@
     Almacen.guardar('gh_repo', r);
     if (t) { if (recordar) Almacen.guardar('gh_token', t); else { llaveMemoria = t; Almacen.borrar('gh_token'); } }
     llave = ''; repoGuardado = r; guardada = !!Almacen.leerTexto('gh_token'); hayLlave = !!llaveActual();
+    panel()?.ajustesGuardar({ ghRepo: r, ghToken: Almacen.leerTexto('gh_token') || '' });   // con la cuenta: en todos sus equipos
     c?.toast(guardada ? 'Conexión con GitHub guardada en este navegador' : 'Llave lista mientras esta página esté abierta', true);
   }
   function olvidarLlave(): void {
     Almacen.borrar('gh_token'); llaveMemoria = ''; guardada = hayLlave = false;
+    panel()?.ajustesGuardar({ ghToken: '' });   // también en los otros equipos de la cuenta
     panel()?.toast('Llave de GitHub borrada de este navegador', true);
   }
 

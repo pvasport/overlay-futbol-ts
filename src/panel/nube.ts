@@ -29,6 +29,56 @@ function cambiarSala(r: string): void {
   Almacen.guardar('room', r);
   const q = new URLSearchParams(location.search); q.set('sala', r); location.search = '?' + q.toString();
 }
+// ---- ajustes de la cuenta: servidores en uso, usuario y clave del servidor privado (panel y OBS) y llave de GitHub ----
+// Se guardan en la nube (solo los lee su dueño) y se aplican en todos los equipos con la misma cuenta. El diseño del
+// panel y el tema quedan por equipo. Al cambiarlos, los demás paneles reciben un aviso sin datos (/cuenta) y los leen
+// de la nube; también se revisan al abrir el panel, al volver a la página y cada minuto. Gana el cambio más nuevo.
+interface AjustesCuenta { red: Red; panel: { u: string; p: string } | null; obs: { u: string; p: string } | null; ghRepo: string; ghToken: string; at: number }
+function ajustesLocales(): AjustesCuenta {
+  const v = Almacen.leerTexto('red');
+  return { red: v === 'privado' || v === 'ambos' ? v : 'publico', panel: Almacen.credencial('priv_panel'), obs: Almacen.credencial('priv_obs'),
+    ghRepo: Almacen.leerTexto('gh_repo') || '', ghToken: Almacen.leerTexto('gh_token') || '', at: +(Almacen.leerTexto('ajustes_at') || 0) || 0 };
+}
+const conexionDe = (a: AjustesCuenta): string => JSON.stringify([a.red, a.panel, a.obs]);
+function ajustesAplicar(a: AjustesCuenta): void {
+  Almacen.guardar('red', a.red);
+  for (const [k, c] of [['priv_panel', a.panel], ['priv_obs', a.obs]] as const) if (c && c.u) Almacen.guardar(k, c); else Almacen.borrar(k);
+  if (a.ghRepo) Almacen.guardar('gh_repo', a.ghRepo); else Almacen.borrar('gh_repo');
+  if (a.ghToken) Almacen.guardar('gh_token', a.ghToken); else Almacen.borrar('gh_token');
+  Almacen.guardar('ajustes_at', String(a.at));
+}
+const ajustesValidos = (x: unknown): x is AjustesCuenta => !!x && typeof x === 'object' && ['publico', 'privado', 'ambos'].includes((x as AjustesCuenta).red) && typeof (x as AjustesCuenta).at === 'number';
+let ajustesLeyendo = false, ajustesAvisado = false;
+/** Trae los ajustes de la cuenta. Si son más nuevos que los de este navegador, se aplican (y si cambió la conexión, se
+ *  recarga para conectarse a los servidores nuevos); si los de aquí son más nuevos (o la nube no tiene), se suben. */
+async function ajustesSincronizar(): Promise<void> {
+  if (!NUBE || !NUBE.sesion || ajustesLeyendo) return;
+  ajustesLeyendo = true;
+  try {
+    const raw = await NUBE.leerAjustes(); let n: unknown = null; try { n = raw ? JSON.parse(raw) : null; } catch { /* dañado */ }
+    const loc = ajustesLocales();
+    if (ajustesValidos(n) && n.at > loc.at) {
+      const recargar = conexionDe(n) !== conexionDe(loc); ajustesAplicar(n);
+      if (recargar) { toast('☁ Servidores de tu cuenta: conectando…', true); setTimeout(() => { const q = new URLSearchParams(location.search); q.delete('red'); location.href = location.pathname + '?' + q.toString(); }, 900); }
+    } else if (!ajustesValidos(n) || loc.at > n.at) {
+      if (!loc.at) { loc.at = Date.now(); Almacen.guardar('ajustes_at', String(loc.at)); }   // primer equipo: sube lo suyo
+      await NUBE.guardarAjustes(JSON.stringify(loc));
+    }
+  } catch { /* sin red: se reintenta en la próxima revisión */ }
+  finally { ajustesLeyendo = false; if (NUBE && NUBE.sinReglaPrivada && !ajustesAvisado) { ajustesAvisado = true; toast('☁ Ajustes de la cuenta guardados sin la carpeta privada: falta la regla de Firebase'); } }
+}
+/** Guarda en este navegador y en la cuenta un cambio de ajustes, y avisa a los otros paneles de la cuenta. */
+async function ajustesGuardar(c: Partial<AjustesCuenta>): Promise<void> {
+  const a = Object.assign(ajustesLocales(), c, { at: Date.now() }); ajustesAplicar(a);
+  if (!NUBE || !NUBE.sesion) return;
+  try { await NUBE.guardarAjustes(JSON.stringify(a)); if (conn) conn.publishCuenta(); }
+  catch { toast('☁ No se pudieron guardar los ajustes en tu cuenta (se reintenta al volver)'); }
+}
+if (NUBE) {
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && nubeLista) ajustesSincronizar(); });
+  setInterval(() => { if (document.visibilityState === 'visible' && nubeLista) ajustesSincronizar(); }, 60000);
+}
+
 async function nubeIniciar(): Promise<void> {
   const N = NUBE!, uid = N.sesion!.uid;
   // mientras llegan los datos de la nube no se edita (lo editado antes ganaría a lo guardado); sin internet, se suelta a los 10 s
@@ -45,7 +95,7 @@ async function nubeIniciar(): Promise<void> {
     }
     if (sala !== room) { Almacen.guardar('nube_sala_' + uid, sala); location.reload(); return; }
     const temas = Conexion.GUARDADOS.map((t, i) => [t, raws[i]] as const);
-    nubeLista = true;
+    nubeLista = true; ajustesSincronizar();
     const primera = !temas.some(([t, raw]) => raw && t === '/state');
     // lo de la nube se aplica como si lo entregara el servidor (la primera vez no hay nada propio que traer)
     if (!primera) for (const [t, raw] of temas) if (raw) conn!.cargar(t, raw);

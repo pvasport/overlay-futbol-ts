@@ -8,6 +8,7 @@ PVA_UI.conectar({
   get TT() { return TT; },
   get TA() { return tdActiva(); },
   get tandaPid() { return tdPid; },
+  ajustesGuardar: (c: Partial<AjustesCuenta>) => ajustesGuardar(c),
   elegirTanda: (pid: string) => { UI.tdPartido = pid; tdElegir(); },
   publicarListas: () => { if (conn) conn.publishRosters(LIB); paint(); },
   commit,

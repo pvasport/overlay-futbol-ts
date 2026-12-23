@@ -77,6 +77,19 @@ class Nube {
     }
   }
 
+  /** Ajustes de la cuenta (servidores, claves del servidor privado, llave de GitHub): en usuarios/{uid}/privado/ajustes,
+   *  que las reglas dejan leer solo a su dueño. Si las reglas aún no lo permiten, van con los temas (sinReglaPrivada). */
+  sinReglaPrivada = false;
+  private rutaAjustes(): string { return 'usuarios/' + this.s!.uid + (this.sinReglaPrivada ? '/temas/ajustes' : '/privado/ajustes'); }
+  async leerAjustes(): Promise<string | null> {
+    try { const [d] = await this.lote([this.rutaAjustes()]); return d ? d.t?.stringValue || null : null; }
+    catch (e) { if (!this.sinReglaPrivada && /PERMISSION_DENIED|403/.test(String((e as Error).message))) { this.sinReglaPrivada = true; return this.leerAjustes(); } throw e; }
+  }
+  async guardarAjustes(raw: string): Promise<void> {
+    const w = () => this.pedir('https://firestore.googleapis.com/v1/' + Nube.PROYECTO + ':commit', { method: 'POST', body: JSON.stringify({ writes: [{ update: { name: Nube.PROYECTO + '/' + this.rutaAjustes(), fields: { t: { stringValue: raw } } } }] }) }, true);
+    try { await w(); } catch (e) { if (!this.sinReglaPrivada && /PERMISSION_DENIED|403/.test(String((e as Error).message))) { this.sinReglaPrivada = true; await w(); } else throw e; }
+  }
+
   /** Cada usuario guarda lo suyo (Mis equipos incluido); asociaciones y clubes están en el código. */
   private ruta(tema: string): string { return 'usuarios/' + this.s!.uid + '/temas/' + tema.slice(1); }
   private usar(tk: string, seg: string | number): void {

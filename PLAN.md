@@ -414,3 +414,7 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - Salida en blanco (TND_CLIPS_BLANCO / TND_finBlanco): cuando un video que termina en blanco llega al final, la capa `#tflash` (blanco, z-index 8) se desvanece en 1,1 s sobre lo que viene. Si es el último bloque, la tanda se apaga sin la cortina de colores (40 ms en vez de 480 ms) y el blanco se abre directo a la transmisión; si sigue otro bloque, se abre sobre ese bloque. Si lo cortan a mano antes del final, sale con la cortina de siempre.
 ## Versión visible y "Buscar actualización" (20261223-05)
 - Sistema → Versión: la de este panel y la publicada (leída de control.html, siempre de internet). Se revisa sola al abrir, cada 15 min y al volver a la página; si hay una nueva, avisa. "Actualizar" actualiza el service worker, borra la caché de páginas y código (no la de medios) y recarga.
+
+## Ajustes de la cuenta sincronizados (20261223-06)
+- Servidores en uso, usuario y clave del privado (panel y OBS) y llave de GitHub se guardan en la nube (usuarios/{uid}/privado/ajustes; si las reglas no lo permiten, en temas/ajustes con aviso) y se aplican en todos los equipos de la cuenta. Gana el más nuevo (at). Al cambiarlos se publica /cuenta (sin datos) y los demás paneles los leen y se reconectan; también al abrir, al volver a la página y cada minuto. Diseño del panel y tema siguen por equipo.
+- Máximo del overlay: 80 a 84 KB (el aviso /cuenta va en la conexión común).

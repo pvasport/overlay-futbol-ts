@@ -72,6 +72,7 @@ const conn = ESPERA ? null : connectRoom(room!, {
   },
   onMusicSt: (st, from) => muOnSt(st, from),
   onAck: (a, from) => cxOnAck(a, from),
+  onCuenta: () => { ajustesSincronizar(); },
   onStatus: (t, ok) => { online = ok; $('status').textContent = t; $('status').className = 'st' + (ok ? ' ok' : ''); paintSync(); }
 });
 type Publicador = 'publishState' | 'publishLogos' | 'publishLogosEq' | 'publishLogosTor' | 'publishRosters' | 'publishTanda';

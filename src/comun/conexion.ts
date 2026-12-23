@@ -18,7 +18,7 @@ interface MqttCliente {
 declare const mqtt: { connect(url: string, o: Record<string, unknown>): MqttCliente } | undefined;
 
 /** Tema de MQTT (dentro de la sala). */
-type Tema = '/state' | '/delta' | '/logos' | '/logoseq' | '/logostor' | '/tick' | '/rosters' | '/tanda' | '/musicst' | '/ack';
+type Tema = '/state' | '/delta' | '/logos' | '/logoseq' | '/logostor' | '/tick' | '/rosters' | '/tanda' | '/musicst' | '/ack' | '/cuenta';
 /** Cambio liviano del estado: solo las claves que cambiaron, encadenado al mensaje anterior (base). */
 interface Delta { base: string; d: Record<string, unknown> }
 type TemaGuardado = '/state' | '/logos' | '/logoseq' | '/logostor' | '/rosters' | '/tanda';
@@ -36,6 +36,8 @@ interface EventosConexion {
   onTanda?(t: ConjuntoTandas | Tanda | null, sentAt: number): void;
   onMusicSt?(st: any, from: string, sentAt: number): void;
   onAck?(a: Confirmacion | null, from: string, sentAt: number): void;
+  /** Otro panel de la misma cuenta cambió sus ajustes (servidores, claves, llave de GitHub): hay que leerlos de la nube. */
+  onCuenta?(from: string): void;
   onApplied?(k: string, sentAt: number, retained: boolean): void;
   /** Llegó un cambio de otro dispositivo (dev: su identificador persistente; guardado: venía retenido). */
   onAjeno?(sub: string, dev: string, sentAt: number, guardado: boolean): void;
@@ -81,7 +83,7 @@ class Conexion {
   static readonly CAMBIOS: ReadonlySet<string> = new Set(['/state', '/delta', '/logos', '/logoseq', '/logostor', '/rosters', '/tanda']);
   /** Al leer JSON de la red: descarta claves que podrían alterar prototipos (__proto__, constructor, prototype). */
   static sinClavesPeligrosas(k: string, v: unknown): unknown { return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v; }
-  static readonly TEMAS: readonly Tema[] = ['/state', '/delta', '/logos', '/logoseq', '/logostor', '/tick', '/rosters', '/tanda', '/musicst', '/ack'];
+  static readonly TEMAS: readonly Tema[] = ['/state', '/delta', '/logos', '/logoseq', '/logostor', '/tick', '/rosters', '/tanda', '/musicst', '/ack', '/cuenta'];
   /** Espera antes de mandar el estado completo (guardado en el servidor) después de un cambio liviano. */
   static readonly ESPERA_COMPLETO = 1000;
   static readonly GUARDADOS: readonly TemaGuardado[] = ['/state', '/logos', '/logoseq', '/logostor', '/rosters', '/tanda'];   // los que el servidor retiene
@@ -113,7 +115,7 @@ class Conexion {
     this.base = TOPIC_BASE + room;
     this.B = BROKERS.map((url, i) => ({ i, url, name: BROKER_NAMES[i], client: null, connected: false, lastPong: Date.now(), rtt: -1, got: {} }));
     // los métodos públicos quedan enlazados a esta conexión: el código heredado los copia y los envuelve
-    for (const k of ['onConnect', 'brokers', 'rtt', 'resync', 'publishState', 'publishLogos', 'publishLogosEq', 'publishLogosTor', 'publishRosters', 'publishTanda', 'publishMusicSt', 'publishAck', 'tick', 'flush'] as const)
+    for (const k of ['onConnect', 'brokers', 'rtt', 'resync', 'publishState', 'publishLogos', 'publishLogosEq', 'publishLogosTor', 'publishRosters', 'publishTanda', 'publishMusicSt', 'publishCuenta', 'publishAck', 'tick', 'flush'] as const)
       (this as Record<string, unknown>)[k] = (this[k] as (...a: unknown[]) => unknown).bind(this);
     this.B.forEach(b => this.conectar(b));
     // Vigilancia propia: cada 4 s un "ping" a sí mismo por cada servidor. Si no vuelve en 12 s,
@@ -281,6 +283,7 @@ class Conexion {
     else if (sub === '/tanda') { const t = data.tanda as ConjuntoTandas | Tanda | null; if (t === null || t === undefined || (esObjeto(t) && (esObjeto((t as ConjuntoTandas).tandas) || esObjeto((t as Tanda).profiles)))) cb.onTanda && cb.onTanda(t || null, at); }   // (una sola tanda: versión anterior)
     else if (sub === '/musicst') cb.onMusicSt && cb.onMusicSt(data.st || null, data.from || '', at);
     else if (sub === '/ack') cb.onAck && cb.onAck((data.ack as Confirmacion) || null, data.from || '', at);
+    else if (sub === '/cuenta') cb.onCuenta && cb.onCuenta(data.from || '');
     if ((Conexion.GUARDADOS as readonly string[]).includes(sub)) cb.onApplied && cb.onApplied(sub.slice(1), at, retained);
   }
   /** Un servidor que vuelve puede tener datos viejos guardados: se le reenvía la versión más nueva conocida. */
@@ -399,6 +402,8 @@ class Conexion {
   publishTanda(t: ConjuntoTandas, done?: (err?: unknown) => void) { this.pub('/tanda', { tanda: TND_paraGuardar(t) }, true, done); }
   /** El overlay de OBS informa si está sonando y qué tiene listo (no se guarda). */
   publishMusicSt(st: unknown) { this.pub('/musicst', { st }, false); }
+  /** Aviso sin datos (nada secreto viaja por aquí): "cambié los ajustes de la cuenta, léelos de la nube". */
+  publishCuenta() { this.pub('/cuenta', {}, false); }
   /** El overlay de OBS confirma que aplicó un cambio. */
   publishAck(ack: Confirmacion) { this.pub('/ack', { ack }, false); }
   tick() { this.pub('/tick', {}, false); }

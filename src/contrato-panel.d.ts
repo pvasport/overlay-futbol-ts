@@ -48,6 +48,8 @@ interface ContextoPanel {
   readonly TA: Tanda | null;
   /** Partido de la tanda que se ve (TT). */
   readonly tandaPid: string;
+  /** Guarda en este navegador y en la cuenta (todos sus equipos) servidores, claves del privado o la llave de GitHub. */
+  ajustesGuardar(c: Partial<{ red: Red; panel: { u: string; p: string } | null; obs: { u: string; p: string } | null; ghRepo: string; ghToken: string }>): Promise<void>;
   elegirTanda(pid: string): void;
   /** Envía la tanda a OBS (agrupado mientras se escribe; alTiro = de inmediato) y la guarda. */
   publicarTanda(alTiro?: boolean): void;
