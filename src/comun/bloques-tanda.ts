@@ -291,7 +291,8 @@ const TND_TYPES = {
     html: TND_htmlVideo
   },
   vPva: {
-    name: 'Video PVA SPORT', sync: 'Video a pantalla completa, sin sonido. Dura lo que dura el video.', f: [['clip', 'Versión', 'sel', [['pva-negro', '⚫ Negro'], ['pva-rojo', '🔴 Rojo vino'], ['pva-azul', '🔵 Azul'], ['pva-negro-v2', '⚫ Negro · versión 2']]]],
+    name: 'Video PVA SPORT', sync: 'Video a pantalla completa, sin sonido. Dura lo que dura el video.', f: [['clip', 'Versión', 'sel', [['pva-negro', '⚫ Negro'], ['pva-rojo', '🔴 Rojo vino'], ['pva-azul', '🔵 Azul'], ['pva-negro-v2', '⚫ Negro · versión 2'],
+      ['pva-2027-logo-blanco', '⚪ PVA 2027 · Logo blanco'], ['pva-2027-logo-capas', '🌈 PVA 2027 · Logo con capas'], ['pva-2027-placa-amarilla', '🟡 PVA 2027 · Placa amarilla'], ['pva-2027-barra-colores', '🎨 PVA 2027 · Barra de colores'], ['pva-2027-contorno', '🔷 PVA 2027 · Contorno'], ['pva-2027-circulo-turquesa', '🟢 PVA 2027 · Círculo turquesa'], ['pva-2027-neon', '💡 PVA 2027 · Neón']]]],
     ic: '🎞️',
     base: { dur: 5, clip: 'pva-negro' },
     video: true,

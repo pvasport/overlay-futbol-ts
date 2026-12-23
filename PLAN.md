@@ -386,3 +386,6 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - En OBS el video queda en memoria y cargado en el reproductor; sigue al audio (latencia de salida incluida) acelerando o frenando hasta 10 %, y salta solo si se separa más de 0,3 s. Se oculta con un fundido que termina con el audio.
 - Volumen general de efectos (S.fx.vol, 80 % por omisión). Cada audio de efecto se normaliza al agregarlo: loudnorm -16 LUFS, pico -1,5 dB.
 - Máximo del panel: 158 a 165 KB.
+
+## Videos PVA 2027 en la tanda (20261222-03)
+- Bloque "Video PVA SPORT": 7 versiones nuevas (`videos/clips/pva-2027-*.mp4`, 1080p, 6 s, sin audio, 1,8 MB cada una). Archivos nuevos: OBS los baja una sola vez y conserva los que ya tenía (`MEDIA_VER` no cambia).

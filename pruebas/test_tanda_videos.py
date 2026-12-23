@@ -23,13 +23,13 @@ async def main():
         g = await cp.inner_text('#tdTpl')
         gu = g.upper()
         ok('La galería tiene el grupo "Videos propios" con las dos plantillas', 'VIDEOS PROPIOS' in gu and 'VIDEO ARFA SUB 17' in gu and 'VIDEO PVA SPORT' in gu, g[:200])
-        ok('Cada plantilla indica sus versiones y duración', '1 VERSIÓN' in gu and '4 VERSIONES' in gu and '5 S' in gu)
+        ok('Cada plantilla indica sus versiones y duración', '1 VERSIÓN' in gu and '11 VERSIONES' in gu and '5 S' in gu)
         n0 = await cp.evaluate('__TT().blocks.length')
         await cp.click('[data-t="ovPva"]'); await W(600)
         tb = await cp.evaluate('__TT().blocks'); nb = [b for b in tb if b['type'] == 'vPva']
         ok('Agregar "Video PVA SPORT" crea el bloque en el perfil', len(tb) == n0 + 1 and len(nb) == 1 and nb[0]['clip'] == 'pva-negro', nb)
         opts = await cp.eval_on_selector_all('#tdFields select[data-tdp="clip"] option', 'e=>e.map(o=>o.textContent)')
-        ok('El editor permite escoger solo una versión (lista desplegable)', opts == ['⚫ Negro', '🔴 Rojo vino', '🔵 Azul', '⚫ Negro · versión 2'], opts)
+        ok('El editor permite escoger solo una versión (lista desplegable)', opts[:4] == ['⚫ Negro', '🔴 Rojo vino', '🔵 Azul', '⚫ Negro · versión 2'] and len(opts) == 11 and all('PVA 2027 · ' in o for o in opts[4:]), opts)
         dis = await cp.evaluate('document.querySelector("#tdDur").disabled'); dv = await cp.input_value('#tdDur')
         ok('La duración es la del video (5 s) y no se puede cambiar', dis and dv == '5', dv)
         await cp.select_option('#tdFields select[data-tdp="clip"]', 'pva-rojo'); await W(800)
@@ -44,6 +44,13 @@ async def main():
         ok('Ocupa toda la pantalla 1920×1080', info and round(info['w']) == 1920 and round(info['h']) == 1080 and info['x'] == 0 and info['y'] == 0, info)
         ok('Sin fondo de la tanda ni franja inferior encima del video', info and not info['tbg'] and not info['strip'], info)
         await ov.screenshot(path='/tmp/ov/vid_pva.png')
+        # las 7 versiones PVA 2027: cada una sale al aire, dura 6 s (como su archivo) y se ve completa
+        for k in ['logo-blanco', 'logo-capas', 'placa-amarilla', 'barra-colores', 'contorno', 'circulo-turquesa', 'neon']:
+            await cp.select_option('#tdFields select[data-tdp="clip"]', 'pva-2027-' + k); await W(500); d = await cp.input_value('#tdDur')
+            await cp.click('#tdView'); await ov.wait_for_timeout(1800)
+            i = await ov.evaluate("(()=>{const v=document.querySelector('#tblocks .blk.on video.clipv'); return v&&{src:v.dataset.src,t:v.currentTime,paused:v.paused,w:v.videoWidth,dur:v.duration}})()")
+            ok('PVA 2027 al aire: ' + k, d == '6' and i and i['src'] == f'videos/clips/pva-2027-{k}.mp4' and not i['paused'] and i['t'] > 0.3 and i['w'] == 1920 and abs(i['dur'] - 6) < .1, (d, i))
+        await cp.select_option('#tdFields select[data-tdp="clip"]', 'pva-rojo'); await W(500); await cp.click('#tdView'); await ov.wait_for_timeout(500)
         # volver a ponerlo al aire: parte desde el inicio
         await ov.wait_for_timeout(2000); t1 = await ov.evaluate("document.querySelector('#tblocks .blk.on video.clipv').currentTime")
         await cp.click('#tdView'); await ov.wait_for_timeout(500); t2 = await ov.evaluate("document.querySelector('#tblocks .blk.on video.clipv').currentTime")

@@ -81,7 +81,8 @@ const TND_TPL: readonly { type: string; ic: string; desc: string; b: Partial<Blo
   { type: 'avC', ic: '🧱', desc: 'Logos de todos los auspiciadores', b: { small: 'GRACIAS A', title: 'AUSPICIAN ESTA TRANSMISIÓN', items: [{ img: '', icon: '⭐', name: 'AUSPICIADOR 1', cat: 'RUBRO' }, { img: '', icon: '⭐', name: 'AUSPICIADOR 2', cat: 'RUBRO' }, { img: '', icon: '⭐', name: 'AUSPICIADOR 3', cat: 'RUBRO' }] } }
 ];
 // Videos propios (1080p, sin audio, optimizados para web): duración de cada uno en segundos
-const TND_CLIPS: Record<string, number> = { 'arfa-verde': 5, 'pva-negro': 5, 'pva-rojo': 5, 'pva-azul': 5, 'pva-negro-v2': 5 };
+const TND_CLIPS: Record<string, number> = { 'arfa-verde': 5, 'pva-negro': 5, 'pva-rojo': 5, 'pva-azul': 5, 'pva-negro-v2': 5,
+  'pva-2027-logo-blanco': 6, 'pva-2027-logo-capas': 6, 'pva-2027-placa-amarilla': 6, 'pva-2027-barra-colores': 6, 'pva-2027-contorno': 6, 'pva-2027-circulo-turquesa': 6, 'pva-2027-neon': 6 };
 /** Videos de la Biblioteca: 'u_<id>' → ruta en el repositorio (videos/usuario/…). Los registra BibliotecaRecursos.sincronizarVideos. */
 const TND_UCLIPS: Record<string, Url> = {};
 const TND_clipSrc = (b: BloqueTanda): Url => b.type === 'vUser' ? (TND_UCLIPS[b.clip] || '') : 'videos/clips/' + (TND_CLIPS[b.clip] ? b.clip : TND_def(b.type).base.clip) + '.mp4';

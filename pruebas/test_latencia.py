@@ -25,7 +25,7 @@ async def main():
         ok('Al abrir, los videos aún no se descargan (no compiten con la música)', await ov.evaluate("!TND_MEDIA.started"))
         await ov.wait_for_function("TND_mediaAll().every(u=>TND_MEDIA.st[u]==='ok')", timeout=120000)
         n = await ov.evaluate("TND_mediaAll().length")
-        ok(f'Con red lenta igual quedan los {n} videos en memoria', n == 7)
+        ok(f'Con red lenta igual quedan los {n} videos en memoria', n == 14)
         ok('Cada copia en memoria es un video válido', await ov.evaluate("Promise.all(TND_mediaAll().map(u=>fetch(TND_MEDIA.url[u]).then(r=>r.blob()).then(b=>b.size>10000))).then(a=>a.every(Boolean))"))
         await ov.wait_for_function("MUS.ready === 7", timeout=60000)
         ok('Los 7 temas descargados', True)
@@ -37,7 +37,7 @@ async def main():
         await cp.click('.tabs [data-tab="sys"]'); await W(2500)
         t = {k: await cp.inner_text('#' + k) for k in ['cxMus', 'cxVid', 'cxPrep', 'cxCut', 'cxDisk']}
         ok('Medidor: música 7/7 descargados', '7/7 descargados' in t['cxMus'] and 'para sonar' in t['cxMus'], t['cxMus'])
-        ok('Medidor: videos 7/7 listos', '🟢 7/7 listos' in t['cxVid'], t['cxVid'])
+        ok('Medidor: videos 14/14 listos', '🟢 14/14 listos' in t['cxVid'], t['cxVid'])
         ok('Medidor: sin cortes', 'Sin cortes' in t['cxCut'], t['cxCut'])
         ok('Medidor: disco no disponible sin https (local)', 'no disponible' in t['cxDisk'], t['cxDisk'])
         # video al aire desde la copia en memoria, sin espera
@@ -85,7 +85,7 @@ async def main():
         await sw.wait_for_function("TND_mediaAll().every(u=>TND_MEDIA.st[u]==='ok') && MUS.ready===7", timeout=120000)
         await sw.wait_for_timeout(1500)
         k = await sw.evaluate("caches.open('pva2-media-m1').then(c=>c.keys()).then(k=>k.map(r=>r.url.split('/').pop()))")
-        ok('Quedan guardados en disco los 7 temas, el efecto y los 7 videos', sum(x.endswith('.mp3') for x in k) == 8 and sum(x.endswith('.mp4') for x in k) == 7, k)
+        ok('Quedan guardados en disco los 7 temas, el efecto y los 14 videos', sum(x.endswith('.mp3') for x in k) == 8 and sum(x.endswith('.mp4') for x in k) == 14, k)
         ok('Las páginas y el código también tienen copia (para cortes de red)', await sw.evaluate("caches.keys().then(k=>k.some(x=>x.startsWith('pva2-app-')))"))
         await sw.reload(); await sw.wait_for_timeout(1000)
         t0 = await sw.evaluate("performance.now()")
