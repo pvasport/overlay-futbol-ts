@@ -11,7 +11,6 @@ import Campeon from './secciones/Campeon.svelte';
 import Musica from './secciones/Musica.svelte';
 import Efectos from './secciones/Efectos.svelte';
 import BibLogos from './secciones/BibLogos.svelte';
-import BibLogosTorneos from './secciones/BibLogosTorneos.svelte';
 import BibDatos from './secciones/BibDatos.svelte';
 import BibImagenes from './secciones/BibImagenes.svelte';
 import BibVideos from './secciones/BibVideos.svelte';
@@ -69,8 +68,7 @@ export const PESTANAS: DefPestana[] = [
     { clave: 'efectos', titulo: 'Botonera de efectos', clase: 'wide', componente: Efectos },
   ] },
   { clave: 'bib', etiqueta: '📚 Recursos', secciones: [
-    { clave: 'biblogos', titulo: 'Logos de equipos', clase: 'wide', componente: BibLogos },
-    { clave: 'biblogostor', titulo: 'Logos de asociaciones y torneos', clase: 'wide', componente: BibLogosTorneos },
+    { clave: 'biblogos', titulo: 'Mis equipos', clase: 'wide', componente: BibLogos },
     { clave: 'bibdatos', titulo: 'Datos ({variables} para los textos)', clase: 'wide', componente: BibDatos },
     { clave: 'bibimgs', titulo: 'Imágenes', clase: 'wide', componente: BibImagenes },
     { clave: 'bibvideos', titulo: 'Videos', clase: 'wide', componente: BibVideos },

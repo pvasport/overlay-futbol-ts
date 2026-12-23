@@ -30,7 +30,7 @@ async def main():
         # ---- partido nuevo ----
         await tab('pre'); await W(200); await cp.click('#ptNuevo'); await W(500)
         ok('Nuevo partido: aparece, sin activar, con nombres en blanco y marcador en cero', await cp.locator('[data-partido]').count() == 2 and await E("[__S().partidos.length, __S().partidos[1].datos.team1.name, __S().partidos[1].datos.team1.score, __S().team1.score]") == [2, '', 0, 1])
-        await cp.fill('[data-ptnom="1|1"]', 'Everton'); await cp.fill('[data-ptnom="1|2"]', 'Wanderers'); await W(800)
+        await cp.fill('[data-partido="1"] [data-f="team1.name"]', 'Everton'); await cp.fill('[data-partido="1"] [data-f="team2.name"]', 'Wanderers'); await W(800)
         ok('Editar el partido inactivo no toca el activo', await E("[__S().partidos[1].datos.team1.name, __S().partidos[1].datos.team2.name, __S().team1.name]") == ['Everton', 'Wanderers', n1])
         await cp.select_option('[data-ptmin="1"]', '20'); await cp.check('[data-ptet="1"]'); await W(300)
         await cp.click('[data-ptetmin="1|10"]'); await cp.uncheck('[data-ptpen="1"]'); await W(500)

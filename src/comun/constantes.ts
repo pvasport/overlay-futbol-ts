@@ -2,7 +2,7 @@
 // Constantes: valores que nunca cambian mientras corre la aplicación.
 // =====================================================================================
 
-const STATE_VERSION = '20261222-03';   // debe coincidir con ?v= en control.html y overlay.html
+const STATE_VERSION = '20261223-01';   // debe coincidir con ?v= en control.html y overlay.html
 
 // ---- Servidores MQTT ----
 // Públicos (gratis, abiertos: cualquiera puede escuchar) y uno privado (EMQX Serverless, con usuario y clave).
@@ -105,7 +105,18 @@ const LOGOS_INCLUIDOS: readonly LogoBib[] = [
   { id: 'logos/quillota.png', n: 'ANFA Quillota', src: 'logos/quillota.png', alias: ['quillota'], pre: true, ab: 'QUI' },
   { id: 'logos/aflp.png', n: 'Asoc. Los Placeres', src: 'logos/aflp.png', alias: ['aflp', 'los placeres', 'aflp los placeres'], pre: true, ab: 'AFLP' },
   { id: 'logos/arfa.png', n: 'ARFA V Región', src: 'logos/arfa.png', alias: ['arfa', 'arfa v region', 'arfa quinta region'], pre: true, solo: 'torneo' },
+  { id: 'aso/forestal', n: 'Forestal', src: 'logos/asociaciones/forestal.webp', alias: ['affa', 'asoc forestal', 'asociacion forestal'], pre: true, ab: 'AFFA' },
 ];
+/** Lista global de clubes por asociación (inmutable: no se edita ni se borra desde la página). Logos en logos/equipos/<asociación>/.
+ *  Para sumar una asociación: su logo en logos/asociaciones/, una línea en LOGOS_INCLUIDOS y sus clubes aquí. */
+const EQUIPOS_INCLUIDOS: readonly LogoBib[] = ([
+  ['forestal', 'aysen-unido', 'Aysén Unido', 'AYS'], ['forestal', 'el-esfuerzo', 'El Esfuerzo', 'ESF', ['el esfuerzo forestal']],
+  ['forestal', 'huracan-sur', 'Huracán Sur', 'HUR'], ['forestal', 'juventud-cantera', 'Juventud Cantera', 'JCA', ['cantera']],
+  ['forestal', 'las-palmeras', 'Las Palmeras', 'PAL', ['juventud las palmeras']], ['forestal', 'las-heras', 'Las Heras', 'HER', ['las heras forestal']],
+  ['forestal', 'libertad', 'Libertad', 'LIB', ['cd libertad', 'libertad forestal']], ['forestal', 'manuel-rodriguez', 'Manuel Rodríguez', 'MRO'],
+  ['forestal', 'olimpico', 'Olímpico', 'OLI', ['olimpico forestal', 'cd olimpico']], ['forestal', 'tranque-vergara', 'Tranque Vergara', 'TVE', ['cd tranque vergara']],
+  ['forestal', 'valle-verde', 'Valle Verde', 'VVE', ['cd valle verde']],
+] as [string, string, string, string, string[]?][]).map(([a, f, n, ab, alias]) => ({ id: `eq/${a}/${f}`, n, ab, a: 'aso/' + a, src: `logos/equipos/${a}/${f}.webp`, alias, pre: true }));
 
 // ---- cuerpo técnico ----
 const STAFF_ROLES = ['DIRECTOR TÉCNICO', 'AYUDANTE TÉCNICO', 'PREPARADOR FÍSICO', 'PREPARADOR DE ARQUEROS', 'KINESIÓLOGO', 'COORDINADOR', 'ASISTENTE TÉCNICO'] as const;

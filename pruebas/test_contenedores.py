@@ -25,7 +25,7 @@ async def main():
         await tab('pre'); await W(300)
 
         # ---- filas ----
-        ok('Pre-partido: solo la lista de partidos; el DEFAULT (activo) viene abierto con sus 7 partes', await cp.locator('[data-panel="pre"] > section[data-sec]').count() == 1 and await E("[...document.querySelectorAll('[data-partido=\"0\"] section[data-sec]')].map(s=>s.dataset.sec).join()") == 'ptajustes,equipos,formaciones,holograma,textos,lower,colores')
+        ok('Pre-partido: solo la lista de partidos; el DEFAULT (activo) viene abierto con sus 6 partes', await cp.locator('[data-panel="pre"] > section[data-sec]').count() == 1 and await E("[...document.querySelectorAll('[data-partido=\"0\"] section[data-sec]')].map(s=>s.dataset.sec).join()") == 'equipos,formaciones,holograma,textos,lower,colores')
         ok('＋ Crear partido y ⇕ en la barra (un solo botón para expandir y contraer)', await cp.is_visible('.uibar #ptNuevo') and await cp.locator('.uibar #expandAll').count() == 1 and await cp.locator('#collapseAll').count() == 0)
         await cp.click('section[data-sec="colores"] [data-pal="3"]'); await W(500)
         cDef = await E("JSON.stringify(__S().colors)")
@@ -56,7 +56,7 @@ async def main():
         await tab('pre'); await W(200)
         await cp.uncheck('[data-ptopc="0|form"]'); await cp.uncheck('[data-ptopc="0|holo"]'); await cp.uncheck('[data-ptopc="0|camp"]'); await W(700)
         ok('Apagar Formaciones en el partido activo saca la formación de pantalla', await E("[__S().show.lineup, __S().partidos[0].form, __S().partidos[0].holo, __S().partidos[0].camp]") == [0, False, False, False])
-        ok('Sin formaciones ni holograma: sus secciones no aparecen en la fila', await E("[...document.querySelectorAll('[data-partido=\"0\"] section[data-sec]')].map(s=>s.dataset.sec).join()") == 'ptajustes,equipos,textos,lower,colores')
+        ok('Sin formaciones ni holograma: sus secciones no aparecen en la fila', await E("[...document.querySelectorAll('[data-partido=\"0\"] section[data-sec]')].map(s=>s.dataset.sec).join()") == 'equipos,textos,lower,colores')
         await tab('live'); await W(300)
         ok('Mostrar en pantalla: sin botones de Formación, Holograma ni Campeón', all([await cp.locator(x).count() == 0 for x in ['#tLu1', '#tLu2', '#tHg1', '#tHg2', '#tChM1', '#tChM2']]) and await cp.locator('#tBug').count() == 1)
         ok('Durante el partido: la sección Campeón se oculta', await cp.locator('section[data-sec="campeon"]').count() == 0)

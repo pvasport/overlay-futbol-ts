@@ -52,12 +52,11 @@ async def main():
         # logos propios: se suben solo en Biblioteca (sin atajos en Equipos ni Textos) y se eligen
         ok('Sin atajos de subida fuera de Biblioteca', await cp.locator('[data-up], .imgf input[type=file]').count() == 0)
         await cp.set_input_files('#bibLogoUp', RAIZ_LOGOS + '/arfa.png'); await w(1200)   # (vista con todas las pestañas)
-        await cp.set_input_files('#bibLogoTorUp', RAIZ_LOGOS + '/aflp.png'); await w(1200)
-        await cp.select_option('[data-logo="team1"]', await cp.eval_on_selector('[data-logo="team1"]', "e=>[...e.options].map(o=>o.value).filter(v=>v.startsWith('eq')).pop()")); await w(1200)
+        await cp.select_option('[data-eqsel="1"]', await cp.eval_on_selector('[data-eqsel="1"]', "e=>[...e.options].map(o=>o.value).filter(v=>v.startsWith('eq')&&!v.startsWith('eq/')).pop()")); await w(1200)
         s1=await ov.get_attribute('#bug .team:nth-child(2) img','src'); ok('Logo de equipo desde la Biblioteca', (s1 or '').startswith('data:image/'))
         await cp.click('#lgGal .lg:last-child'); await w(1200)
-        s2=await ov.get_attribute('#bug .league img','src'); ok('Logo de torneo desde la Biblioteca', (s2 or '').startswith('data:image/'))
-        ok('El equipo indica que su logo viene de la biblioteca', 'De la biblioteca' in await cp.inner_text('[data-lgorg="1"]'))
+        s2=await ov.get_attribute('#bug .league img','src'); ok('Logo de torneo de la lista global', (s2 or '').startswith('logos/'), s2)
+        ok('El equipo de Mis equipos queda con su nombre fijo (sin casilla para escribirlo)', await cp.locator('[data-eqfijo="1"]').count()==1 and await cp.locator('[data-f="team1.name"]').count()==0)
         # biblioteca: cargar
         await cp.fill('#ro2','7 JUAN PRUEBA'); await cp.press('#ro2','Tab'); await cp.click('[data-lsave="2"]'); await cp.wait_for_timeout(400)
         await cp.fill('#ro1',''); await cp.press('#ro1','Tab'); await cp.select_option('[data-llib="1"]','LOS PLACERES'); await cp.click('[data-lload="1"]'); await cp.wait_for_timeout(400)

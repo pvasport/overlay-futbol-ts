@@ -1,24 +1,42 @@
-<!-- Sección "Equipos": nombre, abreviatura, logo, colores de Campeón/Penales/Formación y del jugador 3D de cada equipo (heredado de la biblioteca de equipos); intercambiar local / visita. -->
+<!-- Equipos del partido (dentro de "Partido y equipos"): un menú por lado con los clubes de la asociación, Mis equipos y
+     "✍ Otro". Un equipo conocido trae su logo, nombre y abreviatura, fijos (no se escriben: salen de la lista global o de
+     Recursos → Mis equipos). Solo "Otro" se escribe a mano, y se puede guardar en Mis equipos. Además, los colores de
+     Campeón/Penales/Formación y del jugador 3D, e intercambiar local / visita. -->
 <script lang="ts">
   import { edicion as estado, seguir, cambiarEdicion as cambiar, panel, vistaPartido } from '../panel/contexto.svelte';
-  import { LADOS } from '../panel/util';
+  import { partidoAbierto } from '../panel/partidos';
   import Campo from '../componentes/Campo.svelte';
   import Colores3D from './Colores3D.svelte';
   const S = $derived(estado());
-  const logo = (n: Lado) => seguir(c => teamLogo(vistaPartido(c.S), c.L, n)) ?? undefined;
-  /** Logos que puede usar un equipo (los de equipos y las asociaciones que también son equipo) y de dónde sale el de cada uno. */
-  const bib = $derived(seguir(c => ({
-    grupos: bibTorneos(c.L).map(a => ({ a, eq: equiposDe(c.L, a.id) })).filter(g => g.eq.length), sin: equiposDe(c.L, ''), asociaciones: asociacionesEquipo(c.L),
-    de: { 1: logoDeEquipo(vistaPartido(c.S), c.L, 1), 2: logoDeEquipo(vistaPartido(c.S), c.L, 2) },
-    auto: { 1: buscarLogoPorNombre(candidatosEquipo(c.L), vistaPartido(c.S).team1.name), 2: buscarLogoPorNombre(candidatosEquipo(c.L), vistaPartido(c.S).team2.name) },
-  })));
-  const origen = (n: Lado) => {
-    const d = bib?.de[n]; if (!d) return '';
-    return d.modo === 'elegido' ? `📚 De la biblioteca: ${d.logo.n}` : d.modo === 'nombre' ? `🔗 Por su nombre: ${d.logo.n}` : d.modo === 'antiguo' ? 'Logo anterior (se pasará a la biblioteca)' : '⚠ Sin logo con este nombre: súbelo en Recursos → Logos de equipos o elige uno';
-  };
+  const equipo = (n: Lado) => (S ? (n === 1 ? S.team1 : S.team2) : null);
+  /** Opciones del menú: en un torneo de asociaciones, las asociaciones; si no, los clubes (la asociación del partido
+   *  primero) y Mis equipos. Y el equipo conocido de cada lado. */
+  const vista = $derived(seguir(c => {
+    const V = vistaPartido(c.S), p = c.S.partidos.find(x => x.id === partidoAbierto()), asoc = p?.tipo === 'asoc';
+    const grupos = asoc ? [{ id: 'aso', n: 'Asociaciones', eq: asociacionesEquipo(c.L) }]
+      : bibTorneos(c.L).filter(a => a.solo !== 'torneo').sort((a, b) => +(b.id === V.leagueLogoId) - +(a.id === V.leagueLogoId))
+        .map(a => ({ id: a.id, n: a.n, eq: equiposDe(c.L, a.id) })).filter(g => g.eq.length)
+        .concat([{ id: 'mis', n: 'Mis equipos', eq: misEquipos(c.L) }]).filter(g => g.eq.length);
+    return { grupos, logo: { 1: teamLogo(V, c.L, 1), 2: teamLogo(V, c.L, 2) }, conocido: { 1: equipoConocido(V.team1, c.L), 2: equipoConocido(V.team2, c.L) } };
+  }));
 
   const KITS = [['qui', 'ANFA Quillota (azul y amarillo)'], ['aflp', 'Los Placeres (amarillo y verde)']] as const;
-  function ponerLogo(n: Lado, id: string): void { cambiar(S => { (n === 1 ? S.team1 : S.team2).logoId = id; }); }
+  function elegir(n: Lado, id: string): void {
+    const c = panel(), x = c && candidatosEquipo(c.L).find(y => y.id === id);
+    cambiar(S => { const t = n === 1 ? S.team1 : S.team2; if (x) elegirEquipo(t, x); else t.logoId = ''; });   // "Otro": se queda con su nombre, ahora editable
+  }
+  /** "Otro" → Mis equipos: queda guardado y desde ahora su nombre es fijo. Si ya existe con ese nombre, se elige ese. */
+  function guardar(n: Lado): void {
+    const c = panel(), t = equipo(n); if (!c || !t) return;
+    const nombre = t.name.trim().slice(0, 40); if (!nombre) { c.toast('Escribe primero el nombre del equipo'); return; }
+    let x = buscarLogoPorNombre(candidatosEquipo(c.L), nombre);
+    if (!x) {
+      if (!Array.isArray(c.L.eq)) c.L.eq = [];
+      x = { id: idLogoNuevo('eq'), n: nombre, src: '' }; const ab = sinTildes(t.abbr || '').replace(/[^A-Z0-9]/g, '').slice(0, 12); if (ab) x.ab = ab;
+      c.L.eq.push(x); c.commitLogosEq(false); c.toast(`"${nombre}" quedó en Recursos → Mis equipos (ahí le puedes subir su logo)`, true);
+    }
+    elegir(n, x.id);
+  }
   function intercambiar(): void {
     if (document.activeElement && document.activeElement !== document.body) (document.activeElement as HTMLElement).blur();
     cambiar(S => {
@@ -29,18 +47,23 @@
 </script>
 
 {#snippet tarjeta(n: Lado)}
+  {@const t = equipo(n)}
+  {@const x = vista?.conocido[n]}
   <div class="eqcard">
-    <div class="eqlogo"><img id="eqL{n}" alt="" src={logo(n)}><span>{n === 1 ? 'LOCAL' : 'VISITA'}</span></div>
+    <div class="eqlogo"><img id="eqL{n}" alt="" src={vista?.logo[n]}><span>{n === 1 ? 'LOCAL' : 'VISITA'}</span></div>
     <div class="eqf">
-      <div class="fld"><label>Nombre</label><Campo ed ruta="team{n}.name" /></div>
-      <div class="fld ab"><label>Abreviatura</label><Campo ed ruta="team{n}.abbr" maxlength="12" /></div>
-      <div class="fld"><label>Logo</label><select data-logo="team{n}" value={S ? (n === 1 ? S.team1 : S.team2).logoId || '' : ''} onchange={e => ponerLogo(n, e.currentTarget.value)}>
-        <option value="">🔗 Automático por nombre{bib?.auto[n] ? ' → ' + bib.auto[n]!.n : ''}</option>
-        {#each bib?.grupos ?? [] as g (g.a.id)}<optgroup label={g.a.n}>{#each g.eq as x (x.id)}<option value={x.id}>{x.n}</option>{/each}</optgroup>{/each}
-        {#if bib?.sin.length}<optgroup label="Equipos sin asociación">{#each bib.sin as x (x.id)}<option value={x.id}>{x.n}</option>{/each}</optgroup>{/if}
-        {#if bib?.asociaciones.length}<optgroup label="Asociaciones (también equipos)">{#each bib.asociaciones as x (x.id)}<option value={x.id}>{x.n}</option>{/each}</optgroup>{/if}
-      </select><small class="lgorg" data-lgorg={n}>{origen(n)}</small></div>
-      <div class="fld"><label>Colores de Campeón, Penales y Formación</label><select data-kit={n} value={S ? (n === 1 ? S.team1 : S.team2).kit || 'qui' : 'qui'} onchange={e => { const v = e.currentTarget.value; cambiar(S => { (n === 1 ? S.team1 : S.team2).kit = v; }); }}>{#each KITS as [v, txt] (v)}<option value={v}>{txt}</option>{/each}</select></div>
+      <div class="fld"><label>Equipo</label><select data-eqsel={n} value={x ? x.id : ''} onchange={e => elegir(n, e.currentTarget.value)}>
+        <option value="">✍ Otro (escribir el nombre)</option>
+        {#each vista?.grupos ?? [] as g (g.id)}<optgroup label={g.n}>{#each g.eq as y (y.id)}<option value={y.id}>{y.n}</option>{/each}</optgroup>{/each}
+      </select></div>
+      {#if x}
+        <div class="fld eqfijo" data-eqfijo={n}><b data-eqnom={n}>{t?.name}</b><span class="eqab" data-eqab={n}>{t?.abbr}</span></div>
+      {:else}
+        <div class="fld"><label>Nombre</label><Campo ed ruta="team{n}.name" /></div>
+        <div class="fld ab"><label>Abreviatura</label><Campo ed ruta="team{n}.abbr" maxlength="12" /></div>
+        <button class="mini" data-eqguardar={n} onclick={() => guardar(n)} title="Guárdalo en Recursos → Mis equipos: la próxima vez lo eliges del menú">＋ Guardar en Mis equipos</button>
+      {/if}
+      <div class="fld"><label>Colores de Campeón, Penales y Formación</label><select data-kit={n} value={t?.kit || 'qui'} onchange={e => { const v = e.currentTarget.value; cambiar(S => { (n === 1 ? S.team1 : S.team2).kit = v; }); }}>{#each KITS as [v, txt] (v)}<option value={v}>{txt}</option>{/each}</select></div>
     </div>
     <Colores3D {n} />
   </div>

@@ -30,7 +30,7 @@ interface EventosConexion {
   onLogos?(l: Logos, sentAt: number): void;
   /** Biblioteca de logos de equipos / de asociaciones y torneos (cada una en su propio tema). */
   /** antigua: la biblioteca viene de una versión anterior a la separación (se descarta: los logos de equipos se suben de nuevo). */
-  onLogosEq?(items: LogoBib[], sentAt: number, antigua: boolean): void;
+  onLogosEq?(items: LogoBib[], sentAt: number, antigua: boolean, vacia: boolean): void;
   onLogosTor?(items: LogoBib[], sentAt: number): void;
   onRosters?(r: Planteles, sentAt: number): void;
   onTanda?(t: ConjuntoTandas | Tanda | null, sentAt: number): void;
@@ -275,7 +275,7 @@ class Conexion {
       return;
     }
     else if (sub === '/logos') { if (esObjeto(data.logos)) cb.onLogos && cb.onLogos(Object.assign({}, DEFAULT_LOGOS, data.logos), at); }
-    else if (sub === '/logoseq') cb.onLogosEq && cb.onLogosEq(logosValidos(data.items), at, data.v !== VERSION_LOGOS_EQ);
+    else if (sub === '/logoseq') cb.onLogosEq && cb.onLogosEq(logosValidos(data.items), at, data.v !== VERSION_LOGOS_EQ, data.vacia === true);
     else if (sub === '/logostor') cb.onLogosTor && cb.onLogosTor(logosValidos(data.items), at);
     else if (sub === '/rosters') cb.onRosters && cb.onRosters(esObjeto(data.rosters) ? data.rosters as Planteles : {}, at);
     else if (sub === '/tanda') { const t = data.tanda as ConjuntoTandas | Tanda | null; if (t === null || t === undefined || (esObjeto(t) && (esObjeto((t as ConjuntoTandas).tandas) || esObjeto((t as Tanda).profiles)))) cb.onTanda && cb.onTanda(t || null, at); }   // (una sola tanda: versión anterior)
@@ -392,7 +392,8 @@ class Conexion {
   }
   /** Imágenes y logos sin clasificar (las bibliotecas de equipos y asociaciones van por su propio tema). */
   publishLogos(l: Logos, done?: (err?: unknown) => void) { const { eq: _e, tor: _t, ...resto } = l; this.pub('/logos', { logos: resto }, true, done); }
-  publishLogosEq(items: LogoBib[], done?: (err?: unknown) => void) { this.pub('/logoseq', { items, v: VERSION_LOGOS_EQ }, true, done); }
+  /** vacia: la lista quedó vacía porque se borraron a propósito (sin esa marca, una lista vacía no borra lo que hay). */
+  publishLogosEq(items: LogoBib[] & { vacia?: boolean }, done?: (err?: unknown) => void) { this.pub('/logoseq', items.vacia && !items.length ? { items, v: VERSION_LOGOS_EQ, vacia: true } : { items, v: VERSION_LOGOS_EQ }, true, done); }
   publishLogosTor(items: LogoBib[], done?: (err?: unknown) => void) { this.pub('/logostor', { items }, true, done); }
   publishRosters(r: Planteles, done?: (err?: unknown) => void) { this.pub('/rosters', { rosters: r }, true, done); }
   publishTanda(t: ConjuntoTandas, done?: (err?: unknown) => void) { this.pub('/tanda', { tanda: TND_paraGuardar(t) }, true, done); }

@@ -191,16 +191,19 @@ function logoKey(S: Partial<Estado> | null | undefined, n: Lado): ClaveEquipo {
   return (k === 'team1' || k === 'team2') ? k : ('team' + n) as ClaveEquipo;
 }
 
-// ---- logos: dos bibliotecas (equipos · asociaciones y torneos) y herencia ----
-// Un equipo no guarda su imagen: apunta a un logo de la biblioteca de equipos (logoId) o, si no eligió
-// ninguno, se le asigna solo el que tenga su mismo nombre. El torneo apunta a la biblioteca de asociaciones.
-// Si se cambia la imagen en la biblioteca, cambia en todas partes.
+// ---- logos: lista global (asociaciones y sus clubes, en el código) + Mis equipos (los creados en Recursos) ----
+// Un equipo no guarda su imagen: apunta a un club de la lista global o a uno de Mis equipos (logoId), y su nombre y
+// abreviatura son siempre los de ahí (fijarEquipos). Solo un equipo "Otro" (sin logoId) tiene nombre escrito a mano.
 /** "Los Placeres" = "LOS  PLACERES" = "los placeres" (sin tildes ni signos). */
 const normNombre = (s: unknown): string => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-/** Biblioteca de equipos: solo logos de equipos (nunca sirven como logo del torneo). */
-function bibEquipos(L: Logos | null | undefined): LogoBib[] { return ((L && L.eq) || []).slice(); }
-/** Biblioteca de asociaciones y torneos: las propias y las incluidas (ANFA Quillota, AFLP, ARFA). */
-function bibTorneos(L: Logos | null | undefined): LogoBib[] { return ((L && L.tor) || []).concat(LOGOS_INCLUIDOS); }
+/** Mis equipos: los creados en Recursos (sin asociación). Uno con el mismo nombre que un club de la lista global no cuenta. */
+function misEquipos(L: Logos | null | undefined): LogoBib[] {
+  return ((L && L.eq) || []).filter(x => x && x.id && !EQUIPOS_INCLUIDOS.some(g => g.id === x.id || normNombre(g.n) === normNombre(x.n)));
+}
+/** Equipos: los clubes de la lista global y Mis equipos (nunca sirven como logo del torneo). */
+function bibEquipos(L: Logos | null | undefined): LogoBib[] { return EQUIPOS_INCLUIDOS.concat(misEquipos(L)); }
+/** Asociaciones y torneos: solo los de la lista global (Quillota, Los Placeres, ARFA, Forestal…). */
+function bibTorneos(_L?: Logos | null): LogoBib[] { return LOGOS_INCLUIDOS.slice(); }
 /** Asociaciones que también pueden ser equipo: todas menos las marcadas "solo campeonato" (ARFA). */
 function asociacionesEquipo(L: Logos | null | undefined): LogoBib[] { return bibTorneos(L).filter(x => x.solo !== 'torneo'); }
 /** Logos que puede usar un equipo: primero los de equipos, después las asociaciones que también son equipo. */
@@ -403,9 +406,25 @@ function turnosPersonas(S: Estado): Persona[][] {
 const iniciales = (n: string): string => n.trim().split(/\s+/).slice(0, 2).map(w => w.charAt(0)).join('').toUpperCase();
 function elegirEquipo(t: EquipoConfig, x: LogoBib): void { t.logoId = x.id; t.name = x.n; t.abbr = x.ab || abreviar(x.n); }
 /** Equipos de una asociación (o los que no tienen asociación, con a = ''). */
-function equiposDe(L: Logos | null | undefined, a: string): LogoBib[] {
-  const ids = new Set(bibTorneos(L).map(x => x.id));
-  return bibEquipos(L).filter(x => (x.a && ids.has(x.a) ? x.a : '') === a);
+function equiposDe(L: Logos | null | undefined, a: string): LogoBib[] { return a ? EQUIPOS_INCLUIDOS.filter(x => x.a === a) : misEquipos(L); }
+/** Equipo conocido (club de la lista global, asociación o uno de Mis equipos) por su logoId; null = "Otro". */
+function equipoConocido(t: Partial<EquipoConfig> | null | undefined, L: Logos | null | undefined): LogoBib | null {
+  return (t && t.logoId && candidatosEquipo(L).find(x => x.id === t.logoId)) || null;
+}
+/** El nombre y la abreviatura de un equipo conocido son siempre los suyos. Un equipo escrito a mano cuyo nombre es el
+ *  de un club (o de uno de Mis equipos) pasa a ser ese equipo. En todos los partidos. Devuelve true si cambió algo. */
+function fijarEquipos(S: Estado, L: Logos | null | undefined): boolean {
+  let cambio = false; const lib = bibEquipos(L);
+  for (const p of S.partidos || []) {
+    const d = datosDe(S, p.id); if (!d) continue;
+    for (const t of [d.team1, d.team2]) {
+      if (!t) continue;
+      const x = equipoConocido(t, L) || (!t.logoId ? buscarLogoPorNombre(lib, t.name) : null);
+      if (x) { const ab = x.ab || abreviar(x.n); if (t.logoId !== x.id || t.name !== x.n || t.abbr !== ab) { elegirEquipo(t, x); cambio = true; } }
+      else if (t.logoId) { t.logoId = ''; cambio = true; }   // su equipo ya no existe: queda como "Otro" con el mismo nombre
+    }
+  }
+  return cambio;
 }
 
 // ---- periodos y reloj del partido ----

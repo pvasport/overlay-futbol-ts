@@ -75,15 +75,14 @@ async def main():
         # 4) intercambiar desde el celular mientras el PC edita
         await cp.fill('[data-f="team2.abbr"]','YY'); await ph.click('#swap'); await cp.wait_for_timeout(500); await cp.click('#swap'); await check('PC y celular a la vez')
         # 5) corregir un logo después de intercambiar
-        await cp.click('#swap'); await cp.wait_for_timeout(450); await cp.select_option('[data-logo="team1"]','logos/aflp.png'); await asyncio.sleep(3.5)
-        ok('Corregir logo después de intercambiar', await cp.eval_on_selector('[data-logo="team1"]','e=>e.value')=='logos/aflp.png' and (await ov.eval_on_selector_all('#bug img','es=>es.map(e=>e.getAttribute("src"))'))[1]=='logos/aflp.png')
+        await cp.click('#swap'); await cp.wait_for_timeout(450); await cp.select_option('[data-eqsel="1"]','eq/forestal/olimpico'); await asyncio.sleep(3.5)
+        ok('Elegir un club después de intercambiar: nombre fijo y su logo', await cp.eval_on_selector('[data-eqsel="1"]','e=>e.value')=='eq/forestal/olimpico' and await cp.inner_text('[data-eqnom="1"]')=='Olímpico' and await cp.locator('[data-f="team1.name"]').count()==0 and (await ov.eval_on_selector_all('#bug img','es=>es.map(e=>e.getAttribute("src"))'))[1]=='logos/equipos/forestal/olimpico.webp')
         # todas las piezas del overlay tras intercambiar (con un logo subido)
         await cp.set_input_files('#bibLogoUp', RAIZ_LOGOS + '/arfa.png'); await asyncio.sleep(1.5)   # (logo propio: se sube en Biblioteca; vista con todas las pestañas)
-        await cp.select_option('[data-logo="team2"]', await cp.eval_on_selector('[data-logo="team2"]', "e=>[...e.options].map(o=>o.value).filter(v=>v.startsWith('eq')).pop()")); await asyncio.sleep(2)
+        await cp.select_option('[data-eqsel="2"]', await cp.eval_on_selector('[data-eqsel="2"]', "e=>[...e.options].map(o=>o.value).filter(v=>v.startsWith('eq')&&!v.startsWith('eq/')).pop()")); await asyncio.sleep(2)
         up=await cp.eval_on_selector('#l2','e=>e.getAttribute("src")')
         await cp.click('#swap'); await asyncio.sleep(2.5)
-        n1=await cp.input_value('[data-f="team1.name"]')
-        ok('Logo subido viaja con su equipo (panel)', await cp.eval_on_selector('#l1','e=>e.getAttribute("src")')==up and (await cp.eval_on_selector('[data-logo="team1"]','e=>e.value')).startswith('eq'))
+        ok('Logo subido viaja con su equipo (panel)', await cp.eval_on_selector('#l1','e=>e.getAttribute("src")')==up and (await cp.eval_on_selector('[data-eqsel="1"]','e=>e.value')).startswith('eq'))
         for btn,sel in [('#tIntro','#intro .t1 img'),('#tResult','#result .t1 img'),('#tPens','#pens img[data-l="team1"]'),('#tLu1','#luLogo'),('#tHg1','#hgLogo')]:
             await cp.click(btn, click_count=2); await asyncio.sleep(2.5)
             src=await ov.eval_on_selector(sel,'e=>e.getAttribute("src")')

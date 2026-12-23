@@ -57,9 +57,9 @@ async def main():
         await cp.reload(); await cp.wait_for_timeout(2500)
         ok('Un cambio hecho desde el celular no lo pisa la copia vieja del computador', await cp.input_value('[data-f="team1.name"]')=='QUILLOTA DESDE CELULAR')
         # F · logos sin internet
-        await cp.evaluate('__mq_setOff(true)'); await cp.select_option('[data-logo="team2"]','logos/quillota.png'); await cp.wait_for_timeout(500)
+        await cp.evaluate('__mq_setOff(true)'); await cp.select_option('[data-eqsel="2"]','eq/forestal/olimpico'); await cp.wait_for_timeout(500)
         await cp.reload(); await cp.wait_for_timeout(2500)
-        ok('Logo cambiado sin internet: se conserva y llega a OBS', (await ov.get_attribute('#bug .team img[data-l="team2"]','src') or '').endswith('quillota.png'), await ov.get_attribute('#bug .team img[data-l="team2"]','src'))
+        ok('Logo cambiado sin internet: se conserva y llega a OBS', (await ov.get_attribute('#bug .team img[data-l="team2"]','src') or '').endswith('olimpico.webp'), await ov.get_attribute('#bug .team img[data-l="team2"]','src'))
         ERRS[:]=[e for e in ERRS if not any(k in e for k in ('detached','closed','Execution context','__mq_deliver is not'))]
         ok('Sin errores', not ERRS, ERRS[:3])
         await b.close()

@@ -118,10 +118,10 @@ async def main():
         ok('Abreviatura editable', (await ov.inner_text('#bug .abbr')) == 'QLL')
         await cp.eval_on_selector('[data-c="accent"]', 'e=>{e.value="#ff0000";e.dispatchEvent(new Event("input"))}'); await w(600)
         ok('Color acento cambia', (await ov.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()')) == '#ff0000')
-        await cp.select_option('[data-logo="team2"]', 'logos/quillota.png'); await w(500)
-        ok('Logo editable', 'quillota' in (await ov.get_attribute('#bug .team:nth-child(4) img', 'src') or ''))
+        await cp.select_option('[data-eqsel="2"]', 'eq/forestal/olimpico'); await w(500)
+        ok('Elegir un club de la lista: llega su logo', 'olimpico' in (await ov.get_attribute('#bug .team:nth-child(4) img', 'src') or ''))
         await cp.click('#swap'); await w(600)
-        ok('Intercambiar local/visita', (await ov.inner_text('#s1')) == '1' and 'AFLP' == (await cp.inner_text('#n1')))
+        ok('Intercambiar local/visita', (await ov.inner_text('#s1')) == '1' and 'olímpico' == (await cp.inner_text('#n1')).lower(), await cp.inner_text('#n1'))
         # --- overlay que se conecta después: estado actual, sin repetir gol
         C = await b.new_context(viewport={'width': 1920, 'height': 1080}); await setup(C)
         ov2 = await C.new_page(); ov2.on('pageerror', lambda e: ERRS.append('OV2 ' + str(e)))

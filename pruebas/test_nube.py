@@ -90,29 +90,20 @@ async def main():
         ok('Cuenta sin sala: toma la que ya usaba este navegador (el link de OBS no cambia), no la de la URL', await cp.inner_text('#roomCode')=='nubesala1' and tema(st+'perfil')=={'room':'nubesala1'}, [await cp.inner_text('#roomCode'), tema(st+'perfil')])
         ok('URL única del panel: sin código de sala (en la barra y en el link para compartir)', 'sala=' not in cp.url and (await cp.input_value('#lnkPanel')).endswith('/control.html'), [cp.url, await cp.input_value('#lnkPanel')])
         ok('Primera vez: sube todo a la nube (estado, tanda, logos)', await esperar(lambda: tema(st+'state') and tema(st+'tanda'), 15), list(DB))
-        ok('Catálogo compartido: lo guarda el administrador fuera de su carpeta', await esperar(lambda: tema('catalogo/logoseq') is not None and tema('catalogo/logostor') is not None))
+        await cp.evaluate("L.eq=[{id:'eqmio1',n:'EQUIPO MIO',src:''}]; commitLogosEq(false)")
+        ok('Mis equipos se guardan en la carpeta de la cuenta (no hay catálogo compartido)', await esperar(lambda: 'EQUIPO MIO' in J.dumps(tema(st+'logoseq') or {}), 10) and tema('catalogo/logoseq') is None)
         await cp.evaluate("Nube.PARTE=1000")   # (documentos chicos: prueba que un tema largo se reparte en varios)
         await cp.fill('[data-f="team1.name"]','EQUIPO DE LA NUBE')
         ok('Un cambio llega a la nube en pocos segundos', await esperar(lambda: (tema(st+'state') or {}).get('state',{}).get('team1',{}).get('name')=='EQUIPO DE LA NUBE', 12))
         ok('Un tema largo se reparte en varios documentos', any('~' in k for k in DB), [k for k in DB if '~' in k][:3])
         ok('La cabecera indica que está guardado en la nube', '☁ Guardado en la nube' in (await cp.get_attribute('#accUsuario','title') or ''), await cp.get_attribute('#accUsuario','title'))
         ok('Con la nube no existe "Crear sala nueva (vacía)"', await cp.locator('#newRoom').count()==0 and 'Recrear sala' in await cp.inner_text('#moverSala'))
-        # ---- administrador: la nube tiene equipos que su sala no tiene, y su sala (más nueva) tiene otros ----
-        t=tema('catalogo/logoseq'); t['items'].append({'id':'eqsolonube','n':'EQUIPO SOLO EN NUBE','src':''}); DB['catalogo/logoseq']={'t':{'stringValue':J.dumps(t)},'n':{'integerValue':'1'}}
+        # ---- un servidor vacío (o con una lista vacía más nueva) no borra Mis equipos ----
         k=next(k for k in retained if k.endswith('nubesala1/logoseq')); d=J.loads(retained[k])
-        d['items']=[x for x in d['items'] if x['id']!='eqsolonube']+[{'id':'eqsolosala','n':'EQUIPO SOLO EN SALA','src':''}]; d['sentAt']+=10**9; d['mid']='sala:1'; retained[k]=J.dumps(d)
-        await cp.evaluate("localStorage.removeItem('pva2_bk_nubesala1')"); await cp.reload(); await cp.wait_for_timeout(5000)
-        nombres=await cp.evaluate("L.eq.map(x=>x.n)")
-        ok('Administrador: junta el catálogo de la nube con el de su sala (no pierde nada)', 'EQUIPO SOLO EN NUBE' in nombres and 'EQUIPO SOLO EN SALA' in nombres, nombres)
-        ok('…y lo deja igual en la nube y en su sala', await esperar(lambda: all(n in J.dumps(tema('catalogo/logoseq')) for n in ('SOLO EN NUBE','SOLO EN SALA')), 8) and all(n in retained[k] for n in ('SOLO EN NUBE','SOLO EN SALA')))
-        vis="document.dispatchEvent(new Event('visibilitychange'))"
-        await cp.evaluate(vis); await cp.wait_for_timeout(1500)   # (sala y nube ya iguales: queda la base de este navegador)
-        t=tema('catalogo/logoseq'); t['items']=[x for x in t['items'] if x['id']!='eqsolosala']; t['sentAt']+=1; t['mid']='otro:1'; DB['catalogo/logoseq']={'t':{'stringValue':J.dumps(t)},'n':{'integerValue':'1'}}
-        await cp.evaluate(vis); await cp.wait_for_timeout(1500)
-        ok('Administrador: lo borrado en otro navegador (ya no está en la nube) se borra aquí y no vuelve', await cp.evaluate("!L.eq.some(x=>x.id==='eqsolosala')") and 'SOLO EN SALA' not in J.dumps(tema('catalogo/logoseq')))
-        await cp.evaluate("L.eq=L.eq.filter(x=>x.id!=='eqsolonube')"); await cp.evaluate(vis); await cp.wait_for_timeout(1500)
-        ok('…y lo borrado aquí no vuelve desde la nube (se borra también allá)', await cp.evaluate("!L.eq.some(x=>x.id==='eqsolonube')") and await esperar(lambda: 'SOLO EN NUBE' not in J.dumps(tema('catalogo/logoseq')), 8))
-        ok('El resumen de la Biblioteca cuenta equipos y asociaciones', 'equipos ·' in (await cp.text_content('#sum-biblogos') or '') and 'asociaciones' in (await cp.text_content('#sum-biblogos') or ''), await cp.text_content('#sum-biblogos'))
+        d['items']=[]; d['sentAt']+=10**9; d['mid']='vacio:1'; retained[k]=J.dumps(d)
+        await cp.reload(); await cp.wait_for_timeout(5000)
+        ok('Una lista vacía del servidor no borra Mis equipos (y se vuelven a enviar)', await cp.evaluate("L.eq.some(x=>x.n==='EQUIPO MIO')") and await esperar(lambda: 'EQUIPO MIO' in retained[k], 8))
+        ok('El resumen de Recursos cuenta Mis equipos', '1 equipo' in (await cp.text_content('#sum-biblogos') or ''), await cp.text_content('#sum-biblogos'))
         # ---- otro navegador, y el servidor MQTT perdió todo ----
         retained.clear()
         cp2=await nuevo(b, 1300); await cp2.goto(U+'/control.html?nube'); await cp2.wait_for_timeout(1500)
@@ -128,27 +119,12 @@ async def main():
         await cp.reload(); await cp.wait_for_timeout(4000)
         ok('…y el otro navegador de la cuenta pasa solo a la sala nueva', await cp.inner_text('#roomCode')==nueva, await cp.inner_text('#roomCode'))
         # ---- usuario que no es administrador (primer ingreso) ----
-        t=tema('catalogo/logoseq'); t['items'].append({'id':'eqcat1','n':'EQUIPO DEL CATALOGO','src':''}); t['sentAt']+=1; t['mid']='prueba:1'
-        DB['catalogo/logoseq']={'t':{'stringValue':J.dumps(t)},'n':{'integerValue':'1'}}
         cp3=await nuevo(b); await cp3.goto(U+'/control.html?nube'); await cp3.wait_for_timeout(1200)
         await entrar(cp3,'otro@pva.cl','clave-otro'); await cp3.wait_for_timeout(4000)
         ok('Otro usuario: entra sin "admin", con su propia sala nueva, y guarda en su carpeta', 'admin' not in await cp3.inner_text('#accUsuario') and await cp3.inner_text('#roomCode') not in ('nubesala1', nueva) and await esperar(lambda: tema('usuarios/uidOTRO123/temas/state') is not None, 15))
-        ok('…ya en su primer ingreso ve el catálogo compartido del administrador', await cp3.evaluate("L.eq.some(x=>x.n==='EQUIPO DEL CATALOGO')") and 'EQUIPO DEL CATALOGO' in await cp3.evaluate("[...document.querySelectorAll('#bibLogos input')].map(e=>e.value).join()+document.getElementById('bibLogos').textContent"))
-        ok('…y no lo puede modificar (solo lectura)', await cp3.is_visible('[data-catlectura]') and await cp3.evaluate("document.querySelector('fieldset.sinmarco').disabled"))
+        ok('…con sus propios equipos: no ve los del administrador', not await cp3.evaluate("L.eq.some(x=>x.n==='EQUIPO MIO')"))
         await cp3.wait_for_timeout(4000)
         ok('…no intenta escribir el catálogo compartido (nada rechazado)', not DENEGADOS, DENEGADOS)
-        # navegador con asociaciones viejas + servidor MQTT con una versión más nueva del catálogo: manda el del administrador
-        sala3=await cp3.inner_text('#roomCode'); k=next(k for k in retained if k.endswith(sala3+'/logoseq'))
-        d=J.loads(retained[k]); d['items']=[{'id':'eqfantasma','n':'EQUIPO FANTASMA','src':''}]; d['sentAt']+=10**9; d['mid']='fantasma:1'; retained[k]=J.dumps(d)
-        await cp3.evaluate("localStorage.setItem('pva2_logos_equipos2', JSON.stringify([{id:'eqviejo',n:'EQUIPO VIEJO',src:''}]))")
-        await cp3.reload(); await cp3.wait_for_timeout(5000)
-        nombres=await cp3.evaluate("L.eq.map(x=>x.n)")
-        ok('Usuario: su catálogo queda igual al del administrador (sin lo del navegador ni lo del servidor)', 'EQUIPO DEL CATALOGO' in nombres and 'EQUIPO FANTASMA' not in nombres and 'EQUIPO VIEJO' not in nombres, nombres)
-        ok('…y su sala (OBS) recibe el catálogo del administrador', 'EQUIPO DEL CATALOGO' in retained[k] and 'FANTASMA' not in retained[k])
-        t=tema('catalogo/logoseq'); t['items'].append({'id':'eqcat2','n':'EQUIPO NUEVO DEL ADMIN','src':''}); t['sentAt']+=1; t['mid']='prueba:2'
-        DB['catalogo/logoseq']={'t':{'stringValue':J.dumps(t)},'n':{'integerValue':'1'}}
-        await cp3.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); await cp3.wait_for_timeout(1500)
-        ok('…y ve los cambios del administrador al volver al panel', await cp3.evaluate("L.eq.some(x=>x.n==='EQUIPO NUEVO DEL ADMIN')"))
         # ---- cerrar sesión ----
         await cp.click('#accSalir'); await cp.wait_for_timeout(1500)
         ok('Salir: vuelve a pedir entrar, olvida la sesión y se desconecta', await cp.is_visible('#acceso') and await cp.evaluate("localStorage.getItem('pva2_nube_sesion')") is None and await cp.evaluate("!__mq_clients.length"))

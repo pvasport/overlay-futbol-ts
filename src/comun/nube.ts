@@ -12,8 +12,6 @@ class Nube {
   static readonly CLAVE = 'AIzaSyDR2GPob5WXnPvhwTFhkaJ0Osbj_S8u068';   // pública (identifica el proyecto, no da permisos)
   static readonly PROYECTO = 'projects/pva-marcador/databases/(default)/documents';
   static readonly ADMIN = 'vGNzNwbkZnYahwAnwt4jqUTEM3h1';
-  /** Temas del catálogo compartido (fuera de la carpeta del usuario). */
-  static readonly CATALOGO: readonly string[] = ['/logoseq', '/logostor'];
   static readonly PARTE = 300000;   // caracteres por documento (Firestore admite 1 MB por documento)
   static readonly ESPERA = 3000;    // junta los cambios seguidos en una sola escritura
   /** En la web publicada siempre; en pruebas locales solo con ?nube. */
@@ -54,7 +52,7 @@ class Nube {
   }
   /** Guarda un tema (unos segundos después: los cambios seguidos van en una sola escritura). */
   guardar(tema: string, raw: string): void {
-    if (!this.s || (Nube.CATALOGO.includes(tema) && !this.admin)) return;   // el catálogo solo lo guarda el administrador
+    if (!this.s) return;
     this.pend.set(tema, raw); this.alCambiar('☁ Guardando…', true);
     clearTimeout(this.t); this.t = setTimeout(() => this.escribir(), Nube.ESPERA);
   }
@@ -79,7 +77,8 @@ class Nube {
     }
   }
 
-  private ruta(tema: string): string { return (Nube.CATALOGO.includes(tema) ? 'catalogo/' : 'usuarios/' + this.s!.uid + '/temas/') + tema.slice(1); }
+  /** Cada usuario guarda lo suyo (Mis equipos incluido); asociaciones y clubes están en el código. */
+  private ruta(tema: string): string { return 'usuarios/' + this.s!.uid + '/temas/' + tema.slice(1); }
   private usar(tk: string, seg: string | number): void {
     this.tk = tk; this.vence = Date.now() + (+seg - 60) * 1000;
     if (this.s) sessionStorage.setItem('pva2_nube_tk', JSON.stringify({ uid: this.s.uid, tk, vence: this.vence }));

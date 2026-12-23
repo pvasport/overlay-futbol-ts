@@ -29,7 +29,7 @@ async def main():
         ok('Equipos ocupa todo el ancho', await cp.evaluate("document.querySelector('[data-sec=equipos]').classList.contains('wide')"))
         ok('Equipos: logo de cada equipo a la vista', await cp.evaluate("['eqL1','eqL2'].every(i=>document.getElementById(i).naturalWidth>0)"))
         rows = await cp.evaluate("(()=>{const f=document.querySelector('.eqcard .eqf'); const ys=new Set([...f.children].map(c=>Math.round(c.getBoundingClientRect().top))); return ys.size})()")
-        ok('Equipos: datos en 2 filas por equipo', rows == 2, rows)
+        ok('Equipos: menú, nombre, guardar y colores en 4 filas (equipo escrito a mano)', rows == 4, rows)
 
         # ── Formación y Holograma: categorías alineadas entre equipos ──
         mis = await cp.evaluate("""(()=>{const bad=[]; document.querySelectorAll('.cats .cat:not(.head)').forEach(c=>{const cc=c.querySelectorAll(':scope > .cc'); if(cc.length===2){const a=cc[0].getBoundingClientRect().top,b=cc[1].getBoundingClientRect().top; if(Math.abs(a-b)>1) bad.push(c.querySelector('.cath').textContent)}}); return bad})()""")

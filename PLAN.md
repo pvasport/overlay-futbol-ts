@@ -389,3 +389,8 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 
 ## Videos PVA 2027 en la tanda (20261222-03)
 - Bloque "Video PVA SPORT": 7 versiones nuevas (`videos/clips/pva-2027-*.mp4`, 1080p, 6 s, sin audio, 1,8 MB cada una). Archivos nuevos: OBS los baja una sola vez y conserva los que ya tenía (`MEDIA_VER` no cambia).
+## Lista global de equipos, Mis equipos y "Partido y equipos" (20261223-01)
+- Asociaciones y clubes en el código (LOGOS_INCLUIDOS + EQUIPOS_INCLUIDOS), logos WebP en logos/asociaciones y logos/equipos/<asociación>/. Primera: Forestal (AFFA) con 11 clubes, nombres cortos. Inmutables desde la página.
+- Recursos: solo "Mis equipos" (L.eq, sin asociación): crear, renombrar, abreviatura, logo, borrar. Se quitaron la sección de asociaciones, el catálogo inicial (datos/catalogo.json) y el catálogo compartido de la nube (cada cuenta guarda lo suyo).
+- Una lista vacía de un servidor no borra Mis equipos; solo se publica vacía si se borró el último a propósito (vacia: true).
+- Pre-Live: "Ajustes del partido" + "Equipos" = una sección "Partido y equipos". Menú por lado: clubes de la asociación (primero), Mis equipos y "✍ Otro". Conocido = nombre y abreviatura fijos (fijarEquipos, en todos los partidos); solo "Otro" se escribe, con "＋ Guardar en Mis equipos". Un nombre escrito igual a un club o a uno de Mis equipos pasa a ser ese equipo.

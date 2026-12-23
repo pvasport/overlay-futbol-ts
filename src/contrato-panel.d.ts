@@ -20,7 +20,8 @@ interface ContextoPanel {
   /** Envía las imágenes y los logos sin clasificar a OBS y redibuja. */
   commitLogos(): void;
   /** Envía la biblioteca de logos de equipos / de asociaciones y torneos (cada una por su tema) y redibuja. */
-  commitLogosEq(): void;
+  /** aProposito: se borraron a propósito (solo así se envía una lista vacía). */
+  commitLogosEq(aProposito?: boolean): void;
   commitLogosTor(): void;
   /** "Restablecer todo": valores iniciales (conserva logos subidos y paletas propias). */
   reiniciarTodo(): void;

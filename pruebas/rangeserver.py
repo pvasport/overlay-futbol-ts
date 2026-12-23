@@ -6,9 +6,6 @@ class H(http.server.SimpleHTTPRequestHandler):
     # una página abierta con &prod recibe el archivo que se publica.
     def translate_path(self, path):
         p=super().translate_path(path)
-        # En vez del catálogo inicial de asociaciones y equipos se entrega uno vacío: las pruebas parten con las
-        # bibliotecas vacías (la que lo necesita, test_catalogo, sirve el verdadero con page.route).
-        if re.search(r'[\\/]datos[\\/]catalogo\.json$',p): return os.path.join(os.path.dirname(os.path.abspath(__file__)),'catalogo-vacio.json')
         if re.search(r'[\\/]js[\\/](panel|overlay)\.js$',p) and not re.search(r'[?&]prod(&|$)',self.headers.get('Referer') or ''):
             d=p[:-3]+'.debug.js'
             if os.path.isfile(d): return d

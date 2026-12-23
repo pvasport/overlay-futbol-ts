@@ -36,50 +36,31 @@ function borrarLogosEquiposAntiguos(items: LogoBib[]) {
     o[room!] = { at: Date.now(), items }; Almacen.guardar(K, o);
   }
   L.eq = [];
-  commitLogosEq();   // se publica la biblioteca nueva (vacía) para todos
+  commitLogosEq(true);   // se publica la biblioteca nueva (vacía) para todos
   if (items.length) toast('Logos de equipos vaciados en Recursos: sube de nuevo los logos de los equipos', true);
 }
 /** Pasa los logos del formato antiguo a las bibliotecas (si hace falta) y lo envía todo. */
 function revisarLogos() {
   if (!ready) return;
-  sembrarCatalogo(); tdRevisarImagenes();
-  if (!migrarLogos(S, L)) return;
+  tdRevisarImagenes();
+  const migro = migrarLogos(S, L), fijo = eqSeen && fijarEquipos(S, L);   // (con Mis equipos ya recibidos: si no, un equipo suyo parecería borrado)
+  if (!migro && !fijo) return;
   lockSync();   // es una conversión de formato, no un cambio de configuración
-  commit(); commitLogos(); commitLogosEq(); commitLogosTor();
-}
-/** Catálogo inicial de asociaciones y equipos (datos/catalogo.json): se agrega una sola vez por sala (S.semilla).
- *  No reemplaza nada: lo que ya existe (mismo id o mismo nombre) se deja como está. */
-let sembrando = false;
-function sembrarCatalogo() {
-  if (CATALOGO_AJENO || sembrando || (S.semilla || 0) >= 1 || typeof fetch !== 'function') return;   // (los usuarios lo reciben del administrador)
-  sembrando = true;
-  fetch('datos/catalogo.json').then(r => r.json()).then((c: { v: number; tor: LogoBib[]; eq: LogoBib[] }) => {
-    if ((S.semilla || 0) >= c.v) return;
-    const limpio = (x: LogoBib): LogoBib => {
-      const o: LogoBib = { id: String(x.id).slice(0, 60), n: String(x.n).slice(0, 60), src: urlSegura(x.src) };
-      if (x.a) o.a = String(x.a).slice(0, 60);
-      if (x.ab) o.ab = String(x.ab).slice(0, 12);
-      return o;
-    };
-    const agregar = (lib: LogoBib[], items: LogoBib[]) => {
-      for (const x of items) if (!lib.concat(LOGOS_INCLUIDOS).some(y => y.id === x.id || normNombre(y.n) === normNombre(x.n))) lib.push(limpio(x));
-    };
-    agregar(L.tor = L.tor || [], c.tor || []); agregar(L.eq = L.eq || [], c.eq || []);
-    S.semilla = c.v; lockSync();
-    commit(); commitLogosEq(); commitLogosTor();
-  }).catch(() => { sembrando = false; });
+  commit(); if (migro) { commitLogos(); commitLogosEq(); commitLogosTor(); }
 }
 const conn = ESPERA ? null : connectRoom(room!, {
   onAjeno: (sub, dev, at, guardado) => PVA_UI.cambioAjeno(sub, dev, at, guardado),
   onState: (s, retained, at) => { ready = true; if (!remoteWins('state', at)) { resend('state'); paint(); return; } S = s; lockSync(); paint(); },
   onLogos: (l, at) => { logosVistos = true; if (!remoteWins('logos', at)) { resend('logos'); return; } L = Object.assign(l, { eq: L.eq, tor: L.tor }); revisarLogos(); paint(); },
-  onLogosEq: (items, at, antigua) => {
-    eqSeen = true; if (CATALOGO_AJENO) return;   // (llega solo de la nube)
+  onLogosEq: (items, at, antigua, vacia) => {
+    eqSeen = true;
     if (!remoteWins('logoseq', at)) { resend('logoseq'); return; }
     if (antigua) { borrarLogosEquiposAntiguos(items); return; }
-    L.eq = items; saveLocal(); paint();
+    // una lista vacía de un servidor (recién creado o que perdió los datos) nunca borra Mis equipos: solo si los borraste tú
+    if (!items.length && !vacia && (L.eq || []).length) { resend('logoseq'); return; }
+    L.eq = items; saveLocal(); revisarLogos(); paint();
   },
-  onLogosTor: (items, at) => { torSeen = true; if (CATALOGO_AJENO) return; if (!remoteWins('logostor', at)) { resend('logostor'); return; } L.tor = items; saveLocal(); paint(); },
+  onLogosTor: (items, at) => { torSeen = true; if (!remoteWins('logostor', at)) { resend('logostor'); return; } L.tor = items; saveLocal(); paint(); },
   onRosters: (r, at) => { if (!remoteWins('rosters', at)) { resend('rosters'); return; } LIB = r || {}; paint(); },
   onTanda: (t, at) => {
     if (!t) return; tdSeen = true;
@@ -100,7 +81,7 @@ if (conn) for (const [k, fn] of [['state', 'publishState'], ['logos', 'publishLo
 }
 function resend(k: string) {
   if (!conn) return;
-  if (k === 'state') conn.publishState(S); else if (k === 'logos') conn.publishLogos(L); else if (k === 'logoseq') conn.publishLogosEq(L.eq || []); else if (k === 'logostor') conn.publishLogosTor(L.tor || []); else if (k === 'rosters') conn.publishRosters(LIB); else if (k === 'tanda' && TS) conn.publishTanda(TS);
+  if (k === 'state') conn.publishState(S); else if (k === 'logos') conn.publishLogos(L); else if (k === 'logoseq') { if ((L.eq || []).length || eqVaciaAProposito) conn.publishLogosEq(listaEq()); } else if (k === 'logostor') conn.publishLogosTor(L.tor || []); else if (k === 'rosters') conn.publishRosters(LIB); else if (k === 'tanda' && TS) conn.publishTanda(TS);
 }
 if (conn) conn.onConnect(() => { pendingKeys().forEach(resend); });   // al reconectar: reenvía lo pendiente
 paintSync();
@@ -148,6 +129,14 @@ function publish(now?: boolean) {
 function commit() { publish(true); paint(); }
 function commitLogos() { if (conn) conn.publishLogos(L); saveLocal(); paint(); }
 /** Biblioteca de logos de equipos / de asociaciones y torneos: cada una por su propio tema. */
-function commitLogosEq() { if (conn) conn.publishLogosEq(L.eq || []); saveLocal(); paint(); }
+/** Mis equipos. Vacía solo se envía si los borraste a propósito (borrar el último): así un panel recién abierto en
+ *  otro equipo, sin nada guardado, nunca borra los de los demás. */
+let eqVaciaAProposito = false;
+const listaEq = (): LogoBib[] & { vacia?: boolean } => Object.assign((L.eq || []).slice(), { vacia: eqVaciaAProposito });
+function commitLogosEq(aProposito?: boolean) {
+  if (aProposito !== undefined) eqVaciaAProposito = aProposito && !(L.eq || []).length;
+  if (conn && ((L.eq || []).length || eqVaciaAProposito)) conn.publishLogosEq(listaEq());
+  saveLocal(); paint();
+}
 function commitLogosTor() { if (conn) conn.publishLogosTor(L.tor || []); saveLocal(); paint(); }
 setInterval(() => { if (conn && online && S.clock.running) conn.tick(); }, 10000);

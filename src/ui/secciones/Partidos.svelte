@@ -1,6 +1,6 @@
 <!-- Pre-Live: una fila por partido (la primera, el DEFAULT, que no se borra). Cada fila es el contenedor de su
-     partido: Ajustes (tipo de torneo, asociación, local y visita del catálogo, minutos, Extra Tiempo, Penales y lo que
-     lleva: formaciones, holograma, campeonato) y sus Equipos, Formaciones, Holograma, Textos y Colores. Solo una fila
+     partido: Partido y equipos (tipo de torneo, asociación, minutos, Extra Tiempo, Penales, lo que lleva y los dos equipos:
+     formaciones, holograma, campeonato), Formaciones, Holograma, Textos y Colores. Solo una fila
      abierta a la vez: la abierta es el partido que se edita (puede no ser el activo). Solo un partido activo: es el
      que usan el panel, OBS y las tandas. ＋ Crear partido y ⇕ (expandir/contraer) están en la barra de las pestañas.
      Modelo: partidos, datosDe, activarPartido, elegirEquipo… en src/comun/modelo.ts; crear/abrir en panel/partidos.ts. -->
@@ -18,16 +18,10 @@
   import Textos from './Textos.svelte';
   import Lower from './Lower.svelte';
   import Colores from './Colores.svelte';
-  import { LADOS } from '../panel/util';
   const S = $derived(estado());
-  const libs = $derived(seguir(c => ({ tor: bibTorneos(c.L), aso: asociacionesEquipo(c.L), sin: equiposDe(c.L, ''), L: c.L })));
+  const libs = $derived(seguir(c => ({ tor: bibTorneos(c.L), L: c.L })));
   const ARFA = LOGOS_INCLUIDOS[2].id;
-  /** Asociaciones con sus equipos; la del torneo primero. */
-  const grupos = (d: DatosPartido) => libs ? libs.tor.filter(x => x.id !== ARFA).sort((a, b) => +(b.id === d.leagueLogoId) - +(a.id === d.leagueLogoId))
-    .map(a => ({ a, eq: equiposDe(libs.L, a.id) })).filter(g => g.eq.length) : [];
-  const lado = (d: DatosPartido, n: Lado) => (n === 1 ? d.team1 : d.team2);
   const ligaSrc = (d: DatosPartido) => libs ? leagueLogo(d as Estado, libs.L) : '';
-  const equipoSrc = (d: DatosPartido, n: Lado) => libs ? teamLogo(d as Estado, libs.L, n) : '';
   /** Lo que un partido puede no llevar (y el gráfico que se saca de pantalla al apagarlo en el partido activo). */
   const OPCIONALES = [['form', 'Formaciones', 'lineup'], ['holo', 'Holograma', 'holo'], ['camp', 'Campeonato', 'champ']] as const;
 
@@ -51,10 +45,6 @@
   function tipo(id: string, v: string): void {
     cambiar(S => { const p = S.partidos.find(x => x.id === id), d = datosDe(S, id); if (!p || !d) return false; if (v === 'asoc') { p.tipo = 'asoc'; d.leagueLogoId = ARFA; } else { delete p.tipo; if (d.leagueLogoId === ARFA) d.leagueLogoId = ''; } });
   }
-  function elegir(id: string, n: Lado, v: string): void {
-    const x = libs && (libs.aso.concat(bibEquipos(libs.L))).find(y => y.id === v);
-    editar(id, d => { if (x) elegirEquipo(lado(d, n), x); else lado(d, n).logoId = ''; });
-  }
   /** Apagar formaciones / holograma / campeonato: si es el partido activo y ese gráfico está al aire, sale de pantalla. */
   function opcional(id: string, k: 'form' | 'holo' | 'camp', g: 'lineup' | 'holo' | 'champ', v: boolean): void {
     ajustes(id, (p, S) => { if (v) delete p[k]; else { p[k] = false; if (p.id === S.partidoActivo) S.show[g] = 0; } });
@@ -62,18 +52,6 @@
   function borrar(p: Partido): void { cambiar(S => { if (p.id === S.partidoActivo || p.def) return false; S.partidos = S.partidos.filter(x => x.id !== p.id); }); }
   function minutosExtra(id: string, v: string): void { const m = Math.round(Number(v)); if (m >= 1 && m <= 30) ajustes(id, p => { p.etMin = m; }); }
 </script>
-
-{#snippet selEquipo(p: Partido, i: number, d: DatosPartido, n: Lado)}
-  <select data-ptequipo="{i}|{n}" value={lado(d, n).logoId || ''} onchange={e => elegir(p.id, n, e.currentTarget.value)}>
-    <option value="">✍ Escribir el nombre</option>
-    {#if p.tipo === 'asoc'}
-      {#each libs?.aso ?? [] as x (x.id)}<option value={x.id}>{x.n}</option>{/each}
-    {:else}
-      {#each grupos(d) as g (g.a.id)}<optgroup label={g.a.n}>{#each g.eq as x (x.id)}<option value={x.id}>{x.n}</option>{/each}</optgroup>{/each}
-      {#if libs?.sin.length}<optgroup label="Sin asociación">{#each libs.sin as x (x.id)}<option value={x.id}>{x.n}</option>{/each}</optgroup>{/if}
-    {/if}
-  </select>
-{/snippet}
 
 {#snippet ajustesPartido(p: Partido, i: number, d: DatosPartido, activo: boolean)}
   <div class="ptgrid">
@@ -89,14 +67,6 @@
         {#each libs?.tor ?? [] as x (x.id)}<option value={x.id}>{x.n}</option>{/each}
       </select>
     </label>{/if}
-    {#each LADOS as n (n)}
-      <div class="fld ptequipo"><span>{n === 1 ? 'Local' : 'Visita'}</span>
-        <div class="ptlogo"><img alt="" src={equipoSrc(d, n)}>
-          <input data-ptnom="{i}|{n}" placeholder={n === 1 ? 'Equipo local' : 'Equipo visita'} value={lado(d, n).name}
-            oninput={e => { const v = e.currentTarget.value; editar(p.id, d => { lado(d, n).name = v; }, false); }}></div>
-        {@render selEquipo(p, i, d, n)}
-      </div>
-    {/each}
     <label class="fld">Minutos por tiempo
       <select data-ptmin={i} value={String(p.min)} onchange={e => { const v = Number(e.currentTarget.value); ajustes(p.id, p => { p.min = v; }); }}>
         {#each MINUTOS_TIEMPO as m (m)}<option value={String(m)}>{m} min (total {2 * m})</option>{/each}
@@ -128,8 +98,7 @@
       {#snippet cabecera()}<img class="ptliga" alt="" src={ligaSrc(d)}>
         <span class="ptnom">{#if p.def}<span class="ptdef">DEFAULT</span> {/if}{nombrePartido(d)}</span>
         {#if activo}<span class="ptbadge">● Activo</span>{:else}<button class="go" data-ptactivar={i} onclick={e => { e.stopPropagation(); activar(p); }}>Activar</button>{/if}{/snippet}
-      <Seccion clave="ptajustes" titulo="Ajustes del partido" clase="wide">{@render ajustesPartido(p, i, d, activo)}</Seccion>
-      <Seccion clave="equipos" titulo="Equipos" clase="wide"><Equipos /></Seccion>
+      <Seccion clave="equipos" titulo="Partido y equipos" clase="wide">{@render ajustesPartido(p, i, d, activo)}<Equipos /></Seccion>
       {#if p.form !== false}<Seccion clave="formaciones" titulo="Formaciones" clase="wide"><Formaciones /></Seccion>{/if}
       {#if p.holo !== false}<Seccion clave="holograma" titulo="Holograma (camino a la final)" clase="wide"><Holograma /></Seccion>{/if}
       <Seccion clave="textos" titulo="Textos" clase="wide"><Textos /></Seccion>
