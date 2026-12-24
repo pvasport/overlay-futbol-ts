@@ -9,6 +9,7 @@ function saveLocal() {
 }
 function saveLocalNow() {
   clearTimeout(saveT);
+  if (!cargaLista) return;   // (aún con datos incompletos: no pisa la copia buena)
   // la copia de la sala no repite las bibliotecas de logos: esas se guardan una sola vez para todo el navegador (abajo)
   const { logosEquipos: _e, logosEqV: _v, logosTorneos: _t, ...copia } = makeBackup();
   const ok1 = guardarLocal(LKEY(), copia);

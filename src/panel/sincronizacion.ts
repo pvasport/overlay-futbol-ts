@@ -2,6 +2,9 @@
 // Las secciones del panel se unen en orden en un solo bloque al compilar (ver orden.json).
 // ---- estado y conexión ----
 let S = withDefaults(), L: Logos = Object.assign({}, DEFAULT_LOGOS), ready = false, online = false, LIB: Planteles = {};
+/** Ya se sabe qué datos valen (llegó lo del servidor y, con cuenta, lo de la nube; o no había nada). Antes de eso no se
+ *  envía ni se guarda nada: un panel recién abierto con datos incompletos (o los valores iniciales) no pisa lo guardado. */
+let cargaLista = false;
 // ---- guardado seguro: cada cambio queda "pendiente" en este equipo hasta que el servidor confirma que lo recibió ----
 // Si se corta internet o se refresca la página, al volver gana la versión más nueva y lo pendiente se reenvía solo.
 const SYNC_KEYS = ['state', 'logos', 'logoseq', 'logostor', 'rosters', 'tanda'], SYK = 'sync_' + room;
@@ -9,12 +12,14 @@ let SY = Almacen.leer<Record<string, { t: number; ok: boolean }>>(SYK) || {};
 SYNC_KEYS.forEach(k => { if (!SY[k] || typeof SY[k].t !== 'number') SY[k] = { t: 0, ok: true }; });
 const saveSY = () => { Almacen.guardar(SYK, SY); };
 const pendingKeys = () => SYNC_KEYS.filter(k => !SY[k].ok);
-const markDirty = (k: string) => { SY[k] = { t: Date.now(), ok: false }; saveSY(); paintSync(); };
+/** Antes de terminar la carga: queda pendiente, pero sin ganarle a lo que llegue (se envía al terminar la carga). */
+const pendienteSinPrioridad = (k: string) => { if (SY[k].ok) { SY[k] = { t: 0, ok: false }; saveSY(); } };
+const markDirty = (k: string) => { if (!cargaLista) { pendienteSinPrioridad(k); return; } SY[k] = { t: marca(), ok: false }; saveSY(); paintSync(); };
 const remoteWins = (k: string, sentAt: number) => SY[k].ok || !(SY[k].t > (sentAt || 0));   // lo del servidor solo gana si es más nuevo que lo pendiente
 function paintSync() {
   const e = document.getElementById('syncSt'); if (!e) return;
   const n = pendingKeys().length;
-  const [txt, cls] = !n ? ['✓ Guardado', 'sy'] : online ? ['⏳ Guardando…', 'sy wait'] : ['⚠ Sin conexión · cambios guardados en este equipo, se enviarán al reconectar', 'sy off'];
+  const [txt, cls] = !n ? (online || !cargaLista ? ['✓ Guardado', 'sy'] : ['⚠ Sin conexión', 'sy off']) : online ? ['⏳ Guardando…', 'sy wait'] : ['⚠ Sin conexión · cambios guardados en este equipo, se enviarán al reconectar', 'sy off'];
   if (e.textContent !== txt) e.textContent = txt; if (e.className !== cls) e.className = cls;
 }
 // al abrir, se muestra al tiro lo último guardado en este equipo (después llega lo del servidor)
@@ -78,7 +83,13 @@ const conn = ESPERA ? null : connectRoom(room!, {
 type Publicador = 'publishState' | 'publishLogos' | 'publishLogosEq' | 'publishLogosTor' | 'publishRosters' | 'publishTanda';
 if (conn) for (const [k, fn] of [['state', 'publishState'], ['logos', 'publishLogos'], ['logoseq', 'publishLogosEq'], ['logostor', 'publishLogosTor'], ['rosters', 'publishRosters'], ['tanda', 'publishTanda']] as [string, Publicador][]) {
   const orig = conn[fn] as unknown as (v: unknown, done?: (err?: unknown) => void) => void;
-  (conn as unknown as Record<Publicador, (v: unknown) => void>)[fn] = (v: unknown) => { const t = Date.now(); SY[k] = { t, ok: false }; saveSY(); paintSync(); orig(v, (err?: unknown) => { if (!err && SY[k].t === t) { SY[k].ok = true; saveSY(); } paintSync(); }); };
+  // pendiente hasta que un servidor confirma; su marca es la del mensaje enviado (OBS confirma con esa misma marca)
+  (conn as unknown as Record<Publicador, (v: unknown) => void>)[fn] = (v: unknown) => {
+    if (!cargaLista) { pendienteSinPrioridad(k); return; }   // (se envía al terminar la carga)
+    const st: { t: number; ok: boolean } = SY[k] = { t: 0, ok: false };
+    orig(v, (err?: unknown) => { if (!err && SY[k] === st) { st.ok = true; saveSY(); } paintSync(); });
+    st.t = ultimaMarca(); saveSY(); paintSync();
+  };
 }
 function resend(k: string) {
   if (!conn) return;
@@ -95,7 +106,14 @@ function tomarMudanza() {
   } catch (e) { return null; }
 }
 const MUDANZA = tomarMudanza();
-if (conn) conn.onConnect(() => setTimeout(() => {
+if (conn) conn.onConnect(() => setTimeout(() => trasNube(arranque), 1500));
+if (!conn) cargaLista = true;
+else setTimeout(() => { if (!cargaLista) { cargaLista = true; paintSync(); } }, 15000);   // sin conexión: se trabaja con lo de este equipo
+/** Primera carga: lo del servidor (1,5 s después de conectar) y, con cuenta, lo de la nube ya llegaron. Si faltaba algo,
+ *  se usa la copia de este navegador o los valores iniciales; recién ahí se envía y se revisa lo que haga falta. */
+function arranque() {
+  if (!conn) return;
+  const primera = !cargaLista; cargaLista = true;
   if (MUDANZA && !ready) {
     ready = true; applyBackup(MUDANZA, true);
     toast('Todo se movió a esta sala nueva: pega en OBS el link nuevo del overlay (Sistema → Sala y links)', true);
@@ -115,7 +133,8 @@ if (conn) conn.onConnect(() => setTimeout(() => {
   revisarLogos();
   if (!TS) { const local = loadLocal(); tdCargar(local && local.tanda ? local.tanda : null); tdPublish(true); }   // tandas: copia local o ejemplo
   else if (!tdSeen) tdPublish(true);   // el servidor no tenía la tanda: se envía la de este equipo
-}, 1500));
+  if (primera) { pendingKeys().forEach(resend); paint(); }   // lo pendiente de antes, y las tandas de cada partido (ya con los partidos)
+}
 
 let pubTimer: ReturnType<typeof setTimeout> | 0 | undefined;
 function publish(now?: boolean) {

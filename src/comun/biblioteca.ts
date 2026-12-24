@@ -20,13 +20,21 @@ class BibliotecaRecursos {
     const d = BibliotecaRecursos.datos(S);
     return t.replace(/\{([a-z][a-z0-9_]{0,23})\}/g, (m, k: string) => Object.prototype.hasOwnProperty.call(d, k) ? d[k] : '');
   }
-  /** Copia del estado con las {llaves} de los textos del partido reemplazadas (solo para mostrar). */
+  /** Copia del estado con las {llaves} reemplazadas en TODOS sus textos (marcador, partido, lower, formación,
+   *  campeón…; solo para mostrar). Copia solo lo que cambia; los datos mismos (bib) no se tocan. */
   static expandirEstado(S: Estado): Estado {
-    const ks = (['subtitle', 'introTitle', 'introSub', 'resultTitle', 'halfTitle', 'stadium', 'champTitle', 'champSub'] as const).filter(k => String(S[k] ?? '').indexOf('{') >= 0);
-    if (!ks.length) return S;
-    const o = Object.assign({}, S) as Estado;
-    for (const k of ks) o[k] = BibliotecaRecursos.expandir(S[k], S);
-    return o;
+    const re = /\{[a-z][a-z0-9_]{0,23}\}/;
+    const ver = (v: unknown): unknown => {
+      if (typeof v === 'string') return re.test(v) ? BibliotecaRecursos.expandir(v, S) : v;
+      if (Array.isArray(v)) { let c = false; const o = v.map(x => { const y = ver(x); if (y !== x) c = true; return y; }); return c ? o : v; }
+      if (v && typeof v === 'object') {
+        let o: Record<string, unknown> | null = null;
+        for (const k of Object.keys(v)) { if (k === 'bib') continue; const x = (v as Record<string, unknown>)[k], y = ver(x); if (y !== x) (o ||= Object.assign({}, v) as Record<string, unknown>)[k] = y; }
+        return o || v;
+      }
+      return v;
+    };
+    return ver(S) as Estado;
   }
   /** Copia de un bloque de la tanda con las {llaves} reemplazadas en todos sus textos (incluidas las listas). */
   static expandirBloque<B extends BloqueTanda>(b: B, S: Partial<Estado> | null | undefined): B {

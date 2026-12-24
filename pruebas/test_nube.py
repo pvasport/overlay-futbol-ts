@@ -108,7 +108,7 @@ async def main():
         ok('Con la nube no existe "Crear sala nueva (vacía)"', await cp.locator('#newRoom').count()==0 and 'Recrear sala' in await cp.inner_text('#moverSala'))
         # ---- un servidor vacío (o con una lista vacía más nueva) no borra Mis equipos ----
         k=next(k for k in retained if k.endswith('nubesala1/logoseq')); d=J.loads(retained[k])
-        d['items']=[]; d['sentAt']+=10**9; d['mid']='vacio:1'; retained[k]=J.dumps(d)
+        d['items']=[]; d['sentAt']+=10**9; d['m']=d.get('m',0)+10**9 if 'm' in d else None; d.pop('m') if d.get('m') is None else None; d['mid']='vacio:1'; retained[k]=J.dumps(d)
         await cp.reload(); await cp.wait_for_timeout(5000)
         ok('Una lista vacía del servidor no borra Mis equipos (y se vuelven a enviar)', await cp.evaluate("L.eq.some(x=>x.n==='EQUIPO MIO')") and await esperar(lambda: 'EQUIPO MIO' in retained[k], 8))
         ok('El resumen de Recursos cuenta Mis equipos', '1 equipo' in (await cp.text_content('#sum-biblogos') or ''), await cp.text_content('#sum-biblogos'))
@@ -173,6 +173,20 @@ async def main():
         ok('…y se quita al llegar', not await cp2.is_visible('#accCargando') and await cp2.input_value('[data-f="team1.name"]')=='EQUIPO DE LA NUBE')
         pedidos=PEDIDOS[n0:]
         ok('Al recargar: no pide una llave nueva y lee todo en una sola consulta (más una por las partes largas y otra por los ajustes de la cuenta)', not any('securetoken' in u for u in pedidos) and sum(u.endswith(':batchGet') for u in pedidos)<=3 and not any('/documents/' in u and not u.endswith((':batchGet',':commit')) for u in pedidos), pedidos)
+        # ---- equipo nuevo (sin nada guardado) con el servidor MQTT vacío (ej. el privado recién activado) y la nube lenta ----
+        sala_n=await cp2.inner_text('#roomCode'); vacio={k:v for k,v in retained.items() if ('/'+sala_n+'/') in k}
+        for k in vacio: retained.pop(k)
+        cp4=await nuevo(b); await cp4.goto(U+'/control.html?nube'); await cp4.wait_for_timeout(1200)
+        DEMORA[0]=3; await entrar(cp4,'admin@pva.cl','clave-admin')
+        for _ in range(25):   # (la nube simulada atiende de a una consulta, con 3 s cada una)
+            await cp4.wait_for_timeout(1000)
+            try:
+                if await cp4.evaluate("cargaLista && ready"): break
+            except Exception: pass   # (recargando a la sala de la cuenta)
+        DEMORA[0]=0; await cp4.wait_for_timeout(2500)
+        ok('Equipo nuevo con el servidor vacío y la nube lenta: trae los datos de la nube (no los valores iniciales)', await cp4.input_value('[data-f="team1.name"]')=='EQUIPO DE LA NUBE', await cp4.input_value('[data-f="team1.name"]'))
+        ok('…y no pisa lo guardado en la nube ni en el servidor', (tema(st+'state') or {}).get('state',{}).get('team1',{}).get('name')=='EQUIPO DE LA NUBE' and any(k.endswith(sala_n+'/state') and 'EQUIPO DE LA NUBE' in v for k,v in retained.items()), (tema(st+'state') or {}).get('state',{}).get('team1'))
+        await cp4.context.close()
         # ---- varias cuentas en el mismo navegador ----
         await cp2.click('#accSalir'); await cp2.wait_for_timeout(1500)
         ok('Salir borra también la llave recordada', await cp2.evaluate("sessionStorage.getItem('pva2_nube_tk')") is None)

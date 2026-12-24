@@ -25,7 +25,7 @@ function tdElegir() {
 }
 /** Cada partido con su tanda (copia de la DEFAULT, o de la del partido duplicado) y ninguna tanda sin partido. */
 function tdAsegurar(): boolean {
-  if (!TS) return false;
+  if (!TS || !ready || !cargaLista) return false;   // sin los partidos aún, no se borra ni se crea ninguna tanda
   let cambio = false;
   const ids = new Set(S.partidos.map(p => p.id));
   for (const k of Object.keys(TS.tandas)) if (!ids.has(k)) { delete TS.tandas[k]; cambio = true; }

@@ -36,6 +36,13 @@ async def main():
         await cp.click('[data-lwr="camp"]'); await W(800)
         ok('↺ vuelve a heredar', await ov.text_content('#lwCamp')=='OTRO TITULO' and await E("'camp' in __S().lower")==False and await cp.locator('[data-lwr="camp"]').count()==0)
         # ---- colores ----
+        # variables globales ({llaves} de Recursos → Datos) en los textos del lower
+        await cp.evaluate("S.bib = Object.assign({}, S.bib, {datos: Object.assign({}, (S.bib||{}).datos, {torneo:'FORESTAL', sede:'TRANQUE'})}); publish(true)")
+        await cp.fill('[data-lw="camp"]','LIGA {torneo}'); await cp.fill('[data-lw="div"]','{sede} · SUB 15'); await cp.fill('[data-lw="n1"]','{sede} FC'); await W(900)
+        ok('Lower: los textos leen las variables globales (campeonato, división y nombres)', [await ov.text_content(x) for x in ('#lwCamp','#lwDiv','#lwN1')]==['LIGA FORESTAL','TRANQUE · SUB 15','TRANQUE FC'], [await ov.text_content(x) for x in ('#lwCamp','#lwDiv','#lwN1')])
+        await cp.evaluate("S.bib.datos.torneo='ASOCIACIÓN'; publish(true)"); await W(900)
+        ok('…y siguen al dato cuando cambia', await ov.text_content('#lwCamp')=='LIGA ASOCIACIÓN')
+        await cp.click('[data-lwr="camp"]'); await cp.click('[data-lwr="div"]'); await cp.click('[data-lwr="n1"]'); await W(600)
         c1=await ov.evaluate("getComputedStyle(document.getElementById('lower')).getPropertyValue('--c1').trim()")
         ok('Color de equipo automático desde el escudo', c1.startswith('#'), c1)
         await cp.evaluate("document.querySelector('[data-lw=\"c2\"]').value='#5b2a86'; document.querySelector('[data-lw=\"c2\"]').dispatchEvent(new Event('input',{bubbles:true}))"); await W(800)

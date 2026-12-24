@@ -419,3 +419,10 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 - Servidores en uso, usuario y clave del privado (panel y OBS) y llave de GitHub se guardan en la nube (usuarios/{uid}/privado/ajustes; si las reglas no lo permiten, en temas/ajustes con aviso) y se aplican en todos los equipos de la cuenta. Gana el más nuevo (at). Al cambiarlos se publica /cuenta (sin datos) y los demás paneles los leen y se reconectan; también al abrir, al volver a la página y cada minuto. Diseño del panel y tema siguen por equipo.
 - Máximo del overlay: 80 a 84 KB (el aviso /cuenta va en la conexión común).
 - 20261223-07: el aviso /cuenta se espera (confirmación del servidor, máx. 2 s) antes de recargar; avisos durante una lectura no se pierden; se revisa al reconectar. Sin comparar relojes: la nube manda y un cambio local sin subir queda pendiente (ajustes_pend).
+- 20261223-08: carga y orden de los cambios.
+  - Marca de orden (m) en cada mensaje: nunca menor que lo ya visto de otro equipo (relojes distintos no dejan cambios "más viejos"); sentAt sigue siendo la hora real (cronómetro).
+  - cargaLista: nada se envía ni se guarda en el navegador hasta terminar la primera carga (servidor y, con cuenta, nube: trasNube). Lo pedido antes queda pendiente sin prioridad y se envía al terminar.
+  - Tandas: no se crean ni se borran tandas por partido hasta tener los partidos (la tanda llegaba antes que el estado en partes y se reiniciaba).
+  - Variables globales {llave} en todos los textos del estado (lower incluido).
+  - Jugador 3D: texturas que el navegador no lee (createImageBitmap en OBS) se recuperan como imagen común.
+  - Prueba nueva: pruebas/test_carga.py.

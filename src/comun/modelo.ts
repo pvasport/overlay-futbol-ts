@@ -462,6 +462,18 @@ function ponerPeriodo(S: Estado, per: string, ahora: number): void {
   else S.clock = { running: false, startedAt: ahora, baseMs: antes ? Math.min(ms, (antes.ini + antes.dur) * 60000) : ms };
 }
 
+// ---- marca de los cambios ----
+// Ordena los cambios entre equipos aunque sus relojes no coincidan: nunca es menor que la última marca vista de otro
+// equipo (así, un cambio hecho después de ver otro siempre queda como más nuevo). Se ignoran marcas de más de
+// 10 minutos en el futuro (un reloj muy adelantado no arrastra a los demás).
+let marcaMax = +(Almacen.leerTexto('marca') || 0) || 0;
+function marca(): number { const t = Math.max(Date.now(), marcaMax + 1); marcaMax = t; Almacen.guardar('marca', String(t)); return t; }
+function verMarca(at: unknown): void {
+  const a = +(at as number) || 0;
+  if (a > marcaMax && a < Date.now() + 600000) { marcaMax = a; Almacen.guardar('marca', String(a)); }
+}
+const ultimaMarca = (): number => marcaMax;
+
 // ---- reloj ----
 // Diferencia de reloj entre este equipo y el que envía los datos, para que el cronómetro
 // coincida aunque los relojes de los dispositivos no estén exactamente iguales.

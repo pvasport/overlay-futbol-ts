@@ -73,6 +73,7 @@ async def main():
         key = S2 + '|overlayfutbol/v1/dos01/state'
         st_now = json.loads(retained[key]); stale = json.loads(json.dumps(st_now))
         stale['state']['team1']['score'] = 7; stale['sentAt'] = st_now['sentAt'] - 600000; stale['mid'] = 'viejo:1'
+        if 'm' in stale: stale['m'] = st_now.get('m', st_now['sentAt']) - 600000   # (la marca de orden también es vieja)
         if 'cambio' in stale: stale['cambio'] = stale['sentAt']   # un mensaje realmente viejo trae ambas horas antiguas
         retained[key] = json.dumps(stale)
         D = await br.new_context(viewport={'width': 1920, 'height': 1080}); await setup(D)

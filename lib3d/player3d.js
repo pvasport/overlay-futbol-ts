@@ -44,6 +44,26 @@ const mats = {};
 let gltf;
 try { gltf = await new GLTFLoader().loadAsync(new URL('./jugador.glb', import.meta.url).href); }
 catch (e) { cv.remove(); throw new Error('no se pudo descargar el modelo 3D (lib3d/jugador.glb): ' + (e.message || e)); }
+// Texturas que el navegador no pudo leer (el de OBS a veces falla con createImageBitmap y la piel queda gris):
+// se vuelven a leer como imagen común, con los mismos ajustes que usa el cargador.
+let texRecuperadas = 0;
+{
+  const P = gltf.parser, J = P.json, porNombre = new Map();
+  gltf.scene.traverse(o => { if (o.isMesh && o.material) porNombre.set(o.material.name, [...(porNombre.get(o.material.name) || []), o.material]); });
+  const leer = async (ti, srgb) => {
+    const im = J.images[J.textures[ti].source], bv = await P.getDependency('bufferView', im.bufferView);
+    const url = URL.createObjectURL(new Blob([bv], { type: im.mimeType || 'image/png' }));
+    try { const t = await new THREE.TextureLoader().loadAsync(url); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; }
+    finally { URL.revokeObjectURL(url); }
+  };
+  for (const d of J.materials || []) for (const m of porNombre.get(d.name) || []) {
+    const b = d.pbrMetallicRoughness && d.pbrMetallicRoughness.baseColorTexture;
+    try {
+      if (b && !m.map) { m.map = await leer(b.index, true); m.needsUpdate = true; texRecuperadas++; }
+      if (d.normalTexture && !m.normalMap) { m.normalMap = await leer(d.normalTexture.index, false); m.needsUpdate = true; texRecuperadas++; }
+    } catch (e) { console.warn('Jugador 3D: textura sin leer', d.name, e); }
+  }
+}
 const model = gltf.scene; model.scale.setScalar(.01); root.add(model);
 model.traverse(o => {
   if (!o.isMesh) return;
@@ -263,6 +283,7 @@ function place(w) {
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(W, H, false);
 
+const pielMat = () => { let m = null; model.traverse(o => { if (!m && o.isMesh && /body/i.test(o.material.name)) m = o.material; }); return m; };
 export const P3D = {
   set(w) { want = { ...w }; reconcile(); },
   /** Salta a una jugada ('receive' | 'kick' | 'victory') sin esperar la secuencia (pruebas). */
@@ -271,7 +292,7 @@ export const P3D = {
     if (name === 'kick' && B.st === 'off') { B.p.copy(K0); B.v.set(0, 0, 0); B.st = 'pie'; ball.visible = true; segsAhora(); }
     pend = null; paso = SEQ.indexOf(name); siguiente(); return true;
   },
-  state: () => ({ shown: shown.team, prog, dir, anim: cur, ball: B.st, left: cv.style.left, display: cv.style.display, crest: crest.visible, shirt: hexDe(mats.cam), det: '#' + uDet.value.getHexString(), shorts: hexDe(mats.sho), socks: hexDe(mats.med), grad: ang('cam'), gsho: ang('sho'), gmed: ang('med'), c2: Object.fromEntries(Object.keys(U).map(k => [k, '#' + U[k].uC2.value.getHexString()])) })
+  state: () => ({ piel: !!(model.getObjectByName && pielMat() && pielMat().map), texRecuperadas, shown: shown.team, prog, dir, anim: cur, ball: B.st, left: cv.style.left, display: cv.style.display, crest: crest.visible, shirt: hexDe(mats.cam), det: '#' + uDet.value.getHexString(), shorts: hexDe(mats.sho), socks: hexDe(mats.med), grad: ang('cam'), gsho: ang('sho'), gmed: ang('med'), c2: Object.fromEntries(Object.keys(U).map(k => [k, '#' + U[k].uC2.value.getHexString()])) })
 };
 window.P3D = P3D;
 window.P3D_STATUS = 'listo';

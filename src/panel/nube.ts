@@ -4,7 +4,13 @@
 // en cualquier navegador, al entrar se abre la misma sala (los links de OBS no cambian).
 // Las secciones del panel se unen en orden en un solo bloque al compilar (ver orden.json).
 const NUBE = NUBE_ACTIVA ? new Nube() : null;
-let nubeLista = false;
+let nubeLista = false, ajustesConexion = 0;   // (ajustesConexion: última revisión de ajustes al conectar; cada servidor avisa, basta una)
+// La primera carga del panel (arranque) espera a que la nube responda: si no, publicaría lo de este navegador (o los
+// valores iniciales) como más nuevo que lo guardado en la cuenta.
+let nubeTerminada = !NUBE || !NUBE.sesion;
+const nubeEsperando: (() => void)[] = [];
+function trasNube(f: () => void): void { if (nubeTerminada) f(); else nubeEsperando.push(f); }
+function nubeTermino(): void { if (nubeTerminada) return; nubeTerminada = true; nubeEsperando.splice(0).forEach(f => f()); }
 if (NUBE) {
   Conexion.alGuardar = (t, raw) => { if (nubeLista) NUBE.guardar(t, raw); };
   NUBE.alCambiar = (texto, ok) => PVA_UI.acceso({ nube: texto, nubeOk: ok });
@@ -83,14 +89,14 @@ async function ajustesGuardar(c: Partial<AjustesCuenta>): Promise<void> {
 if (NUBE) {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && nubeLista) ajustesSincronizar(); });
   setInterval(() => { if (document.visibilityState === 'visible' && nubeLista) ajustesSincronizar(); }, 60000);
-  if (conn) conn.onConnect(() => { if (nubeLista) ajustesSincronizar(); });   // al reconectar (teléfono desbloqueado): se revisa enseguida
+  if (conn) conn.onConnect(() => { if (nubeLista && Date.now() - ajustesConexion > 5000) { ajustesConexion = Date.now(); ajustesSincronizar(); } });   // al reconectar (teléfono desbloqueado): se revisa enseguida
 }
 
 async function nubeIniciar(): Promise<void> {
   const N = NUBE!, uid = N.sesion!.uid;
   // mientras llegan los datos de la nube no se edita (lo editado antes ganaría a lo guardado); sin internet, se suelta a los 10 s
   PVA_UI.acceso({ ver: false, usuario: N.sesion!.email, admin: N.admin, error: '', cargando: true });
-  const soltar = setTimeout(() => PVA_UI.acceso({ cargando: false }), 10000);
+  const soltar = setTimeout(() => { PVA_UI.acceso({ cargando: false }); nubeTermino(); }, 10000);
   try {
     // la sala de la cuenta (perfil) y todos los temas, en una sola consulta; una sala recién recreada aquí pasa a ser la de la cuenta
     const [p, ...raws] = await N.leer(['/perfil', ...Conexion.GUARDADOS]);
@@ -102,7 +108,7 @@ async function nubeIniciar(): Promise<void> {
     }
     if (sala !== room) { Almacen.guardar('nube_sala_' + uid, sala); location.reload(); return; }
     const temas = Conexion.GUARDADOS.map((t, i) => [t, raws[i]] as const);
-    nubeLista = true; ajustesSincronizar();
+    nubeLista = true; ajustesConexion = Date.now(); ajustesSincronizar();
     const primera = !temas.some(([t, raw]) => raw && t === '/state');
     // lo de la nube se aplica como si lo entregara el servidor (la primera vez no hay nada propio que traer)
     if (!primera) for (const [t, raw] of temas) if (raw) conn!.cargar(t, raw);
@@ -112,10 +118,12 @@ async function nubeIniciar(): Promise<void> {
     }
     N.alCambiar('☁ Guardado en la nube', true);
     clearTimeout(soltar); PVA_UI.acceso({ cargando: false });
+    nubeTermino();
   } catch (e) {
     if (!N.sesion) return;   // la sesión venció (ya se pidió entrar de nuevo)
     N.alCambiar('☁ No se pudo leer la nube: ' + Nube.mensaje(e) + ' · se reintenta', false);
     clearTimeout(soltar); PVA_UI.acceso({ cargando: false });
+    nubeTermino();   // (mientras, con lo de este equipo)
     setTimeout(nubeIniciar, 15000);
   }
 }

@@ -51,7 +51,9 @@ interface Servidor {
 }
 /** Mensaje grande que llega en partes (ver Conexion.PARTE). */
 interface Armado { n: number; partes: (string | undefined)[]; listas: number; aviso?: { b: Servidor; topic: string; retain: boolean }; t: number }
-interface Mensaje { sentAt?: number; from?: string; mid?: string; dev?: string; [k: string]: unknown }
+interface Mensaje { sentAt?: number; m?: number; from?: string; mid?: string; dev?: string; [k: string]: unknown }
+/** Orden de un mensaje: su marca (m), o la hora de envío si viene de una versión anterior. */
+const marcaDe = (d: Mensaje): number => (typeof d.m === 'number' && d.m) || d.sentAt || 0;
 
 /** ¿Es un objeto simple (no lista, no null)? */
 function esObjeto(v: unknown): v is Record<string, any> { return !!v && typeof v === 'object' && !Array.isArray(v); }
@@ -213,7 +215,7 @@ class Conexion {
     // aviso de un mensaje en partes: se espera a que lleguen todas
     if (data && typeof data.partes === 'number' && typeof data.mid === 'string') {
       const sub = topic.slice(this.base.length);
-      if ((Conexion.GUARDADOS as readonly string[]).includes(sub)) b.got[sub as TemaGuardado] = Math.max(b.got[sub as TemaGuardado] || 0, data.sentAt || 0);
+      if ((Conexion.GUARDADOS as readonly string[]).includes(sub)) b.got[sub as TemaGuardado] = Math.max(b.got[sub as TemaGuardado] || 0, marcaDe(data));
       if (this.seen.has(data.mid) || data.from === this.me) return;   // ya procesado, o eco propio
       const a = this.armar(data.mid, data.partes);
       if (a && !a.aviso) { a.aviso = { b, topic, retain: !!(packet && packet.retain) }; this.completar(data.mid, a); }
@@ -227,7 +229,7 @@ class Conexion {
       this.cb.onRtt && this.cb.onRtt(b.rtt, b.i); this.cb.onBrokers && this.report(); return;
     }
     const retained = !!(packet && packet.retain), guardado = (Conexion.GUARDADOS as readonly string[]).includes(sub);
-    if (guardado) b.got[sub as TemaGuardado] = Math.max(b.got[sub as TemaGuardado] || 0, data.sentAt || 0);   // lo más nuevo que tiene este servidor
+    if (guardado) b.got[sub as TemaGuardado] = Math.max(b.got[sub as TemaGuardado] || 0, marcaDe(data));   // lo más nuevo que tiene este servidor
     const id = data.mid || (data.from + ':' + data.sentAt + ':' + sub);
     if (this.seen.has(id)) return;          // misma orden llegando por el otro servidor
     // Orden único para todos: los datos guardados siguen el orden del servidor principal.
@@ -241,7 +243,8 @@ class Conexion {
   }
   private process(sub: string, data: Mensaje, raw: string, retained: boolean, id: string) {
     // at = hora del cambio (el estado completo diferido trae aparte la hora en que ocurrió el cambio que contiene)
-    const cb = this.cb, at = (data.cambio as number) || data.sentAt || 0;
+    const cb = this.cb, at = (data.cambio as number) || marcaDe(data);
+    verMarca(at);   // (lo próximo de este equipo queda después)
     if ((Conexion.GUARDADOS as readonly string[]).includes(sub)) {
       const t = sub as TemaGuardado, nw = this.newest[t];
       // lo guardado en un servidor que estuvo caído puede ser antiguo: si es más viejo que lo ya conocido, se ignora
@@ -299,8 +302,8 @@ class Conexion {
   /** Publica por todos los servidores. done(err) se llama con la primera confirmación (o si todos fallan). */
   private pub(sub: Tema, obj: Record<string, unknown>, retain: boolean, done?: (err?: unknown) => void): string {
     const mid = this.me + ':' + (++this.n);
-    const raw = JSON.stringify(Object.assign({ sentAt: Date.now(), from: this.me, mid, dev: DISPOSITIVO }, obj));
-    if (retain) { const d = JSON.parse(raw); this.newest[sub as TemaGuardado] = { sentAt: d.sentAt, raw }; Conexion.alGuardar?.(sub, raw); }
+    const raw = JSON.stringify(Object.assign({ sentAt: Date.now(), m: marca(), from: this.me, mid, dev: DISPOSITIVO }, obj));   // sentAt: hora real (cronómetro); m: orden de los cambios
+    if (retain) { const d = JSON.parse(raw); this.newest[sub as TemaGuardado] = { sentAt: marcaDe(d), raw }; Conexion.alGuardar?.(sub, raw); }
     let fin = false, errs = 0; const B = this.B;
     B.forEach(b => {
       try {
@@ -321,7 +324,7 @@ class Conexion {
     if (!n) { b.client!.publish(this.base + sub, raw, { qos: 1, retain }, listo); return; }
     const d = JSON.parse(raw) as Mensaje;
     for (let k = 0; k < n; k++) b.client!.publish(this.base + sub + '/parte/' + k, d.mid + '\n' + k + '\n' + n + '\n' + raw.slice(k * P, (k + 1) * P), { qos: 1, retain });
-    const aviso: Mensaje = { sentAt: d.sentAt, from: d.from, mid: d.mid, dev: d.dev, partes: n };
+    const aviso: Mensaje = { sentAt: d.sentAt, m: d.m, from: d.from, mid: d.mid, dev: d.dev, partes: n };
     if (d.cambio) aviso.cambio = d.cambio;
     b.client!.publish(this.base + sub, JSON.stringify(aviso), { qos: 1, retain }, listo);
   }
@@ -353,7 +356,7 @@ class Conexion {
       if (tam < 6000) {
         this.baseEnvio = this.pub('/delta', { base: this.baseEnvio, d }, false, done);
         this.enviadoPrevio = copia; this.propio(copia);
-        this.completoPend = copia; this.completoAt = Date.now(); clearTimeout(this.completoT);
+        this.completoPend = copia; this.completoAt = ultimaMarca();   // (la del cambio liviano recién enviado) clearTimeout(this.completoT);
         this.completoT = setTimeout(() => this.flush(), Conexion.ESPERA_COMPLETO);
         return;
       }
@@ -365,7 +368,7 @@ class Conexion {
   /** El próximo envío del estado sale completo (y queda guardado), aunque no haya cambios. */
   completo() { this.enviadoPrevio = null; }
   /** Lo que este equipo envía también es el último estado conocido: los cambios de otros panels encadenan sobre él. */
-  private propio(s: Estado) { this.recibido = s; this.baseRecibida = this.baseEnvio; this.recibidoAt = Date.now(); }
+  private propio(s: Estado) { this.recibido = s; this.baseRecibida = this.baseEnvio; this.recibidoAt = ultimaMarca(); }
   /** Envía ya el estado completo pendiente (al cerrar la página o si no se quiere esperar). */
   flush() {
     const s = this.completoPend; clearTimeout(this.completoT); this.completoT = 0; this.completoPend = null;
