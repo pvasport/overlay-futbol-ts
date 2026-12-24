@@ -180,6 +180,7 @@
       <div class="row muvol"><span>Volumen</span><input type="range" id="muVol" min="0" max="100" value={vol} oninput={e => { const v = +e.currentTarget.value / 100; cambiar(S => { musicaDe(S).vol = v; }, false); }}><b id="muVolV">{vol}%</b></div>
       <div class="mutd">
         <label class="tdchk"><input type="checkbox" id="muAuto" checked={m ? m.auto !== false : false} onchange={e => { const v = e.currentTarget.checked; cambiar(S => { musicaDe(S).auto = v; }); }}> 🔗 Música automática con la tanda</label>
+        <p class="hint solopc" style="margin:2px 0 6px">La de Entretiempo entra siempre con su tanda. El himno no entra solo: se toca con su botón (suena una vez).</p>
         <div class="row" id="muAutoRow" style:opacity={m && m.auto === false ? '.45' : '1'}><span>Desvanecer al final</span><span class="museg2" id="muFade">{#each [2, 4, 6, 8] as f (f)}<button data-mufade={f} class:on={(+(m?.fade ?? 0) || 4) === f} onclick={() => cambiar(S => { musicaDe(S).fade = f; })}>{f} s</button>{/each}</span></div>
         <div class="hint solopc" style="margin-top:4px">Al encender la tanda suena el tema marcado con ★ de ese perfil, y se desvanece en los últimos segundos de la tanda (en modo manual, durante la cortina de salida) o al apagarla. Toca ★ en un tema para elegirlo para su perfil.</div>
       </div>

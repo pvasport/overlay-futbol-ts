@@ -5,11 +5,12 @@
 // encontrada por análisis (dos momentos que suenan igual), dur = duración total.
 // =====================================================================================
 
-interface TemaMusica { id: IdTema; prof: PerfilTanda; ic: string; name: string; by: string; desc: string; file: Url; ls: number; le: number; dur: number }
+/** unaVez: suena una sola vez, solo cuando se pide (nunca en loop ni con la música automática de la tanda). */
+interface TemaMusica { id: IdTema; prof: PerfilTanda; ic: string; name: string; by: string; desc: string; file: Url; ls: number; le: number; dur: number; unaVez?: true }
 const MUS_TRACKS: readonly TemaMusica[] = [
   { id: 'ini1', prof: 'ini', ic: '🏟️', name: 'Epic Sport', by: 'Tunetank', desc: 'Épico orquestal', file: 'musica/epic-sport.mp3', ls: 45.9523, le: 135.4068, dur: 149.4988 },
   { id: 'ini2', prof: 'ini', ic: '🎺', name: 'Sport Motivational', by: 'The_Mountain', desc: 'Orquestal motivador', file: 'musica/sport-motivational.mp3', ls: 10.24, le: 100.24, dur: 111.4645 },
-  { id: 'ini3', prof: 'ini', ic: '🇨🇱', name: 'Himno del Campeonato Nacional', by: 'ANFP', desc: 'Himno oficial (derechos de la ANFP)', file: 'musica/himno-campeonato-nacional.mp3', ls: 0.5, le: 96.0, dur: 96.5486 },
+  { id: 'ini3', prof: 'ini', ic: '🇨🇱', name: 'Himno del Campeonato Nacional', by: 'ANFP', desc: 'Himno oficial (derechos de la ANFP)', file: 'musica/himno-campeonato-nacional.mp3', ls: 0.5, le: 96.0, dur: 96.5486, unaVez: true },
   { id: 'ent1', prof: 'ent', ic: '⚡', name: 'Energetic Action Sport', by: 'AlexGrohl', desc: 'Rock de acción', file: 'musica/energetic-action-sport.mp3', ls: 24.0327, le: 91.2327, dur: 106.24 },
   { id: 'ent2', prof: 'ent', ic: '🎸', name: 'Action Rock', by: 'The_Mountain', desc: 'Hard rock', file: 'musica/action-rock.mp3', ls: 21.4785, le: 107.7706, dur: 124.7608 },
   { id: 'fin1', prof: 'fin', ic: '🏆', name: 'Winner Champions Victory', by: 'MFCC', desc: 'Triunfal alegre', file: 'musica/winner-champions-victory.mp3', ls: 25.1008, le: 110.9955, dur: 121.7045 },
@@ -21,6 +22,13 @@ const MUS_DEF = (): Musica => ({ on: false, track: 'ini1', mode: 'loop', seq: 0,
 const MUS_XF = 0.25;      // cruce horneado en la unión del loop (s)
 const MUS_FADE = 1.2;     // fundido de entrada/salida (s)
 const MUS_DUCK = 0.25;    // nivel con "Bajar para hablar"
+/** El himno (suena una vez; mientras suena, el ambiente baja a AMB_HIMNO). */
+const MUS_HIMNO: IdTema = 'ini3';
+/** Tema de la música automática de un perfil: el elegido, salvo que sea de los que suenan una sola vez. */
+const musAuto = (m: Partial<Musica>, prof: PerfilTanda): IdTema => {
+  const t = MUS_TRACKS.find(x => x.id === (m.ptrack && m.ptrack[prof]));
+  return (t && !t.unaVez ? t : MUS_TRACKS.find(x => x.prof === prof && !x.unaVez)!).id;
+};
 const musTrack = (id: IdTema): TemaMusica => MUS_TRACKS.find(t => t.id === id) || MUS_TRACKS[0];
 const musFmt = (s: number): string => Math.floor(Math.max(0, s) / 60) + ':' + String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0');
 /** ¿Puede pasar a loop desde la posición p? (si ya pasó la parte que se repite, termina con su final) */
@@ -30,7 +38,7 @@ interface PosMusica { p: number; ended: boolean; loop: boolean; t: TemaMusica }
 function musPos(m: Partial<Musica>, now: number): PosMusica {
   const t = musTrack(m.track || 'ini1');
   let p = (m.pos || 0) + Math.max(0, (now - (m.at || now)) / 1000);
-  const loop = m.mode === 'loop' && (m.pos || 0) < t.le;
+  const loop = m.mode === 'loop' && !t.unaVez && (m.pos || 0) < t.le;
   if (loop && p >= t.le) p = t.ls + ((p - t.le) % (t.le - t.ls));
   return { p: Math.min(p, t.dur), ended: !loop && p >= t.dur, loop, t };
 }
@@ -95,12 +103,34 @@ const AMB_LISTA: readonly Ambiente[] = [
   { id: 'neutro2', ic: '🏟️', name: 'Ambiente neutro 2', audio: 'efectos/ambiente-neutro-2.mp3', ls: 3, le: 83 },
   { id: 'barra', ic: '🥁', name: 'Barra con bombo', audio: 'efectos/ambiente-barra.mp3', ls: 3.184, le: 128.297 },   // lleva el neutro 2 debajo: el público no desaparece al cambiar
 ];
-const AMB_FADE = 1.5, AMB_CRUCE = 6, AMB_FADE_TANDA = 4;   // encender o apagar, pasar de un ambiente a otro, y al encender la tanda Entretiempo (s)
+const AMB_FADE = 1.5, AMB_CRUCE = 6, AMB_FADE_TANDA = 4;
+/** Túnel de salida: con su video entra este ambiente, a este volumen (y sigue hasta la tanda Entretiempo). */
+const AMB_TUNEL = { id: 'neutro1', vol: 0.5, clip: 'pva-tunel' } as const;
+/** Con el himno sonando el ambiente baja a este nivel (en ~1,5 s) y al terminar vuelve a su volumen de a poco (~4 s). */
+const AMB_HIMNO = 0.3;   // encender o apagar, pasar de un ambiente a otro, y al encender la tanda Entretiempo (s)
 /** Cuarto de onda de 0 a v (fase 0) o de v a 0 (fase 1): sumadas, la energía no cambia. */
 const curvaCruce = (v: number, fase: 0 | 1): Float32Array<ArrayBuffer> => Float32Array.from({ length: 65 }, (_, i) => v * Math.sin((i / 64 + fase) * Math.PI / 2));
 const ambDe = (id?: string): Ambiente | undefined => AMB_LISTA.find(a => a.id === id);
 /** Enciende un ambiente ('' = apagar). tanda: lo apaga la tanda Entretiempo (salida larga, sobre su música). */
 function ambPoner(S: Estado, id: string, tanda?: boolean): void { S.amb = { id, vol: S.amb?.vol ?? FX_VOL, ...(tanda && { tanda }) }; }
+/** Inicio del video del túnel en la tanda que corre (ms), o 0 si no viene: ya empezado, o más adelante en modo automático. */
+function tunelDesde(T: Tanda | null | undefined, S: Estado, now: number): number {
+  const P = TND_plan(T, S, now), c = S.tanda, B = T && T.profiles[c.prof || 'ent'] ? T.profiles[c.prof || 'ent'].blocks : [];
+  if (P.idx < 0 || P.start == null) return 0;
+  const esTunel = (b: BloqueTanda) => TND_VTYPES.includes(b.type) && b.clip === AMB_TUNEL.clip;
+  if (esTunel(B[P.idx])) return P.start;
+  if (c.mode !== 'auto') return 0;
+  let t = P.start + TND_segDur(B[P.idx]);
+  for (let k = P.idx + 1; k < B.length; k++) { if (!TND_corre(B[k], S)) continue; if (esTunel(B[k])) return t; t += TND_segDur(B[k]); }
+  return 0;
+}
+/** Tras cada orden de la tanda: programa el ambiente del túnel (una vez por tanda encendida; si se toca a mano, manda lo de uno). */
+function ambConTunel(T: Tanda | null | undefined, S: Estado, now: number): void {
+  const c = S.tanda; if (!c.on) return;
+  const d = tunelDesde(T, S, now), mio = S.amb?.tunel === c.run;
+  if (d && (mio || c.ambTunel !== c.run)) { if (!mio || S.amb!.desde !== d) S.amb = { id: AMB_TUNEL.id, vol: AMB_TUNEL.vol, desde: d, tunel: c.run }; c.ambTunel = c.run; }
+  else if (!d && mio && S.amb!.desde! > now) S.amb = { id: '', vol: AMB_TUNEL.vol };   // se saltó el túnel antes de empezar
+}
 /** Se encendió una tanda: si es la de Entretiempo y hay ambiente, sale. */
 function ambConTanda(S: Estado): void { if (S.tanda.prof === 'ent' && S.amb?.id) ambPoner(S, '', true); }
 
@@ -170,7 +200,7 @@ class MotorMusica {
     const sp = ctx.createChannelSplitter(2); this.anL = ctx.createAnalyser(); this.anR = ctx.createAnalyser(); this.anL.fftSize = this.anR.fftSize = 2048;
     this.master.connect(sp); sp.connect(this.anL, 0); sp.connect(this.anR, 1);
     const fxG = this.fxG = ctx.createGain(); fxG.gain.value = this.fxVol; fxG.connect(this.outG); fxG.connect(sp);   // efectos: su propio volumen; el medidor los incluye
-    const amG = this.ambG = ctx.createGain(); amG.gain.value = this.ambE?.vol ?? FX_VOL; amG.connect(this.outG); amG.connect(sp);   // ambiente: igual
+    const amG = this.ambG = ctx.createGain(); amG.gain.value = this.ambX = this.ambBajo ? Math.min(this.ambE?.vol ?? FX_VOL, AMB_HIMNO) : this.ambE?.vol ?? FX_VOL; amG.connect(this.outG); amG.connect(sp);   // ambiente: igual
     if (!this.oyeToque) {   // un toque despierta el audio (iPhone solo acepta touchend o click como gesto)
       this.oyeToque = true; const wake = () => { const c = this.ctx; if (c && dormido(c)) c.resume().catch(() => {}); };
       for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, wake, { passive: true });
@@ -266,6 +296,7 @@ class MotorMusica {
   async apply(m: Partial<Musica> | undefined, now: number): Promise<void> {
     const prev = this.cfg, cfg = this.cfg = Object.assign(MUS_DEF(), m || {});
     if (this.o.visual) return;
+    this.ambNivel();   // (el himno baja el ambiente)
     const ctx0 = this.ctx;
     if (ctx0) {
       const n = ctx0.currentTime;
@@ -416,15 +447,18 @@ class MotorMusica {
   /** Ambiente en loop: sigue lo que dice el estado (repetir la misma orden no hace nada; al recargar OBS vuelve a entrar). */
   ambiente(e: Estado['amb']): void {
     const P = this.ambE, id = e?.id || ''; this.ambE = e; if (this.o.visual) return;
-    if (this.ambG && e && e.vol !== P?.vol) this.ambG.gain.setTargetAtTime(e.vol, this.ctx!.currentTime, 0.05);
-    if (id === (P?.id || '')) return;
+    this.ambNivel();
+    // misma orden (o el mismo ambiente ya sonando): nada; si solo cambió desde cuándo y aún no entra, se vuelve a programar
+    if (id === (P?.id || '') && ((e?.desde || 0) === (P?.desde || 0) || (this.ambSon && this.ambSon.id === id))) return;
     const my = ++this.ambGen, f = ambDe(id), t0 = Date.now();
     const salir = (sec: number, cruce = false) => { const a = this.ambSon; if (a) { this.ambSon = null; this.fxBufs.delete(a.id); this.cortar(a, sec, cruce); } return !!a; };   // decodificado ocupa ~30 MB: se suelta
     if (!f) {   // con la tanda: empieza a bajar cuando su música ya suena (espera 2,5 s como máximo)
       const ir = () => { if (my !== this.ambGen) return; if (e?.tanda && this.status.state === 'loading' && Date.now() - t0 < 2500) setTimeout(ir, 60); else salir(e?.tanda ? AMB_FADE_TANDA : AMB_FADE); };
       ir(); return;
     }
-    this.fxCargar(f).then(b => {
+    this.fxCargar(f).then(async b => {
+      const falta = (e?.desde || 0) - this.ahora();   // túnel de salida: entra justo con el video
+      if (falta > 0) { await new Promise(r => setTimeout(r, falta)); }
       if (my !== this.ambGen || !this.ambG) return;
       const sec = salir(AMB_CRUCE, true) ? AMB_CRUCE : AMB_FADE; this.despertar();
       const { s, g } = this.ambSon = this.nuevoSon(id, b, this.ambG, 0), n = this.ctx!.currentTime;
@@ -432,6 +466,17 @@ class MotorMusica {
       this.avisar();
     }).catch(() => setTimeout(() => { if (my === this.ambGen) { this.ambE = undefined; this.ambiente(e); } }, 3000));   // sin red: reintenta
   }
+  /** Nivel del ambiente: su volumen, o AMB_HIMNO mientras suena el himno (baja en ~1,5 s; vuelve de a poco, ~4 s). */
+  private ambBajo = false; private ambBajoT: ReturnType<typeof setTimeout> | 0 = 0; private ambX = -1;
+  private ambNivel(): void {
+    const m = this.cfg, P = m && m.on && m.track === MUS_HIMNO ? musPos(m, this.ahora()) : null, bajo = !!(P && !P.ended);
+    clearTimeout(this.ambBajoT); if (bajo) this.ambBajoT = setTimeout(() => this.ambNivel(), (P!.t.dur - P!.p) * 1000 + 150);   // al terminar
+    const v = this.ambE?.vol ?? FX_VOL, x = bajo ? Math.min(v, AMB_HIMNO) : v, cambio = bajo !== this.ambBajo; this.ambBajo = bajo;
+    if (!this.ambG || !this.ctx || (x === this.ambX && !cambio)) return;   // (misma meta: no se interrumpe la subida o bajada en curso)
+    this.ambX = x;
+    this.ambG.gain.setTargetAtTime(x, this.ctx.currentTime, cambio ? (bajo ? 0.45 : 1.3) : 0.05);
+  }
+  get ambNivelActual(): number { return this.ambG ? this.ambG.gain.value : 0; }
   get ambId(): string { return this.ambSon ? this.ambSon.id : ''; }
   /** Volumen general de los efectos (0 a 1), con un cambio suave. */
   fxVolumen(v: number): void {

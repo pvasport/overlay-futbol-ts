@@ -87,7 +87,7 @@ interface Musica {
   ptrack: Record<PerfilTanda, IdTema>; byTanda: number;
 }
 /** pid: tanda de qué partido (solo la pre-visualización revisa la de otro; al aire va siempre la del activo). */
-interface TandaAlAire { on: boolean; mode: 'manual' | 'auto' | string; cur: string; at: number; run: number; prof: PerfilTanda; pid?: string }
+interface TandaAlAire { on: boolean; mode: 'manual' | 'auto' | string; cur: string; at: number; run: number; prof: PerfilTanda; pid?: string; ambTunel?: number }
 interface Penales { t1: string[]; t2: string[]; slots: number }
 /** Lo propio de cada partido. El partido activo lo tiene en el estado; los demás guardan aquí su copia. */
 type ClavePartido = 'team1' | 'team2' | 'leagueLogoId' | 'subtitle' | 'introTitle' | 'introSub' | 'resultTitle' | 'halfTitle'
@@ -140,7 +140,8 @@ interface Estado {
   /** Pirotecnia automática 2 s después de cada ¡GOL! (por omisión, sí). */
   fxGol?: boolean;
   /** Ambiente de estadio en loop (AMB_LISTA); id '' = apagado; tanda: lo apagó la tanda Entretiempo (salida larga). */
-  amb?: { id: string; vol: number; tanda?: boolean };
+  /** desde: no entra antes de ese instante (túnel de salida); tunel: lo programó la tanda que se encendió en ese instante. */
+  amb?: { id: string; vol: number; tanda?: boolean; desde?: number; tunel?: number };
   // sistema
   sys: { purge: number };
   // biblioteca de recursos (Etapa 7) — los datos livianos viajan con el estado

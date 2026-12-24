@@ -22,6 +22,7 @@ async def main():
         await cp.goto(U + '/control.html?nolock&sala=amb01&debug'); await cp.wait_for_timeout(3000)
         W = lambda ms=500: cp.wait_for_timeout(ms)
         OV = lambda js: ov.evaluate(js)
+        E_ = lambda js: cp.evaluate(js)
 
         tab = lambda t: cp.evaluate(f"document.querySelector('.tabs [data-tab=\"{t}\"]').click()")
         G = 'MUS.ambSon ? MUS.ambSon.g.gain.value : -1'
@@ -102,7 +103,7 @@ async def main():
         # sin música automática también baja
         await tab('musica'); await cp.uncheck('#muAuto'); await tab('fx'); await cp.click('[data-amb="neutro2"]'); await ov.wait_for_function('MUS.ambId==="neutro2"', timeout=8000)
         await tab('tanda'); await cp.click('#tdPw'); await ov.wait_for_function('MUS.ambId===""', timeout=3000); await W(500)
-        ok('Entretiempo', 'Sin música automática también se desvanece', not await OV('MUS.playing'))
+        ok('Entretiempo', 'Sin música automática también se desvanece, y la música de Entretiempo entra igual', await E_("__S().music.on && __S().music.track.startsWith('ent')"))
         await cp.click('#tdPw'); await W(1000)
 
         # --- escuchar aquí

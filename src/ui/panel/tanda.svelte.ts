@@ -131,7 +131,7 @@ export function mostrar(i: number): void {   // al cambiar de bloque con la tand
   if ((!alAireAqui(S, c.TT, ahora()) && !MODO_ANTIGUO) || !esActiva()) { td.ed = i; if (c.revision()) c.revisarBloque(i); avisarTanda(); return; }
   c.terminarRevision();
   const a = tdC(S), mismo = alAireAqui(S, c.TT, ahora());
-  if (mismo && !a.run) a.run = a.at; a.prof = perfil(); a.cur = b.id; a.at = ahora(); if (!mismo) { a.run = a.at; ambConTanda(S); } a.on = true; c.commit();
+  if (mismo && !a.run) a.run = a.at; a.prof = perfil(); a.cur = b.id; a.at = ahora(); if (!mismo) { a.run = a.at; ambConTanda(S); } a.on = true; ambConTunel(c.TT, S, ahora()); c.commit();
   c.avisarSiFaltaEnOBS(null, [b]);
 }
 /** Botón Vista Previa: la enciende (con el bloque que se edita) o la apaga. Nunca se enciende sola. */
@@ -149,15 +149,17 @@ export function encenderApagar(): void {
   else {
     const en = habilitados(); a.prof = perfil(); a.cur = B()[en.length ? en[0] : 0].id; a.at = a.run = ahora(); a.on = true;
     ambConTanda(S);   // Entretiempo: el ambiente de estadio sale encima de la música que entra
-    // música automática: entra el tema elegido para este perfil (si ya sonaba ese mismo, sigue sin reiniciar)
-    const m = S.music || (S.music = MUS_DEF());
-    if (m.auto !== false) {
-      const tr = (m.ptrack && m.ptrack[a.prof]) || MUS_TRACKS.find(t => t.prof === a.prof)!.id;
+    // música automática: entra el tema elegido para este perfil (si ya sonaba ese mismo, sigue sin reiniciar).
+    // La de Entretiempo entra siempre, aunque "Música automática con la tanda" esté desactivado.
+    const m = S.music || (S.music = MUS_DEF()), auto = m.auto !== false || a.prof === 'ent';
+    if (auto) {
+      const tr = musAuto(m, a.prof);   // (el himno no: suena solo cuando se pide)
       const sonando = m.on && !musPos(m, ahora()).ended;
       if (!(sonando && m.track === tr)) { m.track = tr; m.seq = (m.seq || 0) + 1; m.at = ahora(); m.pos = 0; m.mode = 'loop'; c.ordenMusica(m.seq, false); }
       m.on = true; m.byTanda = a.run;
     }
-    c.avisarSiFaltaEnOBS(m.auto !== false ? m.track : null, en.map(i => B()[i]));
+    ambConTunel(c.TT, S, ahora());   // túnel de salida: el ambiente entra con su video
+    c.avisarSiFaltaEnOBS(auto ? m.track : null, en.map(i => B()[i]));
   }
   c.commit();
 }
@@ -175,7 +177,7 @@ export function modo(m: string): void {   // (el modo es común a los tres perfi
   const c = panel(); if (!c || !c.TT) return;
   const a = tdC(c.S), p = planAqui(c.TT, c.S, ahora());
   a.mode = m; if (a.on && p.idx >= 0) { if (!a.run) a.run = a.at; a.cur = B()[p.idx].id; a.at = ahora(); }
-  c.commit();
+  ambConTunel(c.TT, c.S, ahora()); c.commit();
 }
 
 // ---- lista ----

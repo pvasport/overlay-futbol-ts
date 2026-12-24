@@ -438,3 +438,8 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
 ## Tercer ambiente y cruce de 6 s (20261224-02)
 - "🥁 Barra con bombo" (`efectos/ambiente-barra.mp3`, vuelta de 3,184 a 128,297 s, -18 LUFS): bombo y repique sin voces con el Ambiente neutro 2 debajo, para que el público siga igual al cambiar. Grabación usada con permiso, según el usuario.
 - Pasar de un ambiente a otro: AMB_CRUCE = 6 s con curva de energía constante (curvaCruce); antes 1,5 s lineal, que hundía el volumen. Si se cambia a mitad de un cruce, cada uno sigue desde el volumen que lleva. Encender y apagar siguen en 1,5 s y la tanda Entretiempo en 4 s.
+- 20261224-03: túnel de salida e himno.
+  - Con el video del túnel (clip pva-tunel) entra el ambiente Neutro 1 al 50 % (AMB_TUNEL): el panel lo deja programado en S.amb.desde al lanzar o mover la tanda (ambConTunel, una vez por tanda: S.tanda.ambTunel) y OBS lo hace entrar justo en ese instante. Sigue hasta la tanda Entretiempo.
+  - Himno (unaVez): suena una vez, nunca en loop ni con la música automática; botón 🇨🇱 Himno en el panel táctil (Consola y Táctil). Mientras suena, el ambiente baja a AMB_HIMNO (30 %, ~1,5 s) y vuelve a su volumen de a poco (~4 s) al terminar o detenerlo (ambNivel, en el overlay).
+  - La música de Entretiempo entra siempre con su tanda, aunque "Música automática con la tanda" esté desactivado.
+  - Prueba nueva: pruebas/test_himno.py.

@@ -36,6 +36,7 @@
 .dz-barra i { display:block; height:100%; background:var(--dz-on); }
 .dz-mb { display:flex; gap:8px; } .dz-mb button { flex:1; min-height:48px; }
 .dz-hablar.on { background:var(--dz-pv); color:#111; }
+.dz-himno.on { background:var(--dz-pv); color:#111; }
 
 /* marcador */
 .dz-goles { font-size:120px; font-weight:800; line-height:1; text-align:center; font-variant-numeric:tabular-nums; }
