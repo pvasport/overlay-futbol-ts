@@ -37,14 +37,14 @@ async def main():
         ok('Segundos sobre 59: quedan en 59', await E(f"TT.blocks[{j}].sg")==59 and await cp.input_value('#tdDur')=='179')
         await cp.fill('#tdFields [data-tdp="sg"]','30'); await W(700)
         # OBS (vista previa): el reloj parte en 02:30 y baja
-        await cp.click('#tdk [data-tds="ctl"]'); await W(300); await cp.click(f'#tdList .bl:nth-child({j+1}) .nm'); await W(1500)
+        await cp.click('#tdView'); await W(1500)   # (Vista Previa con el bloque que se edita)
         pv=await (await cp.query_selector('#pvf2')).content_frame()
         c1=await pv.evaluate("(document.querySelector('#tblocks .blk.on .clk')||{}).textContent||''")
         ok('Vista previa (como OBS): el reloj parte en 02:30 (no en 02:00)', c1 in ('02:30','02:29','02:28'), c1)
         await W(2200)
         c2=await pv.evaluate("(document.querySelector('#tblocks .blk.on .clk')||{}).textContent||''")
         ok('…y va bajando', c2 < c1 and c2.startswith('02:2'), [c1, c2])
-        await E("tdReviewEnd()"); await W(300)
+        await cp.click('#tdView'); await W(300)   # se apaga
         # cortina de salida: también la fija su campo
         await cp.click('[data-tdprof="ent"]'); await W(500); await cp.click('#tdk [data-tds="ed"]'); await W(300)
         k=await E("TT.blocks.findIndex(b=>b.type==='close')")

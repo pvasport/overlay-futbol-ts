@@ -28,22 +28,27 @@ async def main():
         for pr in ['ini', 'ent', 'fin']:
             await cp.click(f'[data-tdprof="{pr}"]'); await W(300)
             ty = await cp.evaluate("__TT().blocks[1].type")
-            await cp.click('#tdList .bl:nth-child(2) .nm'); await W(2500)
+            await cp.click('[data-tds="ctl"]'); await cp.click('#tdList .bl:nth-child(2) .nm'); await W(1500)
             st = await cp.evaluate('__S().tanda')
             ok(f'{pr}: tocar un bloque con la tanda apagada NO la enciende', not st['on'])
+            ok(f'{pr}: …ni enciende la Vista Previa (solo lo elige)', await F2(ONBLK) == '' and await cp.evaluate('TD_REV') is None, await F2(ONBLK))
+            await cp.click('[data-tds="ed"]'); await W(200)
+            ok(f'{pr}: el editor queda en ese bloque', await cp.input_value('#tdSel') == '1')
+            await cp.click('#tdView'); await W(2500)
             ok(f'{pr}: OBS no muestra el bloque', await ov.evaluate(ONBLK) == '' and 'off' in (await ov.get_attribute('#tanda', 'class') or ''))
             ok(f'{pr}: la vista previa en vivo tampoco', await F1(ONBLK) == '')
-            ok(f'{pr}: la Pre-visualización sí lo muestra', await F2(ONBLK) == 'k-' + ty, await F2(ONBLK))
+            ok(f'{pr}: con el botón Vista Previa, la Pre-visualización sí lo muestra', await F2(ONBLK) == 'k-' + ty, await F2(ONBLK))
+            await cp.click('[data-tds="ctl"]'); await W(200)
             ok(f'{pr}: el bloque queda marcado "en revisión"', await cp.evaluate("document.querySelector('#tdList .bl:nth-child(2)').classList.contains('rev')"))
+            if pr != 'fin': await cp.click('[data-tds="ed"]'); await cp.click('#tdView'); await W(300)   # se apaga (al cambiar de perfil seguiría encendida)
         ok('Aviso debajo de la VISTA PREVIA (no encima): no sale al aire', 'no sale al aire' in await cp.inner_text('.pvrev') and await cp.locator('#pvwTag').count() == 0)
-        # siguiente / anterior recorren la revisión sin salir al aire
+        # siguiente / anterior recorren la Vista Previa sin salir al aire
         ty3 = await cp.evaluate("(()=>{const T=__TT(); const en=T.blocks.map((b,i)=>b.on?i:-1).filter(i=>i>=0); return T.blocks[en[en.indexOf(1)+1]].type})()")
         await cp.click('#tdNext'); await W(2500)
-        ok('Siguiente (apagada): avanza solo en la Pre-visualización', await F2(ONBLK) == 'k-' + ty3 and await ov.evaluate(ONBLK) == '' and not (await cp.evaluate('__S().tanda'))['on'], await F2(ONBLK))
-        # editor: el botón dice "Revisar"
+        ok('Siguiente (apagada, con la Vista Previa encendida): avanza solo en la Pre-visualización', await F2(ONBLK) == 'k-' + ty3 and await ov.evaluate(ONBLK) == '' and not (await cp.evaluate('__S().tanda'))['on'], await F2(ONBLK))
+        # editor: el botón se llama "Vista Previa" y es un interruptor
         await cp.click('#tdList .bl:nth-child(3) .ed'); await W(300)
-        ok('Editor (apagada): el botón dice "Revisar en Pre-visualización"', 'Revisar' in await cp.inner_text('#tdView'))
-        await cp.click('#tdView'); await W(1500)
+        ok('Editor (apagada): el botón dice "Vista Previa" (encendida)', 'Vista Previa' in await cp.inner_text('#tdView') and 'encendida' in await cp.inner_text('#tdView'))
         ok('…y revisa sin salir al aire', not (await cp.evaluate('__S().tanda'))['on'] and await ov.evaluate(ONBLK) == '')
         await cp.click('[data-tds="ctl"]'); await W(200)
         # cerrar la revisión

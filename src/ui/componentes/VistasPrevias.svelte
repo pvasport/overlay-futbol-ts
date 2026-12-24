@@ -42,7 +42,7 @@
   <div class="pvbox pvw" id="pvBox2" class:off={oculta2} style:width={ancho(ui.pvw2)}>
     <div class="pvhead"><b><i class="pvdot pre"></i>VISTA PREVIA</b><button id="pvTg2" onclick={() => alternar('pv2')}>{oculta2 ? 'Mostrar' : 'Ocultar'}</button></div>
     <div class="preview" id="pv2"><iframe id="pvf2" title="vista previa" src={!oculta2 && vistas[2] ? vistas[2] : undefined}></iframe></div>
-    {#if revision}<div class="row pvrev"><span>👁 Revisando un bloque de la tanda (no sale al aire)</span><button id="tdRevX" class="mini">✕ Cerrar revisión</button></div>{/if}
+    {#if revision}<div class="row pvrev"><span>👁 Vista Previa de un bloque de la tanda (no sale al aire)</span><button id="tdRevX" class="mini">✕ Apagar Vista Previa</button></div>{/if}
     <div class="pvoff hint" id="pvOff2">Vista previa oculta.</div>
     <div class="hint pvwhelp">Botones de <b>Mostrar en pantalla</b>: 1er toque = se ve aquí (botón amarillo). 2º toque antes de 10 s = sale al aire. Ocultar: un toque.</div>
     <div class="pvgrip" data-grip="2" title="Arrastra para cambiar el tamaño" role="separator" aria-orientation="vertical" onpointerdown={e => arrastrar(e, 2)}>⋮</div>

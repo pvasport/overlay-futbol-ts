@@ -41,14 +41,14 @@ async def main():
         # C · corte sin refrescar: se envía solo al volver
         await cp.evaluate('__mq_setOff(true)'); await cp.click('[data-sc="2,1"]'); await cp.wait_for_timeout(500)
         ok('Corte sin refrescar: OBS sigue con el dato anterior', await ov.inner_text('#s2')=='0')
-        await cp.evaluate('__mq_setOff(false)'); await cp.wait_for_timeout(1200)
+        await cp.evaluate('__mq_setOff(false)'); await cp.wait_for_timeout(2500)   # (lo pendiente se reenvía 1,5 s después de reconectar, tras ver lo del servidor)
         ok('Al volver internet se envía solo', await ov.inner_text('#s2')=='1' and '✓ Guardado' in await sy(), await sy())
         # D · refrescar con internet todavía cortado
         await cp.evaluate('__mq_setOff(true)'); await cp.click('[data-sc="2,1"]'); await cp.fill('[data-f="subtitle"]','FINAL SUB 17 · ESTADIO'); await cp.wait_for_timeout(600)
         await cp.evaluate("localStorage.setItem('__mq_start_off','1')"); await cp.reload(); await cp.wait_for_timeout(2500)
         ok('Refrescar sin internet: el panel muestra los últimos cambios', await cp.inner_text('#s2')=='2' and await cp.input_value('[data-f="subtitle"]')=='FINAL SUB 17 · ESTADIO', (await cp.inner_text('#s2'),))
         ok('…y avisa que están guardados en este equipo', 'Sin conexión' in await sy(), await sy())
-        await cp.evaluate("localStorage.removeItem('__mq_start_off')"); await cp.evaluate('__mq_setOff(false)'); await cp.wait_for_timeout(1500)
+        await cp.evaluate("localStorage.removeItem('__mq_start_off')"); await cp.evaluate('__mq_setOff(false)'); await cp.wait_for_timeout(2500)
         ok('Al volver internet, OBS recibe lo pendiente', await ov.inner_text('#s2')=='2' and 'FINAL SUB 17' in await ov.inner_text('#bug .sub'), await ov.inner_text('#s2'))
         # E · cambios de otro equipo (sin pendientes aquí): gana el servidor
         C=await b.new_context(viewport={'width':400,'height':900}); await setup(C)

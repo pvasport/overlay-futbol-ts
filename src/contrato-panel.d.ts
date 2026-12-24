@@ -59,6 +59,10 @@ interface ContextoPanel {
   revisarBloque(i: number): void;
   terminarRevision(): void;
   revision(): { i: number; id: string } | null;
+  /** Cómo está guardada la tanda (servidor y nube). */
+  tandaGuardado(): { servidor: 'ok' | 'pend' | 'off'; nube: 'ok' | 'pend' | 'error' | 'sin'; at: number; error: string };
+  /** Guarda la tanda ya y la comprueba en la nube. */
+  tandaGuardarAhora(): Promise<{ ok: boolean; msg: string }>;
   /** Selector de imagen de la Biblioteca (📚). */
   elegirDeBiblioteca(boton: HTMLElement, alElegir: (src: string, ref: string) => void): void;
   /** Biblioteca de listas guardadas (planteles, once y suplentes, cuerpo técnico). Se cambia directamente. */

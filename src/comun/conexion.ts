@@ -247,8 +247,9 @@ class Conexion {
     verMarca(at);   // (lo próximo de este equipo queda después)
     if ((Conexion.GUARDADOS as readonly string[]).includes(sub)) {
       const t = sub as TemaGuardado, nw = this.newest[t];
-      // lo guardado en un servidor que estuvo caído puede ser antiguo: si es más viejo que lo ya conocido, se ignora
-      if (retained && nw && at < nw.sentAt) return;
+      // más viejo que lo ya conocido (guardado en un servidor que estuvo caído, o un mensaje atrasado de un equipo que
+      // se reconecta): se ignora, llegue retenido o en vivo
+      if (nw && at < nw.sentAt) return;
       this.newest[t] = { sentAt: at, raw };
     }
     this.remember(id);
@@ -303,9 +304,12 @@ class Conexion {
   private pub(sub: Tema, obj: Record<string, unknown>, retain: boolean, done?: (err?: unknown) => void): string {
     const mid = this.me + ':' + (++this.n);
     const raw = JSON.stringify(Object.assign({ sentAt: Date.now(), m: marca(), from: this.me, mid, dev: DISPOSITIVO }, obj));   // sentAt: hora real (cronómetro); m: orden de los cambios
-    if (retain) { const d = JSON.parse(raw); this.newest[sub as TemaGuardado] = { sentAt: marcaDe(d), raw }; Conexion.alGuardar?.(sub, raw); }
+    if (retain) { const d = JSON.parse(raw); this.newest[sub as TemaGuardado] = { sentAt: (d.cambio as number) || marcaDe(d), raw }; Conexion.alGuardar?.(sub, raw); }   // (marca: igual que al recibirlo)
     let fin = false, errs = 0; const B = this.B;
     B.forEach(b => {
+      // lo guardado no se deja en cola en un servidor desconectado: al volver, la cola lo publicaría aunque ya sea viejo
+      // (pisando lo de otro equipo). Queda pendiente; al reconectar se reenvía solo si sigue siendo lo más nuevo.
+      if (retain && !b.connected) { if (++errs === B.length && !fin) { fin = true; done && done(new Error('sin conexión')); } return; }
       try {
         this.enviar(b, sub, raw, retain, err => {
           if (fin) return;
@@ -356,7 +360,7 @@ class Conexion {
       if (tam < 6000) {
         this.baseEnvio = this.pub('/delta', { base: this.baseEnvio, d }, false, done);
         this.enviadoPrevio = copia; this.propio(copia);
-        this.completoPend = copia; this.completoAt = ultimaMarca();   // (la del cambio liviano recién enviado) clearTimeout(this.completoT);
+        this.completoPend = copia; this.completoAt = ultimaMarca(); clearTimeout(this.completoT);   // (marca: la del cambio liviano recién enviado)
         this.completoT = setTimeout(() => this.flush(), Conexion.ESPERA_COMPLETO);
         return;
       }
@@ -407,6 +411,8 @@ class Conexion {
   publishMusicSt(st: unknown) { this.pub('/musicst', { st }, false); }
   /** Aviso sin datos (nada secreto viaja por aquí): "cambié los ajustes de la cuenta, léelos de la nube". */
   /** Aviso (sin datos) de ajustes de la cuenta cambiados; se cumple al confirmarlo un servidor (máx. 2 s), para poder recargar después. */
+  /** Marca de lo más nuevo conocido de un tema guardado (recibido o enviado por este equipo). */
+  marcaConocida(sub: TemaGuardado): number { return (this.newest[sub] && this.newest[sub]!.sentAt) || 0; }
   publishCuenta(): Promise<void> { return new Promise(r => { const t = setTimeout(r, 2000); this.pub('/cuenta', {}, false, () => { clearTimeout(t); r(); }); }); }
   /** El overlay de OBS confirma que aplicó un cambio. */
   publishAck(ack: Confirmacion) { this.pub('/ack', { ack }, false); }

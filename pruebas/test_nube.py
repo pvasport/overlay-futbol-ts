@@ -1,4 +1,4 @@
-import asyncio
+import asyncio, json
 src=open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)),'test2.py')).read().split('async def main')[0]
 src=src.replace('    except Exception as e: print("DELIVER ERR", str(e)[:300])','    except Exception as e: ERRS.append("DELIVER "+str(e)[:200])')
 ERRS=[]; exec(src)
@@ -145,6 +145,14 @@ async def main():
         ok('Con el reloj de otro equipo adelantado, igual recibe el cambio (no se compara con su reloj)', await esperar_async(lambda: cp2.evaluate("Almacen.leerTexto('red')==='publico' && BROKERS.length===3"), 15), await cp2.evaluate("[Almacen.leerTexto('red'), BROKERS.length]"))
         await cp2.wait_for_timeout(1500); await cp.wait_for_timeout(1500)
         ok('…y no devuelve sus ajustes viejos a la nube', (aj() or {}).get('red')=='publico', aj())
+        # ---- tanda: guardado en la nube visible, y botón Guardar que lo comprueba ----
+        await cp.click('.tabs [data-tab="tanda"]'); await cp.wait_for_timeout(400); await cp.click('#tdk [data-tds="ed"]'); await cp.wait_for_timeout(300)
+        campo=cp.locator('#tdFields input[type=text]').first; await campo.fill('TANDA EN LA NUBE')
+        ok('Tanda: el editor muestra "Guardado en la nube" con la hora', await esperar_async(lambda: cp.evaluate("/Guardado en la nube · \\d/.test(document.getElementById('tdGuardado').textContent)"), 12), await cp.inner_text('#tdGuardado'))
+        ok('…y la tanda está en la nube', 'TANDA EN LA NUBE' in json.dumps(tema(st+'tanda') or {}))
+        await cp.click('#tdGuardar')
+        ok('Botón Guardar: la guarda y la comprueba leyéndola de la nube', await esperar_async(lambda: cp.evaluate("document.getElementById('tdGuardado').textContent.includes('comprobada en la nube')"), 10), await cp.inner_text('#tdGuardado'))
+        await cp.click('.tabs [data-tab="pre"]'); await cp.wait_for_timeout(300)
         # ---- recrear la sala ----
         await cp2.click('#moverSala'); await cp2.click('#dlgSi'); await cp2.wait_for_timeout(4500)
         nueva=await cp2.inner_text('#roomCode')

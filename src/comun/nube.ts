@@ -26,6 +26,11 @@ class Nube {
   }
   private readonly pend = new Map<string, string>();
   private t: ReturnType<typeof setTimeout> | 0 = 0;
+  /** Por tema: cuándo quedó guardado en la nube (ms) y el último error. */
+  readonly guardadoAt: Record<string, number> = {}; readonly errorDe: Record<string, string> = {};
+  /** El tema tiene algo por subir (o subiendo). */
+  pendiente(tema: string): boolean { return this.pend.has(tema) || this.subiendo.has(tema); }
+  private readonly subiendo = new Set<string>();
   /** Estado del guardado en la nube (texto para la cabecera). */
   alCambiar: (texto: string, ok: boolean) => void = () => {};
   /** La sesión ya no sirve (clave cambiada, usuario deshabilitado): hay que volver a entrar. */
@@ -60,7 +65,7 @@ class Nube {
   async escribir(): Promise<void> {
     clearTimeout(this.t); this.t = 0;
     const lote = [...this.pend]; if (!lote.length || !this.s) return;
-    this.pend.clear();
+    this.pend.clear(); lote.forEach(([k]) => this.subiendo.add(k));
     try {
       // cada tema en uno o más documentos (si es largo); todo en una sola operación: o se guarda completo o nada
       const writes = lote.flatMap(([tema, raw]) => {
@@ -69,8 +74,10 @@ class Nube {
           fields: Object.assign({ t: { stringValue: raw.slice(k * Nube.PARTE, (k + 1) * Nube.PARTE) } }, k ? {} : { n: { integerValue: String(n) } }) } }));
       });
       await this.pedir('https://firestore.googleapis.com/v1/' + Nube.PROYECTO + ':commit', { method: 'POST', body: JSON.stringify({ writes }) }, true);
+      const t = Date.now(); for (const [k] of lote) { this.guardadoAt[k] = t; delete this.errorDe[k]; this.subiendo.delete(k); }
       if (!this.pend.size) this.alCambiar('☁ Guardado en la nube', true);
     } catch (e) {
+      for (const [k] of lote) { this.errorDe[k] = Nube.mensaje(e); this.subiendo.delete(k); }
       for (const [k, v] of lote) if (!this.pend.has(k)) this.pend.set(k, v);   // lo más nuevo gana
       this.alCambiar('☁ Sin guardar en la nube: ' + Nube.mensaje(e) + ' · se reintenta', false);
       this.t = setTimeout(() => this.escribir(), 15000);

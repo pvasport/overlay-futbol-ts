@@ -38,6 +38,8 @@ PVA_UI.conectar({
   revisarBloque: tdReview,
   terminarRevision: tdReviewEnd,
   revision: () => TD_REV,
+  tandaGuardado,
+  tandaGuardarAhora,
   elegirDeBiblioteca: bibPick,
   previsualizar: pvSend,
   revisionTanda: () => {

@@ -4,7 +4,7 @@
   import { panel } from '../../panel/contexto.svelte';
   import BotonConfirmar from '../../componentes/BotonConfirmar.svelte';
   import CampoBloque from './CampoBloque.svelte';
-  import { td, tandaFoto, estado, perfil, nombre, campeonTxt, mostrar, eliminar, mantenerTotal, publicar, avisar, leerRutaTanda, ponerRutaTanda } from '../../panel/tanda.svelte';
+  import { td, tandaFoto, estado, perfil, nombre, campeonTxt, mostrar, alternarVistaPrevia, MODO_ANTIGUO, eliminar, mantenerTotal, publicar, avisar, leerRutaTanda, ponerRutaTanda } from '../../panel/tanda.svelte';
   const S = $derived(estado());
   const Tt = $derived(tandaFoto());
   // si se borró el último bloque, el editor pasa al anterior
@@ -21,6 +21,25 @@
   });
   /** Bloque real que se está editando. */
   const real = (): BloqueTanda | null => panel()?.TT?.blocks?.[td.ed] ?? null;
+  /** Vista Previa encendida (td.tic: se revisa con el seguimiento de la tanda). */
+  const vistaPrevia = $derived((td.tic, !!panel()?.revision()));
+  const alAire = $derived(MODO_ANTIGUO || !!(S && Tt && S.tanda?.on && !TND_plan(Tt, S, Date.now()).ended && (S.tanda.prof || 'ent') === perfil()));
+  // ---- guardado de la tanda: cada cambio se guarda solo; el botón lo fuerza y lo comprueba en la nube ----
+  const g = $derived((td.tic, panel()?.tandaGuardado() ?? null));
+  const hora = (t: number) => new Date(t).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+  const guardadoTxt = $derived(!g ? '' : g.servidor === 'off' ? '⚠ Sin conexión · el cambio quedó en este equipo y se envía al reconectar'
+    : g.servidor === 'pend' || g.nube === 'pend' ? '⏳ Guardando…'
+    : g.nube === 'error' ? '⚠ Sin guardar en la nube: ' + g.error + ' · se reintenta'
+    : g.nube === 'sin' ? '✓ Guardado en el servidor (sin sesión iniciada: no va a la nube)'
+    : '✓ Guardado en la nube' + (g.at ? ' · ' + hora(g.at) : ''));
+  let resultado = $state<{ ok: boolean; msg: string } | null>(null), guardando = $state(false), rT = 0;
+  async function guardarAhora(): Promise<void> {
+    const c = panel(); if (!c || guardando) return;
+    guardando = true; clearTimeout(rT);
+    try { resultado = await c.tandaGuardarAhora(); } finally { guardando = false; rT = setTimeout(() => (resultado = null), 6000) as unknown as number; }
+  }
+  // con la Vista Previa encendida, muestra el bloque que se está editando
+  $effect(() => { const i = td.ed, c = panel(), rv = vistaPrevia ? c?.revision() : null; if (c && rv && rv.i !== i) c.revisarBloque(i); });
 
   function duplicar(): void {
     const c = panel(), x = real(); if (!c || !x) return;
@@ -63,7 +82,8 @@
 </script>
 
 <div class="tdf"><label>Bloque a editar</label><select id="tdSel" value={String(td.ed)} onchange={e => (td.ed = +e.currentTarget.value)}>{#if Tt}{#each Tt.blocks! as x, i (x.id)}<option value={String(i)}>{i + 1} · {nombre(x)}</option>{/each}{/if}</select></div>
-<div class="row"><button id="tdView" onclick={() => mostrar(td.ed)}>{S && Tt && S.tanda?.on && !TND_plan(Tt, S, Date.now()).ended && (S.tanda.prof || 'ent') === perfil() ? '👁 Poner al aire' : '👁 Revisar en Pre-visualización'}</button><button id="tdDup" onclick={duplicar}>⧉ Duplicar</button><BotonConfirmar id="tdDel" class="warn" accion={() => eliminar(td.ed)}>🗑 Eliminar</BotonConfirmar><button id="tdSaveTpl" onclick={guardarPlantilla}>💾 Guardar como plantilla</button><select id="tdCopyTo" title="Copiar este bloque a otro perfil" onchange={e => copiarA(e.currentTarget.value, e.currentTarget)}><option value="">📋 Copiar a otro perfil…</option>{#each TND_PROFS.filter(([k]) => k !== perfil()) as [k, n, ic] (k)}<option value={k}>{ic} {n}</option>{/each}</select></div>
+<div class="row">{#if alAire}<button id="tdView" onclick={() => mostrar(td.ed)}>📺 Poner al aire</button>{:else}<button id="tdView" class="tgl" class:on={vistaPrevia} aria-pressed={vistaPrevia} title="Muestra el bloque que editas en la Vista Previa (no sale al aire). Se apaga solo con este botón." onclick={alternarVistaPrevia}>👁 Vista Previa {vistaPrevia ? '· encendida' : '· apagada'}</button>{/if}<button id="tdDup" onclick={duplicar}>⧉ Duplicar</button><BotonConfirmar id="tdDel" class="warn" accion={() => eliminar(td.ed)}>🗑 Eliminar</BotonConfirmar><button id="tdSaveTpl" onclick={guardarPlantilla}>💾 Guardar como plantilla</button><select id="tdCopyTo" title="Copiar este bloque a otro perfil" onchange={e => copiarA(e.currentTarget.value, e.currentTarget)}><option value="">📋 Copiar a otro perfil…</option>{#each TND_PROFS.filter(([k]) => k !== perfil()) as [k, n, ic] (k)}<option value={k}>{ic} {n}</option>{/each}</select></div>
+<div class="row tdguarda"><span id="tdGuardado" class:mal={resultado ? !resultado.ok : !!g && (g.servidor === 'off' || g.nube === 'error')}>{resultado ? (resultado.ok ? '✓ ' : '⚠ ') + resultado.msg : guardadoTxt}</span><button id="tdGuardar" disabled={guardando} onclick={guardarAhora}>{guardando ? '⏳ Guardando…' : '☁ Guardar'}</button></div>
 <div class="tdcols"><div class="tdf"><label>Nombre en la lista</label><input type="text" id="tdLabel" value={b?.label ?? ''} placeholder={b ? TND_def(b.type).name : ''} oninput={e => { const x = real(); if (x) { x.label = e.currentTarget.value; publicar(); } }}></div><div class="tdf"><label>Duración en modo automático (seg)</label><input type="number" id="tdDur" min="2" max="120" value={b ? String(durFija ? TND_secs(b) : b.dur) : ''} disabled={!!durFija} title={durFija} oninput={e => { const x = real(); if (x) { x.dur = Math.max(2, +e.currentTarget.value || 8); publicar(); } }} onchange={duracionFija}>{#if durFija}<small id="tdDurFija" class="hint" style="margin:0">{durFija}: {TND_fmt(TND_secs(b!))}</small>{/if}</div></div>
 <div id="tdSync" class="hint">{ayuda}</div>
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->

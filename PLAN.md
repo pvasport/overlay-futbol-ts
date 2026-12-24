@@ -427,3 +427,10 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
   - Jugador 3D: texturas que el navegador no lee (createImageBitmap en OBS) se recuperan como imagen común.
   - Prueba nueva: pruebas/test_carga.py.
 - 20261223-09: cuenta regresiva con minutos y segundos (campo sg, 0 a 59; minutos 0 a 120; TND_segsCuenta / TND_mmss). Bloques cuya duración fijan sus campos (durPropia: cuenta regresiva y cortina de salida; y los videos): el campo Duración se muestra bloqueado con el tiempo real. Miniatura Consola y resúmenes con TND_secs. Campos numéricos con su mínimo y máximo. Prueba nueva: pruebas/test_cuenta.py.
+- 20261224-01: tanda que volvía atrás con el teléfono abierto.
+  - Lo guardado no se deja en la cola de un servidor desconectado (la cola lo publicaba viejo al reconectar); queda pendiente.
+  - Al reconectar (y en el arranque) lo pendiente se reenvía solo si sigue siendo lo más nuevo (marcaConocida > t: gana lo del servidor).
+  - Mensajes guardados más viejos que lo conocido se ignoran también en vivo (no solo retenidos).
+  - Vista Previa: solo con el botón (interruptor #tdView); la fila de la lista solo elige el bloque; encendida sigue al bloque editado, al cambiar de perfil y al borrar; se apaga si ese perfil sale al aire.
+  - Guardado de la tanda visible (#tdGuardado) y botón ☁ Guardar (#tdGuardar) que la comprueba leyendo la nube.
+  - Prueba nueva: pruebas/test_tanda_sync.py.

@@ -58,7 +58,7 @@ export function cambiarPerfil(k: PerfilTanda): void {
   const c = panel(); if (!c || !c.TT) return;
   ui.tdProf = k; guardarUI(); TND_useProf(c.TT, k);
   td.ed = 0; td.ask = -1; td.plantillas = false; td.reparto = false;
-  try { c.terminarRevision(); } catch { /* */ }
+  try { if (c.revision()) c.revisarBloque(0); } catch { /* */ }   // la Vista Previa sigue encendida, con el primer bloque
   avisarTanda();
 }
 
@@ -123,15 +123,22 @@ function alAireAqui(S: Estado, Tt: Tanda, t: number): boolean { const c = S.tand
 // ---- control ----
 /** Con la tanda APAGADA (o al aire otro perfil), tocar un bloque es solo para revisarlo: se ve en la Pre-visualización
  *  y NO sale al aire. Recién al encender la tanda se emite en el overlay. */
-const MODO_ANTIGUO = new URLSearchParams(location.search).has('tdlegacy');   // solo para pruebas antiguas: tocar un bloque lo pone al aire
+export const MODO_ANTIGUO = new URLSearchParams(location.search).has('tdlegacy');   // solo para pruebas antiguas: tocar un bloque lo pone al aire
 export function mostrar(i: number): void {   // al cambiar de bloque con la tanda al aire sigue la misma tanda (c.run): la música no se corta
   const c = panel(); if (!c || !c.TT) return;
   const S = c.S, b = B()[i]; if (!b) return;
-  if ((!alAireAqui(S, c.TT, ahora()) && !MODO_ANTIGUO) || !esActiva()) { c.revisarBloque(i); return; }
+  // sin la tanda al aire: solo se elige el bloque (la Vista Previa la enciende y apaga solo el botón; si está encendida, lo sigue)
+  if ((!alAireAqui(S, c.TT, ahora()) && !MODO_ANTIGUO) || !esActiva()) { td.ed = i; if (c.revision()) c.revisarBloque(i); avisarTanda(); return; }
   c.terminarRevision();
   const a = tdC(S), mismo = alAireAqui(S, c.TT, ahora());
   if (mismo && !a.run) a.run = a.at; a.prof = perfil(); a.cur = b.id; a.at = ahora(); if (!mismo) { a.run = a.at; ambConTanda(S); } a.on = true; c.commit();
   c.avisarSiFaltaEnOBS(null, [b]);
+}
+/** Botón Vista Previa: la enciende (con el bloque que se edita) o la apaga. Nunca se enciende sola. */
+export function alternarVistaPrevia(): void {
+  const c = panel(); if (!c || !c.TT) return;
+  if (c.revision()) c.terminarRevision(); else c.revisarBloque(Math.min(td.ed, B().length - 1));
+  avisarTanda();
 }
 export function encenderApagar(): void {
   const c = panel(); if (!c || !c.TT) return;
@@ -233,7 +240,8 @@ export function iniciarSeguimiento(): void {
     const rv = c.revision();
     if (rv) {
       const aqui = alAireAqui(S, c.TT, t), k = c.TT.blocks!.findIndex(x => x.id === rv.id);
-      if (aqui || k < 0) c.terminarRevision(); else if (k !== rv.i) { rv.i = k; avisarTanda(); }
+      // (si ese perfil sale al aire, la Vista Previa se apaga; si se borró el bloque, pasa al más cercano)
+      if (aqui || !c.TT.blocks!.length) c.terminarRevision(); else if (k < 0) c.revisarBloque(Math.min(rv.i, c.TT.blocks!.length - 1)); else if (k !== rv.i) { rv.i = k; avisarTanda(); }
     }
   }, 300);
 }

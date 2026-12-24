@@ -86,16 +86,32 @@ if (conn) for (const [k, fn] of [['state', 'publishState'], ['logos', 'publishLo
   // pendiente hasta que un servidor confirma; su marca es la del mensaje enviado (OBS confirma con esa misma marca)
   (conn as unknown as Record<Publicador, (v: unknown) => void>)[fn] = (v: unknown) => {
     if (!cargaLista) { pendienteSinPrioridad(k); return; }   // (se envía al terminar la carga)
-    const st: { t: number; ok: boolean } = SY[k] = { t: 0, ok: false };
-    orig(v, (err?: unknown) => { if (!err && SY[k] === st) { st.ok = true; saveSY(); } paintSync(); });
-    st.t = ultimaMarca(); saveSY(); paintSync();
+    const antes = SY[k], st: { t: number; ok: boolean } = SY[k] = { t: 0, ok: false };
+    let alTiro = true;
+    orig(v, (err?: unknown) => {
+      // sin cambios que enviar (responde al tiro y sin error): queda como estaba, incluido un envío anterior aún sin confirmar
+      if (alTiro && !err) { if (SY[k] === st) SY[k] = antes; return; }
+      if (!err && SY[k] === st) { st.ok = true; saveSY(); } paintSync();
+    });
+    alTiro = false;
+    if (SY[k] === st) st.t = ultimaMarca();
+    saveSY(); paintSync();
   };
 }
 function resend(k: string) {
   if (!conn) return;
   if (k === 'state') conn.publishState(S); else if (k === 'logos') conn.publishLogos(L); else if (k === 'logoseq') { if ((L.eq || []).length || eqVaciaAProposito) conn.publishLogosEq(listaEq()); } else if (k === 'logostor') conn.publishLogosTor(L.tor || []); else if (k === 'rosters') conn.publishRosters(LIB); else if (k === 'tanda' && TS) conn.publishTanda(TS);
 }
-if (conn) conn.onConnect(() => { pendingKeys().forEach(resend); });   // al reconectar: reenvía lo pendiente
+// Al reconectar (ej. el teléfono que estuvo en segundo plano): primero llega lo del servidor; lo pendiente de este
+// equipo solo se reenvía si sigue siendo lo más nuevo. Si otro equipo cambió algo después, gana lo de ese equipo.
+function reenviarPendiente() {
+  for (const k of pendingKeys()) {
+    // (t = 0: pedido durante la carga, se envía con lo que quedó; si no, solo si nadie cambió algo después)
+    if (SY[k].t && conn!.marcaConocida(('/' + k) as TemaGuardado) > SY[k].t) { SY[k].ok = true; saveSY(); } else resend(k);
+  }
+  paintSync();
+}
+if (conn) conn.onConnect(() => setTimeout(() => { if (cargaLista) reenviarPendiente(); }, 1500));   // (primera conexión: lo hace el arranque)
 paintSync();
 /** Mudanza a esta sala (Sistema → Sala y links → Mover): los datos vienen de la sala anterior. */
 function tomarMudanza() {
@@ -133,7 +149,7 @@ function arranque() {
   revisarLogos();
   if (!TS) { const local = loadLocal(); tdCargar(local && local.tanda ? local.tanda : null); tdPublish(true); }   // tandas: copia local o ejemplo
   else if (!tdSeen) tdPublish(true);   // el servidor no tenía la tanda: se envía la de este equipo
-  if (primera) { pendingKeys().forEach(resend); paint(); }   // lo pendiente de antes, y las tandas de cada partido (ya con los partidos)
+  if (primera) { reenviarPendiente(); paint(); }   // lo pendiente de antes, y las tandas de cada partido (ya con los partidos)
 }
 
 let pubTimer: ReturnType<typeof setTimeout> | 0 | undefined;
