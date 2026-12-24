@@ -70,6 +70,20 @@ async def main():
         ok('Volumen del ambiente a mano: se respeta', abs(await OV(NIV) - 0.8) < 0.03, await OV(NIV))
         # Entretiempo: apaga el ambiente y su música entra aunque la automática esté desactivada
         await E("localStorage.setItem('pva2_diseno', JSON.stringify({d:'clasico'}))"); await cp.reload(); await W(3500)
+        # ---- mezclador del ambiente (como OBS): el fader muestra el nivel real ----
+        await E("(()=>{const S=__S(); S.amb=Object.assign({}, S.amb, {vol:0.5}); __commit()})()"); await E("PVA_UI.estado.tab='fx'"); await W(2500)
+        ok('Mezclador: un solo fader para los tres ambientes, al 50 %', await cp.locator('#ambMez #ambVol').count() == 1 and await cp.input_value('#ambVol') == '50' and '50%' in await cp.inner_text('#ambPct') and '-6.0 dB' in await cp.inner_text('#ambPct'), await cp.inner_text('#ambPct'))
+        ok('…con el medidor del nivel real de OBS (pico en dB)', 'dB' in await cp.inner_text('#ambDb') and '-inf' not in await cp.inner_text('#ambDb'), await cp.inner_text('#ambDb'))
+        await E("(()=>{const m=__S().music; m.track='ini3'; m.on=true; m.seq++; m.at=Date.now(); m.pos=0; m.byTanda=0; __commit()})()")
+        ok('Con el himno, el fader baja solo al 30 %', await hasta(lambda: cp.evaluate("document.getElementById('ambVol').value==='30'"), 12), await cp.input_value('#ambVol'))
+        ok('…y lo dice', 'Himno' in await cp.inner_text('#ambBajado') and '50%' in await cp.inner_text('#ambBajado'))
+        await cp.locator('#ambMez').screenshot(path='/tmp/ov/mezclador_himno.png')
+        await E("(()=>{const m=__S().music; m.on=false; __commit()})()")
+        ok('Al terminar vuelve de a poco al 50 % (pasa por valores intermedios)', await hasta(lambda: cp.evaluate("(()=>{const v=+document.getElementById('ambVol').value; return v>30 && v<50})()"), 6))
+        ok('…hasta el 50 %', await hasta(lambda: cp.evaluate("document.getElementById('ambVol').value==='50'"), 10), await cp.input_value('#ambVol'))
+        await cp.fill('#ambVol', '70'); await cp.dispatch_event('#ambVol', 'input'); await W(1500)
+        ok('Mover el fader cambia el volumen (en OBS también)', abs(await E("__S().amb.vol") - 0.7) < 0.01 and abs(await OV(NIV) - 0.7) < 0.03, await OV(NIV))
+        await cp.locator('#ambMez').screenshot(path='/tmp/ov/mezclador.png')
         await E("PVA_UI.estado.tab='tanda'"); await W(400); await cp.click('#tdk [data-tds="ctl"]'); await W(200)
         await E("(()=>{const S=__S(); S.tanda.on=false; __commit()})()"); await W(500)   # la Previa ya terminó: apagada
         await cp.click('[data-tdprof="ent"]'); await W(300); await cp.click('#tdPw'); await W(800)

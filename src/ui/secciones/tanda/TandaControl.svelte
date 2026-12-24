@@ -10,7 +10,7 @@
   const enc = $derived(!!(S?.tanda?.on) && !pa.ended), aqui = $derived(enc && !!S && perfilAlAire(S) === perfil());
   const rev = $derived.by(() => { void td.tic; void Tt; return panel()?.revision() ?? null; });
 
-  const pw = $derived(!S ? '⏻ TANDA APAGADA — encender' : aqui ? `⏻ ${TND_PNAME[perfil()].toUpperCase()} AL AIRE — apagar` : enc ? `⏻ AL AIRE: ${TND_PNAME[perfilAlAire(S)].toUpperCase()} — apagar` : `⏻ TANDA APAGADA — encender ${TND_PNAME[perfil()].toUpperCase()}`);
+  const pw = $derived(!S ? '⏻ TANDA APAGADA — encender' : aqui ? `⏻ ${TND_PNAME[perfil()].toUpperCase()} AL AIRE — apagar` : enc ? `⏻ AL AIRE: ${TND_PNAME[perfilAlAire(S)].toUpperCase()} — cambiar a ${TND_PNAME[perfil()].toUpperCase()}` : `⏻ TANDA APAGADA — encender ${TND_PNAME[perfil()].toUpperCase()}`);
   const tiempos = $derived.by(() => {
     if (!Tt || !S) return { a: '⏱ 0:00', b: '', w: 0 };
     const tt = TND_total(Tt, S), a = S.tanda!;

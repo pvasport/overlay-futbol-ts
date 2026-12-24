@@ -593,3 +593,16 @@ body.locked [data-panel="pre"] section { opacity:.5; pointer-events:none; user-s
 .pstyle { flex-wrap:nowrap; } .pstyle button { flex:1; white-space:nowrap; }
 .prow .pbtn { display:flex; gap:6px; flex-wrap:nowrap; } .prow .pbtn button { white-space:nowrap; }
 .verrow { gap:18px; flex-wrap:wrap; } #verPub.nueva { color:var(--yel); }
+/* mezclador del ambiente (como una columna del mezclador de audio de OBS) */
+#fxk .ambfila { display:flex; gap:12px; align-items:stretch; } #fxk .ambfila .fxgrid { flex:1; min-width:0; }
+.mez { width:124px; flex:none; background:#1b1d22; border:1px solid #2c3038; border-radius:8px; padding:6px 6px 8px; display:flex; flex-direction:column; align-items:center; gap:3px; }
+.mezh { width:100%; text-align:center; font-size:12px; font-weight:700; color:#6b7380; background:#232731; border-radius:4px; padding:2px 0; }
+.mez.on .mezh { color:#9ab4ff; background:#24356b; }
+.mezn { font-size:13px; font-weight:600; } .mezdb { font-size:13px; color:#8a929e; font-variant-numeric:tabular-nums; }
+.mezdb.y { color:#ffff4c; } .mezdb.r, .mezdb.clip { color:#ff4c4c; }
+.mezc { display:flex; gap:4px; height:230px; align-items:stretch; }
+.mezf { writing-mode:vertical-lr; direction:rtl; width:28px; height:100%; margin:0; accent-color:#4a6cf7; cursor:pointer; }
+.mezm { width:58px; height:100%; }
+.mezv { font-size:12px; display:flex; flex-direction:column; align-items:center; font-variant-numeric:tabular-nums; } .mezv span { color:#8a929e; }
+.mezb { font-size:11px; color:var(--yel); text-align:center; line-height:1.25; }
+@media (max-width: 560px) { #fxk .ambfila { flex-direction:column; } .mez { width:100%; } }

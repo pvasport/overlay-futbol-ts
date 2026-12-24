@@ -464,24 +464,32 @@ function ponerPeriodo(S: Estado, per: string, ahora: number): void {
 
 // ---- marca de los cambios ----
 // Ordena los cambios entre equipos aunque sus relojes no coincidan: nunca es menor que la última marca vista de otro
-// equipo (así, un cambio hecho después de ver otro siempre queda como más nuevo). Se ignoran marcas de más de
-// 10 minutos en el futuro (un reloj muy adelantado no arrastra a los demás).
+// equipo (así, un cambio hecho después de ver otro siempre queda como más nuevo). Solo ordena (no es una hora): un
+// equipo con el reloj muy adelantado arrastra la marca de todos, y así nunca deja "más viejos" los cambios de los demás.
 let marcaMax = +(Almacen.leerTexto('marca') || 0) || 0;
 function marca(): number { const t = Math.max(Date.now(), marcaMax + 1); marcaMax = t; Almacen.guardar('marca', String(t)); return t; }
 function verMarca(at: unknown): void {
   const a = +(at as number) || 0;
-  if (a > marcaMax && a < Date.now() + 600000) { marcaMax = a; Almacen.guardar('marca', String(a)); }
+  if (a > marcaMax) { marcaMax = a; Almacen.guardar('marca', String(a)); }
 }
 const ultimaMarca = (): number => marcaMax;
 
 // ---- reloj ----
 // Diferencia de reloj entre este equipo y el que envía los datos, para que el cronómetro
 // coincida aunque los relojes de los dispositivos no estén exactamente iguales.
+// ---- reloj común: el del overlay de OBS ----
+// Las horas que van en el estado (inicio de la tanda, del reloj del partido, de la música, efectos) se escriben en la
+// hora de OBS, que es quien las muestra. El overlay de OBS usa su propio reloj (clockSkew = 0); cada panel estima su
+// desfase con OBS a partir de sus avisos de estado (/musicst), tomando el menor de los últimos (el de menos demora de
+// red): así no salta con cada mensaje ni depende de qué otro equipo habló último. La vista previa usa el del panel.
 let clockSkew = 0;
-function noteSkew(sentAt: number | undefined): void {
+const MUESTRAS_OBS: { d: number; t: number; de: string }[] = [];
+function notarObs(sentAt: number | undefined, de: string): void {
   if (!sentAt) return;
-  const d = Date.now() - sentAt;
-  if (Math.abs(d) < 10 * 60 * 1000) clockSkew = d;
+  const t = Date.now(), d = t - sentAt; if (Math.abs(d) > 864e5) return;
+  // (si hay más de un OBS, vale el que avisó último)
+  MUESTRAS_OBS.push({ d, t, de }); while (MUESTRAS_OBS.length > 40 || (MUESTRAS_OBS.length && t - MUESTRAS_OBS[0].t > 120000)) MUESTRAS_OBS.shift();
+  clockSkew = Math.min(...MUESTRAS_OBS.filter(x => x.de === de).map(x => x.d));
 }
 function clockMs(c: Reloj): number {
   return c.baseMs + (c.running ? (Date.now() - clockSkew) - c.startedAt : 0);

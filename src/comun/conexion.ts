@@ -254,8 +254,7 @@ class Conexion {
     }
     this.remember(id);
     if (data.from && data.from === this.me) return;   // eco de un mensaje propio: lo local ya está más nuevo
-    if (!retained) noteSkew(data.sentAt);
-    if (Conexion.CAMBIOS.has(sub) && cb.onAjeno) cb.onAjeno(sub, typeof data.dev === 'string' && /^[a-z0-9]{8}$/.test(data.dev) ? data.dev : '', at, retained);
+    if (Conexion.CAMBIOS.has(sub) && cb.onAjeno) cb.onAjeno(sub, typeof data.dev === 'string' && /^[a-z0-9]{8}$/.test(data.dev) ? data.dev : '', data.sentAt || Date.now(), retained);   // (hora real, para el registro)
     if (sub === '/state') {
       if (!esObjeto(data.state)) return;   // estructura inválida: se ignora
       if (at && at < this.recibidoAt) return;   // estado más antiguo que el ya aplicado (otro panel cambió algo después)
@@ -285,7 +284,7 @@ class Conexion {
     else if (sub === '/logostor') cb.onLogosTor && cb.onLogosTor(logosValidos(data.items), at);
     else if (sub === '/rosters') cb.onRosters && cb.onRosters(esObjeto(data.rosters) ? data.rosters as Planteles : {}, at);
     else if (sub === '/tanda') { const t = data.tanda as ConjuntoTandas | Tanda | null; if (t === null || t === undefined || (esObjeto(t) && (esObjeto((t as ConjuntoTandas).tandas) || esObjeto((t as Tanda).profiles)))) cb.onTanda && cb.onTanda(t || null, at); }   // (una sola tanda: versión anterior)
-    else if (sub === '/musicst') cb.onMusicSt && cb.onMusicSt(data.st || null, data.from || '', at);
+    else if (sub === '/musicst') cb.onMusicSt && cb.onMusicSt(data.st || null, data.from || '', data.sentAt || 0);
     else if (sub === '/ack') cb.onAck && cb.onAck((data.ack as Confirmacion) || null, data.from || '', at);
     else if (sub === '/cuenta') cb.onCuenta && cb.onCuenta(data.from || '');
     if ((Conexion.GUARDADOS as readonly string[]).includes(sub)) cb.onApplied && cb.onApplied(sub.slice(1), at, retained);

@@ -8,7 +8,7 @@ function perSync() {
   clearTimeout(perTimer);
   const el = $('per'), x = ajustesPersonas(S), turnos = turnosPersonas(S), paso = (x.seg || (turnos.length > 1 ? 8 : 0)) * 1000;
   const clave = S.show.perAt + '|' + S.show.per;
-  if (clave !== perClave) { perClave = clave; perK = -1; perT0 = x.seg && Date.now() - S.show.perAt > turnos.length * paso + 30000 ? 0 : Date.now(); }
+  if (clave !== perClave) { perClave = clave; perK = -1; perT0 = x.seg && Date.now() - clockSkew - S.show.perAt > turnos.length * paso + 30000 ? 0 : Date.now(); }
   let k = perT0 && paso ? Math.floor((Date.now() - perT0) / paso) : 0;
   if (!x.seg) k = Math.min(k, turnos.length - 1);
   const g = perT0 ? turnos[k] : undefined, on = !!g && !tOn;

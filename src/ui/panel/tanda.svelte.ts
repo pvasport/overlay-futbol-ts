@@ -145,17 +145,20 @@ export function encenderApagar(): void {
   if (!esActiva()) { c.toast('Solo la tanda del partido activo sale al aire'); return; }
   const S = c.S, a = tdC(S), p = planCualquiera(c.TT, S, ahora());
   c.terminarRevision();
-  if (a.on && !p.ended) a.on = false;
+  // apagar solo si está al aire este mismo perfil; si está al aire otro, se cambia directo a este (un toque)
+  if (a.on && !p.ended && (a.prof || 'ent') === perfil()) a.on = false;
   else {
     const en = habilitados(); a.prof = perfil(); a.cur = B()[en.length ? en[0] : 0].id; a.at = a.run = ahora(); a.on = true;
-    ambConTanda(S);   // Entretiempo: el ambiente de estadio sale encima de la música que entra
-    // música automática: entra el tema elegido para este perfil (si ya sonaba ese mismo, sigue sin reiniciar).
+    ambConTanda(S);   // Entretiempo y Final: el ambiente de estadio sale encima de la música que entra
+    // música automática: entra el tema elegido para este perfil (si ya sonaba ese mismo, sigue sin reiniciar;
+    // en Comienzo sigue cualquiera que ya sonara).
     // La de Entretiempo entra siempre, aunque "Música automática con la tanda" esté desactivado.
     const m = S.music || (S.music = MUS_DEF()), auto = m.auto !== false || a.prof === 'ent';
     if (auto) {
       const tr = musAuto(m, a.prof);   // (el himno no: suena solo cuando se pide)
       const sonando = m.on && !musPos(m, ahora()).ended;
-      if (!(sonando && m.track === tr)) { m.track = tr; m.seq = (m.seq || 0) + 1; m.at = ahora(); m.pos = 0; m.mode = 'loop'; c.ordenMusica(m.seq, false); }
+      // Comienzo: si ya sonaba música (cualquier tema), sigue esa misma, sin reiniciarse
+      if (!(sonando && (m.track === tr || a.prof === 'ini'))) { m.track = tr; m.seq = (m.seq || 0) + 1; m.at = ahora(); m.pos = 0; m.mode = 'loop'; c.ordenMusica(m.seq, false); }
       m.on = true; m.byTanda = a.run;
     }
     ambConTunel(c.TT, S, ahora());   // túnel de salida: el ambiente entra con su video

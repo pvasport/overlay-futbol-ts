@@ -443,3 +443,11 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
   - Himno (unaVez): suena una vez, nunca en loop ni con la música automática; botón 🇨🇱 Himno en el panel táctil (Consola y Táctil). Mientras suena, el ambiente baja a AMB_HIMNO (30 %, ~1,5 s) y vuelve a su volumen de a poco (~4 s) al terminar o detenerlo (ambNivel, en el overlay).
   - La música de Entretiempo entra siempre con su tanda, aunque "Música automática con la tanda" esté desactivado.
   - Prueba nueva: pruebas/test_himno.py.
+- 20261224-04: tandas con varios equipos, mezclador del ambiente y ajustes de música.
+  - Reloj común = el de OBS: el overlay de OBS usa su propio reloj; cada panel estima su desfase con OBS (notarObs, el menor de los avisos /musicst recientes) y escribe las horas del estado en la hora de OBS; la vista previa usa el del panel (desfaseObs). Antes el desfase salía del último mensaje de cualquier equipo y la tanda automática saltaba (bloques que volvían, cuenta regresiva con números que saltaban) con el teléfono abierto.
+  - Marca de orden sin tope: un equipo con el reloj muy adelantado ya no deja "viejos" los cambios de los demás (imágenes de Recursos que no llegaban).
+  - Pre-visualización: la tanda solo con la Vista Previa encendida (la que está al aire se ve en Al Aire y OBS).
+  - Encender una tanda con otra al aire cambia directo en un toque; Entretiempo y Final desvanecen el ambiente.
+  - Comienzo sigue con la música que ya sonaba.
+  - Mezclador del ambiente como OBS (MezcladorAmbiente.svelte): un fader para los tres, medidor estéreo con el nivel real de OBS (alv) y el fader en el nivel real (ag: baja al 30 % con el himno y vuelve). Medidor compartido con la Música (src/ui/panel/medidor.ts).
+  - Prueba nueva: pruebas/test_tanda_obs.py.

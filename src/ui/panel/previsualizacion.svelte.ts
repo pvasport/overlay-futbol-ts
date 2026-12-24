@@ -28,7 +28,7 @@ export function siguiente(id: string, cur: EnPantalla): EnPantalla {
   const sh: any = Object.assign({}, cur), d = BOTONES[id];
   if (esPer(id)) {   // personas: al aire saca el Lower del partido (no se tapan)
     const ids = perIds(id);
-    if (ids.join() === (sh.per || []).join()) sh.per = []; else { sh.per = ids; sh.perAt = Date.now(); sh.lower = false; }
+    if (ids.join() === (sh.per || []).join()) sh.per = []; else { sh.per = ids; sh.perAt = panel()?.ahora() ?? Date.now(); sh.lower = false; /* (hora de OBS) */ }
     return sh;
   }
   if (Array.isArray(d)) { const [k, n] = d; sh[k] = sh[k] === n ? 0 : n; return sh; }

@@ -7,7 +7,8 @@ if (!room) $('nosala').classList.remove('hidden');
 const PVW = new URLSearchParams(location.search).has('pvw');
 let PVW_OV: Partial<EnPantalla> | null = null, LIVE_S: Estado | null = null;
 let PVW_TD: TandaAlAire | null = null;   // revisión de un bloque de tanda (solo en la pre-visualización)
-const pvwMerge = (s: Estado): Estado => (!PVW_OV && !PVW_TD) ? s : Object.assign({}, s, PVW_OV ? { show: Object.assign({}, s.show, PVW_OV) } : {}, PVW_TD ? { tanda: PVW_TD } : {});
+// la tanda solo se ve aquí con la Vista Previa encendida (PVW_TD): la que está al aire se ve en Al Aire y en OBS
+const pvwMerge = (s: Estado): Estado => Object.assign({}, s, PVW_OV ? { show: Object.assign({}, s.show, PVW_OV) } : {}, { tanda: PVW_TD || Object.assign({}, s.tanda, { on: false }) });
 if (PVW) addEventListener('message', e => {
   if (e.origin !== location.origin || e.source !== window.parent) return;   // solo el panel que contiene esta vista (seguridad)
   if (!e.data || e.data.type !== 'pvw') return;
@@ -52,6 +53,8 @@ if (conn) {
 }
 // ===== Música de fondo: el overlay de OBS es el que suena; la vista previa del panel queda en silencio =====
 const PREVIEW = new URLSearchParams(location.search).has('preview');
+// vista previa dentro del panel: la hora de OBS según el panel (las horas del estado vienen en la hora de OBS)
+if (PREVIEW) { const sk = () => { try { const f = (parent as unknown as { desfaseObs?: () => number }).desfaseObs; if (f && parent !== window) clockSkew = f(); } catch { /* sin panel */ } }; sk(); setInterval(sk, 500); }
 // la vista previa del panel no descarga ni reproduce audio (el panel tiene su propio monitor y medidor)
 const MUS = MusicEngine({ visual: PREVIEW, fromStart: true, now: () => Date.now() - clockSkew, onChange: () => musReport(true) });
 window.MUS = MUS;
@@ -168,14 +171,16 @@ function musTick() {
 }
 // nivel real de lo que suena, para el medidor del panel: el pico de cada canal, 4 veces por segundo mientras hay música
 // (un mensaje corto aparte del informe; al callar manda un último -99 para que el medidor baje)
-let LV = [-99, -99], lvAt = 0, lvOn = false;
+let LV = [-99, -99], ALV = [-99, -99], lvAt = 0, lvOn = false, alvOn = false;
 function musNivel() {
   if (!conn || PREVIEW) return;
-  const mt = MUS.meter(), now = Date.now(), on = MUS.playing && MUS.ctxState === 'running';
-  for (let k = 0; k < 2; k++) LV[k] = Math.max(LV[k], mt[k].peak);
+  const mt = MUS.meter(), ma = MUS.ambMeter(), now = Date.now(), run = MUS.ctxState === 'running', on = MUS.playing && run, aOn = !!MUS.ambId && run;
+  for (let k = 0; k < 2; k++) { LV[k] = Math.max(LV[k], mt[k].peak); ALV[k] = Math.max(ALV[k], ma[k].peak); }
   if (now - lvAt < 240) return;
-  if (on || lvOn) conn.publishMusicSt({ lv: on ? LV.map(v => Math.max(-99, Math.round(v * 10) / 10)) : [-99, -99] });
-  lvOn = on; lvAt = now; LV = [-99, -99];
+  // música (lv) y ambiente (alv, y su nivel real ag: con la bajada del himno) 4 veces por segundo mientras suenan
+  const r = (v: number[]) => v.map(x => Math.max(-99, Math.round(x * 10) / 10));
+  if (on || lvOn || aOn || alvOn) conn.publishMusicSt({ lv: on ? r(LV) : [-99, -99], alv: aOn ? r(ALV) : [-99, -99], ag: Math.round(MUS.ambNivelActual * 1000) / 1000 });
+  lvOn = on; alvOn = aOn; lvAt = now; LV = [-99, -99]; ALV = [-99, -99];
 }
 setInterval(() => { try { musTick(); } catch (e) { console.error('música:', e); } }, 120);
 addEventListener('pagehide', () => { if (conn && !PREVIEW) conn.publishMusicSt({ state: 'gone' }); });   // al cerrar/recargar avisa al panel

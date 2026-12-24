@@ -1,7 +1,7 @@
 <!-- Sección "Mostrar en pantalla": cada botón pasa primero por la VISTA PREVIA
      (lógica en src/ui/panel/previsualizacion.svelte.ts). -->
 <script lang="ts">
-  import { estado, cambiar } from '../panel/contexto.svelte';
+  import { estado, cambiar, panel } from '../panel/contexto.svelte';
   import { equipo, LADOS } from '../panel/util';
   import { pre, presionar, alAire, cuenta } from '../panel/previsualizacion.svelte';
   const S = $derived(estado());
@@ -14,7 +14,7 @@
     if (!S || !S.show.per.length) return;
     const seg = ajustesPersonas(S).seg, at = S.show.perAt; if (!seg) return;
     const t = setTimeout(() => cambiar(S => { if (S.show.perAt !== at || !S.show.per.length) return false; S.show = Object.assign({}, S.show, { per: [] }); }),
-      at + turnosPersonas(S).length * seg * 1000 + 500 - Date.now());
+      at + turnosPersonas(S).length * seg * 1000 + 500 - (panel()?.ahora() ?? Date.now()));
     return () => clearTimeout(t);
   });
 </script>

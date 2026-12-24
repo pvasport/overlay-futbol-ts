@@ -131,8 +131,8 @@ function ambConTunel(T: Tanda | null | undefined, S: Estado, now: number): void 
   if (d && (mio || c.ambTunel !== c.run)) { if (!mio || S.amb!.desde !== d) S.amb = { id: AMB_TUNEL.id, vol: AMB_TUNEL.vol, desde: d, tunel: c.run }; c.ambTunel = c.run; }
   else if (!d && mio && S.amb!.desde! > now) S.amb = { id: '', vol: AMB_TUNEL.vol };   // se saltó el túnel antes de empezar
 }
-/** Se encendió una tanda: si es la de Entretiempo y hay ambiente, sale. */
-function ambConTanda(S: Estado): void { if (S.tanda.prof === 'ent' && S.amb?.id) ambPoner(S, '', true); }
+/** Se encendió una tanda: si es la de Entretiempo o la Final y hay ambiente, sale. */
+function ambConTanda(S: Estado): void { if ((S.tanda.prof === 'ent' || S.tanda.prof === 'fin') && S.amb?.id) ambPoner(S, '', true); }
 
 // ===================== Motor de audio (solo en el overlay) =====================
 interface OpcionesMotor {
@@ -162,6 +162,7 @@ class MotorMusica {
   private fxVol = FX_VOL;
   private readonly fxBufs = new Map<string, Promise<AudioBuffer>>();
   private an: AnalyserNode | null = null; private anL: AnalyserNode | null = null; private anR: AnalyserNode | null = null;
+  private anAL: AnalyserNode | null = null; private anAR: AnalyserNode | null = null;   // medidor propio del ambiente
   private live: Sonando | null = null;
   private cfg: Musica = MUS_DEF();
   private want: number | null = null;
@@ -201,6 +202,8 @@ class MotorMusica {
     this.master.connect(sp); sp.connect(this.anL, 0); sp.connect(this.anR, 1);
     const fxG = this.fxG = ctx.createGain(); fxG.gain.value = this.fxVol; fxG.connect(this.outG); fxG.connect(sp);   // efectos: su propio volumen; el medidor los incluye
     const amG = this.ambG = ctx.createGain(); amG.gain.value = this.ambX = this.ambBajo ? Math.min(this.ambE?.vol ?? FX_VOL, AMB_HIMNO) : this.ambE?.vol ?? FX_VOL; amG.connect(this.outG); amG.connect(sp);   // ambiente: igual
+    const spA = ctx.createChannelSplitter(2); this.anAL = ctx.createAnalyser(); this.anAR = ctx.createAnalyser(); this.anAL.fftSize = this.anAR.fftSize = 2048;
+    amG.connect(spA); spA.connect(this.anAL, 0); spA.connect(this.anAR, 1);
     if (!this.oyeToque) {   // un toque despierta el audio (iPhone solo acepta touchend o click como gesto)
       this.oyeToque = true; const wake = () => { const c = this.ctx; if (c && dormido(c)) c.resume().catch(() => {}); };
       for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, wake, { passive: true });
@@ -490,9 +493,12 @@ class MotorMusica {
   get playing() { return this.o.visual ? !!(this.cfg.on && !musPos(this.cfg, this.ahora()).ended) : !!this.live; }
   get trackId() { return this.o.visual ? (this.cfg.on ? this.cfg.track : null) : this.live ? this.live.t.id : null; }
   /** Nivel de cada canal en dBFS: pico y promedio (RMS) de los últimos ~46 ms. */
-  meter() {
+  meter() { return this.medir(this.anL, this.anR); }
+  /** Lo mismo, solo del ambiente (después de su volumen y de la bajada con el himno). */
+  ambMeter() { return this.medir(this.anAL, this.anAR); }
+  private medir(l: AnalyserNode | null, r: AnalyserNode | null) {
     const out: { peak: number; rms: number }[] = [], ctx = this.ctx;
-    for (const a of [this.anL, this.anR]) {
+    for (const a of [l, r]) {
       if (!a || !ctx || ctx.state !== 'running') { out.push({ peak: -Infinity, rms: -Infinity }); continue; }
       const b = new Float32Array(a.fftSize); a.getFloatTimeDomainData(b);
       let pk = 0, sq = 0; for (let i = 0; i < b.length; i++) { const v = Math.abs(b[i]); if (v > pk) pk = v; sq += v * v; }

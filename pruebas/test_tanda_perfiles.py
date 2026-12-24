@@ -83,7 +83,9 @@ async def main():
         ok('Copiar un aviso del Entretiempo al Comienzo', await cp.locator('#tdList .bl').count()==12)
         # apagar y recargar
         await cp.click('#tdPw'); await cp.wait_for_timeout(1200)
-        ok('Apagar desde cualquier perfil', await ov.evaluate("document.getElementById('tanda').classList.contains('off')"))
+        ok('Con otra tanda al aire, el botón cambia directo a este perfil', await ov.evaluate("S.tanda.on && S.tanda.prof") == 'ini')
+        await cp.click('#tdPw'); await cp.wait_for_timeout(1200)
+        ok('…y otro toque la apaga', await ov.evaluate("document.getElementById('tanda').classList.contains('off')"))
         await cp.reload(); await cp.wait_for_timeout(3000)
         await cp.click('[data-tdprof="ini"]'); await cp.wait_for_timeout(300)
         ok('Al recargar se conservan los cambios de cada perfil', await cp.locator('#tdList .bl').count()==12 and await cp.evaluate("JSON.parse(localStorage.getItem('pva2_ui_v1')).tdProf")=='ini')

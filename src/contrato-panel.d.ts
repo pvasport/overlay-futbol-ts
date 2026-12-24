@@ -71,7 +71,7 @@ interface ContextoPanel {
   publicarListas(): void;
   /** Música: texto de la última orden ("OBS sonó en … ms"), tiempo de respuesta de este panel y si tiene conexión. */
   /** nivel: pico [izq, der] en dBFS de lo que sale del overlay de OBS (último segundo y medio), o null si no llega */
-  musica(): { orden: string; rtt: number; enLinea: boolean; nivel: number[] | null };
+  musica(): { orden: string; rtt: number; enLinea: boolean; nivel: number[] | null; ambiente: { lv: number[]; g: number } | null };
   /** Registra una orden de música (para medir cuánto tarda OBS en sonar); conAviso: muestra "esperando a OBS". */
   ordenMusica(seq: number, conAviso?: boolean): void;
   /** Avisa (sin bloquear) si a OBS le falta descargar ese tema o los videos de esos bloques. */

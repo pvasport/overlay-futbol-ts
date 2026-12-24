@@ -23,7 +23,7 @@
   const real = (): BloqueTanda | null => panel()?.TT?.blocks?.[td.ed] ?? null;
   /** Vista Previa encendida (td.tic: se revisa con el seguimiento de la tanda). */
   const vistaPrevia = $derived((td.tic, !!panel()?.revision()));
-  const alAire = $derived(MODO_ANTIGUO || !!(S && Tt && S.tanda?.on && !TND_plan(Tt, S, Date.now()).ended && (S.tanda.prof || 'ent') === perfil()));
+  const alAire = $derived(MODO_ANTIGUO || !!(S && Tt && S.tanda?.on && !TND_plan(Tt, S, (td.tic, panel()?.ahora() ?? Date.now())).ended && (S.tanda.prof || 'ent') === perfil()));
   // ---- guardado de la tanda: cada cambio se guarda solo; el botón lo fuerza y lo comprueba en la nube ----
   const g = $derived((td.tic, panel()?.tandaGuardado() ?? null));
   const hora = (t: number) => new Date(t).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });

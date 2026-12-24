@@ -4,6 +4,7 @@
   import { onMount } from 'svelte';
   import { estado, cambiar, panel } from '../panel/contexto.svelte';
   import { motorMusica, medidorApagado, monitoreoFondo } from '../panel/motor-musica';
+  import { Medidor, textoDb } from '../panel/medidor';
   import { musicaReproducirDetener, musicaHablar } from '../panel/acciones';
   import { ui, guardarUI } from '../estado.svelte';
   const S = $derived(estado());
@@ -106,40 +107,12 @@
   // ---- medidor de nivel estilo mezclador de OBS ----
   let cv: HTMLCanvasElement;
   let db = $state('-inf dB'), dbCls = $state(''), medidorSt = $state('');
-  const MTR = { lvl: [-Infinity, -Infinity], hold: [-Infinity, -Infinity], holdAt: [0, 0], last: performance.now() };
-  const M_MIN = -60, COL = { bgG: '#267f26', bgY: '#7f7f26', bgR: '#7f2626', fgG: '#4cff4c', fgY: '#ffff4c', fgR: '#ff4c4c' };
+  const MED = new Medidor();
   function dibujarMedidor(): void {
     const c = panel(); if (!c || !cv || !cv.offsetWidth) return;
-    const E = motorMusica(), dpr = window.devicePixelRatio || 1, W = cv.offsetWidth, H = 44;
-    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    const g = cv.getContext('2d')!; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    const t = performance.now(), dt = Math.min(0.1, (t - MTR.last) / 1000); MTR.last = t;
-    const nv = c.musica().nivel, m = musicaDe(c.S), on = m.on && !musPos(m, c.ahora()).ended;
-    const live = nv ? nv.map(peak => ({ peak })) : E.meter();   // lo que sale de OBS; si no llega, la copia local del panel
-    const x = (d: number) => Math.max(0, Math.min(1, (d - M_MIN) / -M_MIN)) * W;
-    const xY = x(-20), xR = x(-9), barH = 9;
-    for (let k = 0; k < 2; k++) {
-      const pk = on ? live[k].peak : -Infinity;
-      // caída como OBS (rápida): el nivel sube al instante y baja ~24 dB por segundo
-      MTR.lvl[k] = pk >= MTR.lvl[k] ? pk : Math.max(pk, MTR.lvl[k] - 23.53 * dt);
-      if (pk >= MTR.hold[k]) { MTR.hold[k] = pk; MTR.holdAt[k] = t; } else if (t - MTR.holdAt[k] > 1500) MTR.hold[k] = Math.max(pk, MTR.hold[k] - 20 * dt);
-      const y = 2 + k * (barH + 3), lx = x(MTR.lvl[k]);
-      // fondo oscuro de las tres zonas y nivel encendido encima
-      ([[0, xY, COL.bgG, COL.fgG], [xY, xR, COL.bgY, COL.fgY], [xR, W, COL.bgR, COL.fgR]] as [number, number, string, string][]).forEach(([a, b, bg, fg]) => {
-        g.fillStyle = bg; g.fillRect(a, y, b - a, barH);
-        if (lx > a) { g.fillStyle = fg; g.fillRect(a, y, Math.min(lx, b) - a, barH); }
-      });
-      if (MTR.hold[k] > M_MIN) { const hx = x(MTR.hold[k]); g.fillStyle = MTR.hold[k] >= -9 ? COL.fgR : MTR.hold[k] >= -20 ? COL.fgY : COL.fgG; g.fillRect(Math.max(0, hx - 2), y, 2, barH); }
-    }
-    // escala en dB como en OBS: 0, -5, -10 … -60
-    g.fillStyle = '#8fa1ad'; g.font = '10px Poppins, Arial'; g.textBaseline = 'top';
-    for (let d = 0; d >= M_MIN; d -= 5) {
-      const px = x(d); g.fillRect(Math.round(px) - (d === 0 ? 1 : 0), 26, 1, 4);
-      const tx = String(d), w = g.measureText(tx).width; g.fillText(tx, Math.max(0, Math.min(W - w, px - w / 2)), 31);
-    }
-    const top = Math.max(MTR.hold[0], MTR.hold[1]);
-    db = top > M_MIN ? top.toFixed(1) + ' dB' : '-inf dB';
-    dbCls = top >= -0.5 ? 'clip' : top >= -9 ? 'r' : top >= -20 ? 'y' : '';
+    const E = motorMusica(), nv = c.musica().nivel, m = musicaDe(c.S), on = m.on && !musPos(m, c.ahora()).ended;
+    const live = nv ?? E.meter().map(x => x.peak);   // lo que sale de OBS; si no llega, la copia local del panel
+    ({ txt: db, cls: dbCls } = textoDb(MED.dibujar(cv, on ? live : [], false)));
     medidorSt = !on ? '' : nv ? '📡 Nivel real de OBS' : medidorApagado() ? '⚠ Sin nivel de OBS: revisa que el overlay esté abierto' : E.ctxState !== 'running' ? '⚠ Sin nivel de OBS · toca el panel para ver la copia local' : E.playing ? '⚠ Sin nivel de OBS · copia local del panel' : '⏳ cargando…';
   }
   onMount(() => {

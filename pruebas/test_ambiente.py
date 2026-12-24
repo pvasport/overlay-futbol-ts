@@ -77,12 +77,15 @@ async def main():
         await cp.click('[data-amb="neutro1"]'); await cp.click('[data-amb="neutro2"]'); await cp.click('[data-amb="neutro1"]'); await W(8000)
         ok('Apagar', 'Toques rápidos: queda el último', await OV('MUS.ambId') == 'neutro1' and await cp.evaluate('__S().amb.id') == 'neutro1')
 
-        # --- tandas: Comienzo y Final no lo tocan; Entretiempo lo desvanece sobre su música
+        # --- tandas: Comienzo no lo toca; Final y Entretiempo lo desvanecen sobre su música
         await tab('tanda'); await W(600)
-        for pr, nom in (('ini', 'Comienzo'), ('fin', 'Final')):
-            await cp.click(f'[data-tdprof="{pr}"]'); await W(300); await cp.click('#tdPw'); await ov.wait_for_function(f'S.tanda.on && S.tanda.prof==="{pr}" && MUS.playing', timeout=20000); await W(1500)
-            ok('Tanda', f'{nom}: el ambiente sigue sonando', await OV('MUS.ambId') == 'neutro1' and await OV(G) > .99)
-            await cp.click('#tdPw'); await ov.wait_for_function('!S.tanda.on', timeout=8000); await W(5500)
+        await cp.click('[data-tdprof="ini"]'); await W(300); await cp.click('#tdPw'); await ov.wait_for_function('S.tanda.on && S.tanda.prof==="ini" && MUS.playing', timeout=20000); await W(1500)
+        ok('Tanda', 'Comienzo: el ambiente sigue sonando', await OV('MUS.ambId') == 'neutro1' and await OV(G) > .99)
+        await cp.click('#tdPw'); await ov.wait_for_function('!S.tanda.on', timeout=8000); await W(5500)
+        await cp.click('[data-tdprof="fin"]'); await W(300); await cp.click('#tdPw'); await ov.wait_for_function('S.tanda.on && S.tanda.prof==="fin"', timeout=20000)
+        ok('Tanda', 'Final: el ambiente se desvanece', await E_("!__S().amb.id") and await ov.wait_for_function('MUS.ambId===""', timeout=9000) is not None)
+        await cp.click('#tdPw'); await ov.wait_for_function('!S.tanda.on', timeout=8000); await W(5500)
+        await tab('fx'); await cp.click('[data-amb="neutro1"]'); await ov.wait_for_function('MUS.ambId==="neutro1"', timeout=8000); await W(2500); await tab('tanda'); await W(300)
         await cp.click('[data-tdprof="ent"]'); await W(300)
         await OV("""window.__h=[];window.__a=MUS.ambSon;window.__iv=setInterval(()=>{const L=MUS.live;__h.push([performance.now(),__a.g.gain.value,L?L.g.gain.value:0,S.tanda.on?1:0,MUS.status.state])},50);0""")
         await cp.click('#tdPw'); await W(8500); h = await OV('clearInterval(__iv),__h')

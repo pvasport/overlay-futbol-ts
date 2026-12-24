@@ -1,7 +1,8 @@
 // Hora del panel y bloqueo "Partido en curso" (se activa al iniciar el reloj: src/ui/secciones/Cronometro.svelte).
 // Las secciones del panel se unen en orden en un solo bloque al compilar (ver orden.json).
 // ---- cronómetro ----
-const now = () => Date.now() - clockSkew;
+const now = () => Date.now() - clockSkew;   // hora de OBS (ver notarObs)
+(window as unknown as { desfaseObs: () => number }).desfaseObs = () => clockSkew;   // (para la vista previa)
 // (botones del cronómetro, tiempo agregado y periodo: src/ui/secciones/Cronometro.svelte)
 // ---- bloqueo "Partido en curso" ----
 // Con el bloqueo puesto, la configuración del partido (equipos, formaciones, holograma, textos, logos, colores)
