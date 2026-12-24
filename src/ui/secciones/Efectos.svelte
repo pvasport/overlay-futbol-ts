@@ -73,6 +73,6 @@
     {/each}
   </div>
   <MezcladorAmbiente /></div>
-  <div class="hint">Suena junto con la música, en su propio canal. Al tocar otro ambiente, los dos se cruzan en 6 s sin que baje el volumen. Al encender la tanda <b>Entretiempo</b> o la <b>Final</b> se desvanece en 4 s sobre la música que entra y queda apagado: vuelve a encenderlo cuando quieras.</div>
+  <div class="hint">Suena junto con la música, en su propio canal. Al tocar otro ambiente, los dos se cruzan en 6 s sin que baje el volumen. Al encender <b>cualquier tanda</b> se desvanece en 4 s sobre la música que entra; un video del túnel con <b>🔊 Con ambiente</b> lo vuelve a encender (Neutro 1 al 50 %) justo cuando empieza: vuelve a encenderlo cuando quieras.</div>
   <div class="hint">Los efectos salen por el overlay de OBS <b>encima de la música y la tanda, sin cortarlas</b>, con su propio volumen. Todos quedan al mismo nivel y este volumen vale para todos. El medidor de Música también los muestra.</div>
 </div>

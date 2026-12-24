@@ -12,7 +12,7 @@
   const Tt = $derived(tandaFoto());
   const perfiles = $derived.by(() => {
     void td.tic; if (!Tt || !S) return [];
-    const t = panel()?.ahora() ?? Date.now(), aire = S.tanda?.on ? !TND_plan(Tt, S, t).ended : false, sug = sugerido(S);
+    const t = panel()?.ahora() ?? Date.now(), TA = panel()?.TA, aire = S.tanda?.on && TA ? !TND_plan(TA, S, t).ended : false   /* (la que está al aire: la del partido activo) */, sug = sugerido(S);
     return TND_PROFS.map(([k, n, ic]) => ({ k, n, ic, aire: aire && perfilAlAire(S) === k, sug: k === sug, bloques: Tt.profiles[k].blocks.length, total: TND_fmt(TND_total(TND_useProf(Object.create(Tt), k), S).total) }));
   });
   const PESTANAS = [['ctl', '📺 Control'], ['ed', '✏️ Editar bloques'], ['gen', '⚙️ General']] as const;

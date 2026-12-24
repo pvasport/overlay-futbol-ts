@@ -104,35 +104,34 @@ const AMB_LISTA: readonly Ambiente[] = [
   { id: 'barra', ic: '🥁', name: 'Barra con bombo', audio: 'efectos/ambiente-barra.mp3', ls: 3.184, le: 128.297 },   // lleva el neutro 2 debajo: el público no desaparece al cambiar
 ];
 const AMB_FADE = 1.5, AMB_CRUCE = 6, AMB_FADE_TANDA = 4;
-/** Túnel de salida: con su video entra este ambiente, a este volumen (y sigue hasta la tanda Entretiempo). */
+/** Video del túnel con "🔊 Con ambiente" (en cualquier tanda): al empezar a reproducirse entra este ambiente, a este volumen. */
 const AMB_TUNEL = { id: 'neutro1', vol: 0.5, clip: 'pva-tunel' } as const;
+/** El bloque es un video del túnel que enciende el ambiente (por omisión sí; el interruptor lo apaga). */
+const ambTunel = (b: BloqueTanda | null | undefined): boolean => !!b && TND_VTYPES.includes(b.type) && b.clip === AMB_TUNEL.clip && b.amb !== false;
 /** Con el himno sonando el ambiente baja a este nivel (en ~1,5 s) y al terminar vuelve a su volumen de a poco (~4 s). */
 const AMB_HIMNO = 0.3;   // encender o apagar, pasar de un ambiente a otro, y al encender la tanda Entretiempo (s)
 /** Cuarto de onda de 0 a v (fase 0) o de v a 0 (fase 1): sumadas, la energía no cambia. */
 const curvaCruce = (v: number, fase: 0 | 1): Float32Array<ArrayBuffer> => Float32Array.from({ length: 65 }, (_, i) => v * Math.sin((i / 64 + fase) * Math.PI / 2));
 const ambDe = (id?: string): Ambiente | undefined => AMB_LISTA.find(a => a.id === id);
-/** Enciende un ambiente ('' = apagar). tanda: lo apaga la tanda Entretiempo (salida larga, sobre su música). */
-function ambPoner(S: Estado, id: string, tanda?: boolean): void { S.amb = { id, vol: S.amb?.vol ?? FX_VOL, ...(tanda && { tanda }) }; }
-/** Inicio del video del túnel en la tanda que corre (ms), o 0 si no viene: ya empezado, o más adelante en modo automático. */
-function tunelDesde(T: Tanda | null | undefined, S: Estado, now: number): number {
-  const P = TND_plan(T, S, now), c = S.tanda, B = T && T.profiles[c.prof || 'ent'] ? T.profiles[c.prof || 'ent'].blocks : [];
-  if (P.idx < 0 || P.start == null) return 0;
-  const esTunel = (b: BloqueTanda) => TND_VTYPES.includes(b.type) && b.clip === AMB_TUNEL.clip;
-  if (esTunel(B[P.idx])) return P.start;
-  if (c.mode !== 'auto') return 0;
-  let t = P.start + TND_segDur(B[P.idx]);
-  for (let k = P.idx + 1; k < B.length; k++) { if (!TND_corre(B[k], S)) continue; if (esTunel(B[k])) return t; t += TND_segDur(B[k]); }
-  return 0;
+/** Enciende un ambiente ('' = apagar). tanda: lo apaga una tanda al encenderse (salida larga, sobre su música). at: cuándo
+ *  (hora de OBS): entre esto y el video del túnel, manda lo más reciente (ambEfectivo). */
+function ambPoner(S: Estado, id: string, tanda?: boolean): void { S.amb = { id, vol: S.amb?.vol ?? FX_VOL, at: Date.now() - clockSkew, ...(tanda && { tanda }) }; }
+/** Se encendió una tanda (cualquiera): el ambiente que sonaba sale; si la tanda trae un túnel "Con ambiente", vuelve con su video. */
+function ambConTanda(S: Estado): void { if (S.amb?.id) { ambPoner(S, '', true); S.amb!.at = (S.tanda.at || S.amb!.at!) - 1; } }   // (justo antes: un túnel al comienzo de la tanda manda)
+// Ambiente que suena: el del estado, salvo que después empezó (en la tanda que corre) un video del túnel con ambiente.
+// OBS y cada panel lo calculan igual con la hora: el ambiente entra justo con el video aunque el panel esté dormido; el
+// panel además lo deja guardado en el estado, para que siga hasta que algo más nuevo lo cambie.
+let ambTunelVisto = { run: 0, at: 0 };
+function ambEfectivo(S: Estado, T: Tanda | null | undefined, now: number): Estado['amb'] {
+  const a = S.amb, c = S.tanda, run = c ? c.run || c.at : 0;
+  if (ambTunelVisto.run !== run) ambTunelVisto = { run, at: 0 };
+  if (c && c.on && T) {
+    const p = TND_plan(T, S, now), P = T.profiles[c.prof || 'ent'], b = p.idx >= 0 && P ? P.blocks[p.idx] : null;
+    if (ambTunel(b) && p.start! <= now) ambTunelVisto.at = Math.max(ambTunelVisto.at, p.start!);
+  }
+  const t = ambTunelVisto.at;
+  return t && t > (a?.at || 0) ? { id: AMB_TUNEL.id, vol: AMB_TUNEL.vol, at: t } : a;
 }
-/** Tras cada orden de la tanda: programa el ambiente del túnel (una vez por tanda encendida; si se toca a mano, manda lo de uno). */
-function ambConTunel(T: Tanda | null | undefined, S: Estado, now: number): void {
-  const c = S.tanda; if (!c.on) return;
-  const d = tunelDesde(T, S, now), mio = S.amb?.tunel === c.run;
-  if (d && (mio || c.ambTunel !== c.run)) { if (!mio || S.amb!.desde !== d) S.amb = { id: AMB_TUNEL.id, vol: AMB_TUNEL.vol, desde: d, tunel: c.run }; c.ambTunel = c.run; }
-  else if (!d && mio && S.amb!.desde! > now) S.amb = { id: '', vol: AMB_TUNEL.vol };   // se saltó el túnel antes de empezar
-}
-/** Se encendió una tanda: si es la de Entretiempo o la Final y hay ambiente, sale. */
-function ambConTanda(S: Estado): void { if ((S.tanda.prof === 'ent' || S.tanda.prof === 'fin') && S.amb?.id) ambPoner(S, '', true); }
 
 // ===================== Motor de audio (solo en el overlay) =====================
 interface OpcionesMotor {
@@ -451,17 +450,14 @@ class MotorMusica {
   ambiente(e: Estado['amb']): void {
     const P = this.ambE, id = e?.id || ''; this.ambE = e; if (this.o.visual) return;
     this.ambNivel();
-    // misma orden (o el mismo ambiente ya sonando): nada; si solo cambió desde cuándo y aún no entra, se vuelve a programar
-    if (id === (P?.id || '') && ((e?.desde || 0) === (P?.desde || 0) || (this.ambSon && this.ambSon.id === id))) return;
+    if (id === (P?.id || '')) return;   // mismo ambiente (o apagado): nada que cambiar
     const my = ++this.ambGen, f = ambDe(id), t0 = Date.now();
     const salir = (sec: number, cruce = false) => { const a = this.ambSon; if (a) { this.ambSon = null; this.fxBufs.delete(a.id); this.cortar(a, sec, cruce); } return !!a; };   // decodificado ocupa ~30 MB: se suelta
     if (!f) {   // con la tanda: empieza a bajar cuando su música ya suena (espera 2,5 s como máximo)
       const ir = () => { if (my !== this.ambGen) return; if (e?.tanda && this.status.state === 'loading' && Date.now() - t0 < 2500) setTimeout(ir, 60); else salir(e?.tanda ? AMB_FADE_TANDA : AMB_FADE); };
       ir(); return;
     }
-    this.fxCargar(f).then(async b => {
-      const falta = (e?.desde || 0) - this.ahora();   // túnel de salida: entra justo con el video
-      if (falta > 0) { await new Promise(r => setTimeout(r, falta)); }
+    this.fxCargar(f).then(b => {
       if (my !== this.ambGen || !this.ambG) return;
       const sec = salir(AMB_CRUCE, true) ? AMB_CRUCE : AMB_FADE; this.despertar();
       const { s, g } = this.ambSon = this.nuevoSon(id, b, this.ambG, 0), n = this.ctx!.currentTime;

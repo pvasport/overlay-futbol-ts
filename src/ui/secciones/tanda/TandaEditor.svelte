@@ -4,7 +4,7 @@
   import { panel } from '../../panel/contexto.svelte';
   import BotonConfirmar from '../../componentes/BotonConfirmar.svelte';
   import CampoBloque from './CampoBloque.svelte';
-  import { td, tandaFoto, estado, perfil, nombre, campeonTxt, mostrar, alternarVistaPrevia, MODO_ANTIGUO, eliminar, mantenerTotal, publicar, avisar, leerRutaTanda, ponerRutaTanda } from '../../panel/tanda.svelte';
+  import { td, tandaFoto, estado, perfil, nombre, campeonTxt, mostrar, alternarVistaPrevia, MODO_ANTIGUO, esActiva, eliminar, mantenerTotal, publicar, avisar, leerRutaTanda, ponerRutaTanda } from '../../panel/tanda.svelte';
   const S = $derived(estado());
   const Tt = $derived(tandaFoto());
   // si se borró el último bloque, el editor pasa al anterior
@@ -23,7 +23,7 @@
   const real = (): BloqueTanda | null => panel()?.TT?.blocks?.[td.ed] ?? null;
   /** Vista Previa encendida (td.tic: se revisa con el seguimiento de la tanda). */
   const vistaPrevia = $derived((td.tic, !!panel()?.revision()));
-  const alAire = $derived(MODO_ANTIGUO || !!(S && Tt && S.tanda?.on && !TND_plan(Tt, S, (td.tic, panel()?.ahora() ?? Date.now())).ended && (S.tanda.prof || 'ent') === perfil()));
+  const alAire = $derived(MODO_ANTIGUO || !!(S && Tt && S.tanda?.on && esActiva() && panel()?.TA && !TND_plan(panel()!.TA, S, (td.tic, panel()?.ahora() ?? Date.now())).ended && (S.tanda.prof || 'ent') === perfil()));
   // ---- guardado de la tanda: cada cambio se guarda solo; el botón lo fuerza y lo comprueba en la nube ----
   const g = $derived((td.tic, panel()?.tandaGuardado() ?? null));
   const hora = (t: number) => new Date(t).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
@@ -91,6 +91,10 @@
   {#if b}
     {#key b.id}
       {#each TND_def(b.type).f as f (f[0])}<CampoBloque {f} v={b[f[0]]} ruta="" />{/each}
+      {#if TND_VTYPES.includes(b.type) && b.clip === AMB_TUNEL.clip}
+        <button id="tdAmb" class="tgl" class:on={b.amb !== false} aria-pressed={b.amb !== false} title="Al empezar este video entra el ambiente Neutro 1 al 50 % (en cualquier tanda)"
+          onclick={e => { e.stopPropagation(); const x = real(); if (x) { x.amb = x.amb === false; publicar(); } }}>🔊 Con ambiente {b.amb !== false ? '· sí' : '· no'}</button>
+      {/if}
       {#if b.type === 'champ'}{@const n = S ? TND_champN(b, S) : 0}<div id="tdChampHint" class:warn={!n}>Saldrá como campeón: {campeonTxt(b, S) || '—'}</div>{/if}
     {/key}
   {/if}

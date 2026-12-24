@@ -130,7 +130,7 @@ function playFx(e: Estado['fx']) {
     fxT = setTimeout(fin, Math.max(0, f.dur - p - 0.25) * 1000);   // el fundido de salida (0,25 s) termina justo con el audio
   });
 }
-function musApply() { if (!S) return; try { MUS.fxVolumen(S!.fx ? S!.fx.vol : FX_VOL); MUS.apply(S!.music, Date.now() - clockSkew); MUS.ambiente(S!.amb); } catch (e) { console.error('música:', e); } }
+function musApply() { if (!S) return; try { MUS.fxVolumen(S!.fx ? S!.fx.vol : FX_VOL); MUS.apply(S!.music, Date.now() - clockSkew); MUS.ambiente(ambEfectivo(S!, T, Date.now() - clockSkew)); } catch (e) { console.error('música:', e); } }
 let musLast = '', musLastAt = 0;
 // Errores del overlay: se informan al panel (indicador de OBS y Sistema → Conexión), así el operador se entera al tiro.
 let FALLO: { msg: string; at: number } | null = null;
@@ -166,6 +166,7 @@ function musTick() {
   const nm = MUS.trackId ? musTrack(MUS.trackId).name : P.t.name; if ($('npName').textContent !== nm) $('npName').textContent = nm;
   if (show) { const d = MUS.levels(), bars = $('npEq').children, t = Date.now() / 160; for (let i = 0; i < bars.length; i++) (bars[i] as HTMLElement).style.height = (10 + (d ? d[1 + i * 3] / 255 : PREVIEW ? .35 + .3 * Math.sin(t + i * 1.7) : 0) * 50) + 'px'; }
   if (m.on && P.ended && MUS.playing) musApply();   // modo completo: terminó el tema
+  MUS.ambiente(ambEfectivo(S!, T, Date.now() - clockSkew));   // video del túnel con ambiente: entra justo cuando empieza
   musReport(false);
   musNivel();
 }

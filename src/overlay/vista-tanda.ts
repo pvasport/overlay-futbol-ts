@@ -10,26 +10,41 @@ const tProf = () => (S && S!.tanda && S!.tanda.prof) || 'ent';   // perfil al ai
 /** Datos del partido de la tanda en uso (en la pre-visualización puede ser otro que el activo). */
 const tS = (): Estado | null => (S ? estadoDePartido(S!, TND_pidAire(S)) : null);
 let TC: unknown = null, tPid = '';   // lo recibido por "/tanda" y el partido de la tanda en uso
-function tandaSet(t: unknown) { TC = t; tPid = '\0'; tandaElegir(); }
-/** Usa la tanda del partido que corresponde (si cambió el partido activo o llegó contenido nuevo). */
-function tandaElegir() {
-  const pid = TND_pidAire(S); if (pid === tPid) return;
-  tPid = pid;
+function tandaSet(t: unknown) { TC = t; tandaElegir(true); }
+/** Usa la tanda del partido que corresponde (si cambió el partido activo o llegó contenido nuevo). Contenido nuevo del
+ *  mismo partido (cambio en caliente): el bloque al aire sigue sin reiniciarse. */
+function tandaElegir(nuevo = false) {
+  const pid = TND_pidAire(S); if (pid === tPid && !nuevo) return;
+  const otro = pid !== tPid; tPid = pid;
   const def = (S && (S!.partidos.find(p => p.def) || S!.partidos[0])) || null;
   T = TC && pid ? TND_dePartido(TND_conjunto(TC, def ? def.id : pid), pid, tProf()) : null;
-  tKey = ''; tIdx = -1; tBuild();
+  if (otro) { tKey = ''; tIdx = -1; }
+  tBuild();
 }
 function tBuild() {
   const box = $('tblocks'); if (!box) return;
   if (!T) { box.innerHTML = ''; tTarget = tOn = false; $('tanda').classList.add('off'); return; }
   const st = $('tanda').style, wp = $('wipe').style;
   for (const [k, v] of TND_vars(T.g)) { st.setProperty(k, v); wp.setProperty(k, v); }   // la paleta afecta a toda la tanda
-  const onId = tIdx >= 0 && box.children[tIdx] ? (box.children[tIdx] as HTMLElement).dataset.id : '';
-  box.innerHTML = T.blocks!.map((b, i) => `<div class="blk k-${b.type}" id="tb-${i}" data-id="${escHtml(b.id)}"></div>`).join('');
-  const sv = tS(); tSigs = T.blocks!.map((b, i) => { const e = tEl(i); e!.innerHTML = TND_render(b, sv, L); TND_fit(e!); return TND_sig(b, sv, L); });
-  // el bloque al aire sigue al aire (con su contenido nuevo) aunque cambie el orden
+  // Cambios en caliente: se conserva cada bloque que no cambió (el del aire sigue sonando sin reiniciarse); solo se
+  // vuelven a armar los que cambiaron, se agregan los nuevos y se quitan los borrados. (Los bloques van uno sobre
+  // otro: el orden en la página no importa; el id tb-N sigue la posición en la lista.)
+  const onId = tIdx >= 0 ? (tEl(tIdx)?.dataset.id || '') : '', previos = new Map<string, HTMLElement>(), sv = tS();
+  box.querySelectorAll<HTMLElement>(':scope > .blk').forEach(e => previos.set(e.dataset.id || '', e));
+  tSigs = T.blocks!.map((b, i) => {
+    let e = previos.get(b.id); previos.delete(b.id);
+    if (!e) { e = document.createElement('div'); e.dataset.id = b.id; box.appendChild(e); }
+    e.id = 'tb-' + i; e.className = 'blk k-' + b.type + (e.classList.contains('on') ? ' on' : '') + (e.classList.contains('leave') ? ' leave' : '');
+    const html = TND_render(b, sv, L), firma = tHash(html);   // solo si cambia lo que se ve (no el nombre en la lista, ☑, duración)
+    if (e.dataset.f !== firma) {
+      e.dataset.f = firma; e.innerHTML = html; TND_fit(e);
+      if (tOn && b.id === onId) tAfterEnter(e, b, (Date.now() - clockSkew - tStart) / 1000);   // el del aire: sigue donde iba
+    }
+    return TND_sig(b, sv, L);
+  });
+  previos.forEach(e => e.remove());   // borrados (si era el del aire, el seguimiento ya pasó al siguiente)
   const ni = T.blocks!.findIndex(b => b.id === onId);
-  if (tOn && ni >= 0) { tIdx = ni; const e = tEl(ni)!; e.classList.add('on'); tAfterEnter(e, T.blocks![ni]); } else if (tOn) { tKey = ''; tIdx = -1; }
+  if (tOn && ni >= 0) tIdx = ni; else if (tOn) { tKey = ''; tIdx = -1; }
   tandaSync();
 }
 // datos del marcador global → bloques que los muestran (resumen, cortinas, franja)
@@ -40,11 +55,14 @@ function tandaSync() {
   T.blocks!.forEach((b, i) => {
     const sv = tS(), sg = TND_sig(b, sv, L); if (sg === tSigs[i]) return;
     tSigs[i] = sg; const e = tEl(i); if (!e) return;
-    e.innerHTML = TND_render(b, sv, L); TND_fit(e);
-    if (i === tIdx && tOn) tAfterEnter(e, b);
+    const html = TND_render(b, sv, L), firma = tHash(html); if (e.dataset.f === firma) return;
+    e.innerHTML = html; TND_fit(e); e.dataset.f = firma;
+    if (i === tIdx && tOn) tAfterEnter(e, b, (Date.now() - clockSkew - tStart) / 1000);   // (datos del marcador: sin reiniciar)
   });
   const sp = $('strip'); sp.innerHTML = TND_strip(T, S, L); TND_fit(sp, 'strip');
 }
+/** Huella corta de un texto (para saber si cambió lo que muestra un bloque). */
+const tHash = (s: string): string => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 + s.charCodeAt(i)) | 0; return s.length + ':' + h; };
 /** Hora en que se abrió esta página (para saber si un bloque ya venía al aire). */
 const T_CARGA = Date.now() - performance.now();
 function tVideos(e: Element | null, desde = 0) { document.querySelectorAll<ElementoUI>('#tblocks .blk').forEach(x => TND_vid(x, x === e, desde)); }   // solo suena/corre el video del bloque al aire
@@ -58,12 +76,12 @@ function tChampShow(b: BloqueTanda) {
   paintChamp(n, inf === 'none' ? null : { name: eqS(n).name, line: inf === 'full' ? F.txt : '' });
 }
 function tChampHide() { tChampK = ''; if (!tChampN) return; tChampN = 0; if (S && S!.show.champ) { champKey = ''; renderChamp(); } else hideChamp(); }
-function tAfterEnter(e: HTMLElement, b: BloqueTanda) {
-  // si el bloque ya estaba al aire ANTES de abrir esta página (OBS se recargó a mitad), el video sigue donde iba;
-  // en un cambio normal parte desde el inicio (la transición de entrada no cuenta como tiempo del video)
-  const ahora = Date.now() - clockSkew, p = T && S ? TND_plan(T, S, ahora) : null;
+function tAfterEnter(e: HTMLElement, b: BloqueTanda, desde?: number) {
+  // si el bloque ya estaba al aire ANTES de abrir esta página (OBS se recargó a mitad), o se volvió a armar al aire
+  // (cambio en caliente: desde), el video sigue donde iba; al entrar parte desde el inicio
+  const ahora = Date.now() - clockSkew, p = desde == null && T && S ? TND_plan(T, S, ahora) : null;
   const yaEstaba = !!(p && p.idx >= 0 && p.start && p.start < T_CARGA - clockSkew);
-  tVideos(e, yaEstaba ? Math.max(0, (ahora - p!.start!) / 1000) : 0);
+  tVideos(e, desde != null ? Math.max(0, desde) : yaEstaba ? Math.max(0, (ahora - p!.start!) / 1000) : 0);
   if (b.type === 'champ') tChampShow(b); else tChampHide();
   $('tbg').classList.toggle('show', b.type !== 'avB' && b.type !== 'champ' && !TND_VTYPES.includes(b.type));   // los videos cubren toda la pantalla
   $('strip').classList.toggle('show', !!T!.g.strip && !TND_def(b.type).sinFranja);

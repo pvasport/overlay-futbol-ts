@@ -451,3 +451,8 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
   - Comienzo sigue con la música que ya sonaba.
   - Mezclador del ambiente como OBS (MezcladorAmbiente.svelte): un fader para los tres, medidor estéreo con el nivel real de OBS (alv) y el fader en el nivel real (ag: baja al 30 % con el himno y vuelve). Medidor compartido con la Música (src/ui/panel/medidor.ts).
   - Prueba nueva: pruebas/test_tanda_obs.py.
+- 20261224-05: tanda robusta a cambios en caliente y túnel con ambiente en cualquier tanda.
+  - TND_plan automático por AVANCE (TND_SEG): cada equipo recuerda el bloque al aire y su hora real de inicio; al terminar pasa al siguiente de la lista vigente. El ancla (S.tanda) solo la cambian las órdenes. Editar duraciones, ☑, agregar/borrar/mover bloques o el reparto del total no reinicia ni salta lo que está al aire.
+  - Overlay: tBuild reconcilia (conserva los bloques sin cambios; el del aire re-armado sigue donde iba) y el contenido nuevo del mismo partido ya no reinicia el bloque al aire (antes tandaElegir borraba tKey).
+  - Túnel: interruptor "🔊 Con ambiente" (b.amb, por omisión sí) en el video del túnel; ambEfectivo: al empezar ese video (en cualquier tanda) entra Neutro 1 al 50 % si es más nuevo que S.amb.at; el panel lo guarda en el estado. Encender cualquier tanda desvanece el ambiente (ambConTanda, justo antes del inicio).
+  - Prueba nueva: pruebas/test_tanda_caliente.py.

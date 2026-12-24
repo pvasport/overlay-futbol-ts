@@ -140,28 +140,62 @@ const TND_omitido = (b: BloqueTanda, S: Estado | null | undefined): boolean => {
 /** El bloque corre en el modo automático: incluido (☑) y no omitido por el partido activo. */
 const TND_corre = (b: BloqueTanda, S: Estado | null | undefined): boolean => !!b.on && !TND_omitido(b, S);
 /** Qué bloque corresponde en el instante now (S.tanda dice qué tanda y desde cuándo). */
+// Tanda automática al aire: se sigue por AVANCE. El ancla (S.tanda: perfil, bloque de partida y hora) solo la cambian
+// las órdenes (encender, siguiente/anterior, elegir bloque, modo). Cada equipo recuerda el bloque que está al aire y la
+// hora real en que empezó, y al terminar ese bloque pasa al siguiente de la lista vigente en ese momento. Así, editar
+// la tanda en caliente (duraciones, ☑, agregar/borrar/mover bloques, "Mantener el total") nunca reinicia ni salta lo
+// que está al aire: el bloque actual solo cambia cuándo termina, y lo de más adelante se toma cuando le toca.
+interface SeguimientoTanda { id: string; pos: number; start: number; dur: number; ids: Set<string> }
+const TND_SEG = new Map<string, SeguimientoTanda>();
+/** Desde el ancla, con la lista actual (al encender, o al abrir la página con la tanda ya corriendo). */
+function TND_desdeAncla(B: BloqueTanda[], S: Estado | null | undefined, i: number, start: number, now: number): { i: number; start: number } | null {
+  for (let guard = 0, t = now - start; guard < 500; guard++) {
+    const d = TND_segDur(B[i]); if (t < d) return { i, start };
+    let j = i + 1; while (j < B.length && !TND_corre(B[j], S)) j++;
+    if (j >= B.length) return null;
+    t -= d; start += d; i = j;
+  }
+  return null;
+}
 function TND_plan(T: Tanda | null | undefined, S: Estado | null | undefined, now: number): PasoTanda {
   const c = S && S.tanda, P = T && c && T.profiles && T.profiles[c.prof || 'ent'];
   if (!P || !c.on || !P.blocks.length) return { idx: -1 };
   const B = P.blocks;
   let i = B.findIndex(b => b.id === c.cur); if (i < 0) i = Math.max(0, B.findIndex(b => TND_corre(b, S)));
-  let start = c.at || now, t = now - start;
+  const ancla = c.at || now;
   if (c.mode !== 'auto') {
     const b = B[i];
-    if (b.type === 'close' && T.g.endOff && t > TND_segDur(b)) return { idx: -1, ended: true };
-    return { idx: i, start, key: b.id + '@' + start };
+    if (b.type === 'close' && T.g.endOff && now - ancla > TND_segDur(b)) return { idx: -1, ended: true };
+    return { idx: i, start: ancla, key: b.id + '@' + ancla };
   }
-  // duración total de la secuencia que arrancó en el bloque elegido
-  let total = 0; for (let k = i, first = true; k < B.length; k++) if (first || TND_corre(B[k], S)) { total += TND_segDur(B[k]); first = false; }
-  const t0 = t;
+  const k0 = (c.prof || 'ent') + '|' + c.cur + '|' + ancla + '|' + (c.run || 0) + '|' + TND_pidAire(S);
+  let m = TND_SEG.get(k0);
+  if (m && !B.some(b => m!.ids.has(b.id))) m = undefined;   // (otra tanda, sin nada en común: se calcula desde el ancla)
+  if (!m) {
+    const r = TND_desdeAncla(B, S, i, ancla, now);
+    const last = B.length - 1 - [...B].reverse().findIndex(b => TND_corre(b, S));
+    if (!r && T.g.endOff) return { idx: -1, ended: true };
+    const x = r || { i: Math.max(i, last), start: now - TND_segDur(B[Math.max(i, last)]) };
+    m = { id: B[x.i].id, pos: x.i, start: x.start, dur: TND_segDur(B[x.i]), ids: new Set(B.map(b => b.id)) };
+    if (TND_SEG.size > 6) TND_SEG.clear();
+    TND_SEG.set(k0, m);
+  }
+  // avanza: el bloque al aire sigue con su duración vigente (si lo borraron, termina ya; si lo desmarcaron, termina igual)
+  let k = B.findIndex(b => b.id === m!.id), fin = false;
   for (let guard = 0; guard < 500; guard++) {
-    const b = B[i], d = TND_segDur(b);
-    if (t < d) return { idx: i, start, key: b.id + '@' + start, prog: t / d, elapsed: t0, total };
-    let j = i + 1; while (j < B.length && !TND_corre(B[j], S)) j++;
-    if (j >= B.length) return T.g.endOff ? { idx: -1, ended: true } : { idx: i, start, key: b.id + '@' + start, prog: 1, elapsed: total, total };
-    t -= d; start += d; i = j;
+    if (k >= 0) { m.dur = TND_segDur(B[k]); m.pos = k; }
+    const d = k >= 0 ? m.dur : 0;
+    if (now - m.start < d) break;
+    let j = k >= 0 ? k + 1 : m.pos; while (j < B.length && !TND_corre(B[j], S)) j++;
+    if (j >= B.length) { fin = true; break; }
+    m.start = k >= 0 ? m.start + d : now; m.id = B[j].id; m.pos = k = j;
   }
-  return { idx: -1, ended: true };
+  m.ids = new Set(B.map(b => b.id));
+  if (k < 0) { k = Math.min(m.pos, B.length - 1); }   // (borrado y sin siguiente: queda en el último)
+  if (fin && T.g.endOff) return { idx: -1, ended: true };
+  let total = now - ancla - (now - m.start); for (let q = k, first = true; q < B.length; q++) if (first || TND_corre(B[q], S)) { total += TND_segDur(B[q]); first = false; }
+  const el = now - ancla;
+  return { idx: k, start: m.start, key: B[k].id + '@' + m.start, prog: fin ? 1 : Math.max(0, Math.min(1, (now - m.start) / Math.max(1, m.dur))), elapsed: fin ? total : el, total };
 }
 
 // ── Tiempo total y reparto automático ──

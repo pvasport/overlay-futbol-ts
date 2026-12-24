@@ -77,3 +77,11 @@ function paint() {
   try { paintSummaries(); } catch (e) { console.error('resumen:', e); }
   PVA_UI.avisar();   // las secciones en Svelte se actualizan solas
 }
+
+// Video del túnel con ambiente: OBS enciende el ambiente justo cuando empieza; el panel lo deja guardado en el estado
+// (así el mezclador lo muestra y sigue sonando hasta que algo más nuevo lo cambie, aunque se recargue OBS).
+setInterval(() => {
+  const TA = tdActiva(); if (!cargaLista || !TA || !S.tanda || !S.tanda.on) return;
+  const e = ambEfectivo(S, TA, now());
+  if (e && e !== S.amb && e.id !== (S.amb?.id || '')) { S.amb = { id: e.id, vol: e.vol, at: e.at }; commit(); }
+}, 300);

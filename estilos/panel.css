@@ -589,6 +589,7 @@ body.locked [data-panel="pre"] section { opacity:.5; pointer-events:none; user-s
 @media (pointer: coarse) { .solopc { display:none !important; } }
 .pvrev { margin:6px 0 0; gap:8px; font-size:13px; color:var(--yel); }
 #tdView.tgl.on { background:var(--yel); color:#000; font-weight:700; }
+#tdAmb.tgl { margin:6px 0 4px; } #tdAmb.tgl.on { background:var(--green); color:#000; font-weight:700; }
 #tdk .tdguarda { align-items:center; gap:8px; margin:4px 0 8px; } #tdGuardado { flex:1; font-size:13px; color:var(--green); } #tdGuardado.mal { color:var(--yel); }
 .pstyle { flex-wrap:nowrap; } .pstyle button { flex:1; white-space:nowrap; }
 .prow .pbtn { display:flex; gap:6px; flex-wrap:nowrap; } .prow .pbtn button { white-space:nowrap; }
