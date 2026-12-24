@@ -2,7 +2,7 @@
 // Las secciones del panel se unen en orden en un solo bloque al compilar (ver orden.json).
 /** Elemento de la página por id (existe en el HTML). Tipo amplio: campos, imágenes, videos e iframes. */
 const $ = (id: string): ElementoUI => document.getElementById(id) as ElementoUI;
-if (typeof STATE_VERSION === 'undefined' || STATE_VERSION !== '20261224-01') {
+if (typeof STATE_VERSION === 'undefined' || STATE_VERSION !== '20261224-02') {
   const w = document.createElement('div');
   w.style.cssText = 'position:sticky;top:0;z-index:20;background:#c0392b;color:#fff;font-weight:700;padding:10px 16px;text-align:center';
   w.textContent = '⚠ Versión antigua en caché. Recarga la página con Ctrl+F5 (o Cmd+Shift+R en Mac).';

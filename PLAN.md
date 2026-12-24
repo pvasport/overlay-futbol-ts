@@ -434,3 +434,7 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
   - Vista Previa: solo con el botón (interruptor #tdView); la fila de la lista solo elige el bloque; encendida sigue al bloque editado, al cambiar de perfil y al borrar; se apaga si ese perfil sale al aire.
   - Guardado de la tanda visible (#tdGuardado) y botón ☁ Guardar (#tdGuardar) que la comprueba leyendo la nube.
   - Prueba nueva: pruebas/test_tanda_sync.py.
+
+## Tercer ambiente y cruce de 6 s (20261224-02)
+- "🥁 Barra con bombo" (`efectos/ambiente-barra.mp3`, vuelta de 3,184 a 128,297 s, -18 LUFS): bombo y repique sin voces con el Ambiente neutro 2 debajo, para que el público siga igual al cambiar. Grabación usada con permiso, según el usuario.
+- Pasar de un ambiente a otro: AMB_CRUCE = 6 s con curva de energía constante (curvaCruce); antes 1,5 s lineal, que hundía el volumen. Si se cambia a mitad de un cruce, cada uno sigue desde el volumen que lleva. Encender y apagar siguen en 1,5 s y la tanda Entretiempo en 4 s.

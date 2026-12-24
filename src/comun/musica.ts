@@ -93,8 +93,11 @@ interface Ambiente { id: string; ic: string; name: string; audio: Url; ls: numbe
 const AMB_LISTA: readonly Ambiente[] = [
   { id: 'neutro1', ic: '🏟️', name: 'Ambiente neutro 1', audio: 'efectos/ambiente-neutro-1.mp3', ls: 3, le: 83 },
   { id: 'neutro2', ic: '🏟️', name: 'Ambiente neutro 2', audio: 'efectos/ambiente-neutro-2.mp3', ls: 3, le: 83 },
+  { id: 'barra', ic: '🥁', name: 'Barra con bombo', audio: 'efectos/ambiente-barra.mp3', ls: 3.184, le: 128.297 },   // lleva el neutro 2 debajo: el público no desaparece al cambiar
 ];
-const AMB_FADE = 1.5, AMB_FADE_TANDA = 4;   // fundido a mano y al encender la tanda Entretiempo (s)
+const AMB_FADE = 1.5, AMB_CRUCE = 6, AMB_FADE_TANDA = 4;   // encender o apagar, pasar de un ambiente a otro, y al encender la tanda Entretiempo (s)
+/** Cuarto de onda de 0 a v (fase 0) o de v a 0 (fase 1): sumadas, la energía no cambia. */
+const curvaCruce = (v: number, fase: 0 | 1): Float32Array<ArrayBuffer> => Float32Array.from({ length: 65 }, (_, i) => v * Math.sin((i / 64 + fase) * Math.PI / 2));
 const ambDe = (id?: string): Ambiente | undefined => AMB_LISTA.find(a => a.id === id);
 /** Enciende un ambiente ('' = apagar). tanda: lo apaga la tanda Entretiempo (salida larga, sobre su música). */
 function ambPoner(S: Estado, id: string, tanda?: boolean): void { S.amb = { id, vol: S.amb?.vol ?? FX_VOL, ...(tanda && { tanda }) }; }
@@ -399,13 +402,14 @@ class MotorMusica {
     this.fxGen++; const f = this.fxSon; if (!f) return;
     this.fxSon = null; this.cortar(f, sec);
   }
-  private nuevoSon(id: string, b: AudioBuffer, a: GainNode): Son {
-    const s = this.ctx!.createBufferSource(), g = this.ctx!.createGain(); s.buffer = b; s.connect(g); g.connect(a); return { id, s, g };
+  private nuevoSon(id: string, b: AudioBuffer, a: GainNode, gain = 1): Son {
+    const s = this.ctx!.createBufferSource(), g = new GainNode(this.ctx!, { gain }); s.buffer = b; s.connect(g); g.connect(a); return { id, s, g };
   }
-  /** Desvanece y detiene un efecto o ambiente. */
-  private cortar({ s, g: { gain } }: Son, sec: number): void {
+  /** Desvanece y detiene un efecto o ambiente, desde el volumen que lleva. cruce: curva que, con la de entrada, mantiene parejo el total. */
+  private cortar({ s, g: { gain } }: Son, sec: number, cruce = false): void {
     const n = this.ctx!.currentTime, v = gain.value;
-    gain.cancelScheduledValues(n); gain.setValueAtTime(v, n); gain.linearRampToValueAtTime(0, n + sec);
+    gain.cancelScheduledValues(n);
+    if (cruce) gain.setValueCurveAtTime(curvaCruce(v, 1), n, sec); else { gain.setValueAtTime(v, n); gain.linearRampToValueAtTime(0, n + sec); }
     try { s.stop(n + sec + 0.02); } catch { /* ya detenido */ }
     this.avisar();
   }
@@ -415,16 +419,16 @@ class MotorMusica {
     if (this.ambG && e && e.vol !== P?.vol) this.ambG.gain.setTargetAtTime(e.vol, this.ctx!.currentTime, 0.05);
     if (id === (P?.id || '')) return;
     const my = ++this.ambGen, f = ambDe(id), t0 = Date.now();
-    const salir = (sec: number) => { const a = this.ambSon; if (a) { this.ambSon = null; this.fxBufs.delete(a.id); this.cortar(a, sec); } };   // decodificado ocupa ~30 MB: se suelta
+    const salir = (sec: number, cruce = false) => { const a = this.ambSon; if (a) { this.ambSon = null; this.fxBufs.delete(a.id); this.cortar(a, sec, cruce); } return !!a; };   // decodificado ocupa ~30 MB: se suelta
     if (!f) {   // con la tanda: empieza a bajar cuando su música ya suena (espera 2,5 s como máximo)
       const ir = () => { if (my !== this.ambGen) return; if (e?.tanda && this.status.state === 'loading' && Date.now() - t0 < 2500) setTimeout(ir, 60); else salir(e?.tanda ? AMB_FADE_TANDA : AMB_FADE); };
       ir(); return;
     }
     this.fxCargar(f).then(b => {
       if (my !== this.ambGen || !this.ambG) return;
-      salir(AMB_FADE); this.despertar();
-      const { s, g } = this.ambSon = this.nuevoSon(id, b, this.ambG), n = this.ctx!.currentTime;
-      s.loop = true; s.loopStart = f.ls; s.loopEnd = f.le; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(1, n + AMB_FADE); s.start(n, f.ls);
+      const sec = salir(AMB_CRUCE, true) ? AMB_CRUCE : AMB_FADE; this.despertar();
+      const { s, g } = this.ambSon = this.nuevoSon(id, b, this.ambG, 0), n = this.ctx!.currentTime;
+      s.loop = true; s.loopStart = f.ls; s.loopEnd = f.le; g.gain.setValueCurveAtTime(curvaCruce(1, 0), n, sec); s.start(n, f.ls);
       this.avisar();
     }).catch(() => setTimeout(() => { if (my === this.ambGen) { this.ambE = undefined; this.ambiente(e); } }, 3000));   // sin red: reintenta
   }

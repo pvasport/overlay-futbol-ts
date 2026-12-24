@@ -26,7 +26,7 @@ async def main():
         tab = lambda t: cp.evaluate(f"document.querySelector('.tabs [data-tab=\"{t}\"]').click()")
         G = 'MUS.ambSon ? MUS.ambSon.g.gain.value : -1'
         await ov.wait_for_function('MUS.ctxState === "running"', timeout=20000); await W(6000)
-        ok('Botones', 'Están los dos ambientes, apagados', await cp.locator('#fxk [data-amb]').count() == 2 and await cp.locator('#fxk [data-amb].on').count() == 0)
+        ok('Botones', 'Están los tres ambientes, apagados', await cp.locator('#fxk [data-amb]').count() == 3 and await cp.locator('#fxk [data-amb].on').count() == 0)
         ok('Botones', 'Al abrir no suena nada', await OV('MUS.ambId') == '')
 
         # --- a mano, junto con la música y la pirotecnia
@@ -50,17 +50,30 @@ async def main():
         # --- cambio, unión del loop, recarga y apagado
         await cp.click('[data-amb="neutro2"]'); await ov.wait_for_function('MUS.ambId==="neutro2"', timeout=8000); await W(400)
         ok('Cambiar', 'El otro ambiente reemplaza al primero (uno a la vez)', await cp.locator('#fxk [data-amb].on').count() == 1)
-        for a in ('1', '2'):
-            r = await OV("""(async()=>{const f=ambDe('neutro%s'),b=await MUS.audio().decodeAudioData(await(await fetch(f.audio)).arrayBuffer()),o=new OfflineAudioContext(1,48000*4,48000),s=o.createBufferSource();
-              s.buffer=b;s.loop=true;s.loopStart=f.ls;s.loopEnd=f.le;s.connect(o.destination);s.start(0,f.le-2);const x=(await o.startRendering()).getChannelData(0);
-              const R=(i,n)=>{let q=0;for(let k=i;k<i+n;k++)q+=x[k]*x[k];return 10*Math.log10(q/n)};let j=0,m=0;for(let k=1;k<x.length;k++){const d=Math.abs(x[k]-x[k-1]);if(Math.abs(k-96000)<200)j=Math.max(j,d);else m=Math.max(m,d)}
-              return [R(72000,24000),R(96000,24000),j,m]})()""" % a)
-            ok('Loop', f'Ambiente {a}: la unión no salta (mismo nivel, sin clic)', abs(r[0] - r[1]) < 2 and r[2] <= r[3], [round(v, 3) for v in r])
+        for a in ('neutro1', 'neutro2', 'barra'):
+            r = await OV("""(async()=>{const f=ambDe('%s'),b=await MUS.audio().decodeAudioData(await(await fetch(f.audio)).arrayBuffer()),T=async lp=>{const o=new OfflineAudioContext(1,48000*4,48000),s=o.createBufferSource();
+              s.buffer=b;s.loop=lp;s.loopStart=f.ls;s.loopEnd=f.le;s.connect(o.destination);s.start(0,f.le-2);return(await o.startRendering()).getChannelData(0)},x=await T(true),y=await T(false);
+              let q=0,p=0;for(let k=96000;k<96000+36000;k++){q+=(x[k]-y[k])**2;p+=y[k]**2}let j=0,m=0;for(let k=1;k<x.length;k++){const d=Math.abs(x[k]-x[k-1]);if(Math.abs(k-96000)<200)j=Math.max(j,d);else m=Math.max(m,d)}
+              return [10*Math.log10(q/p),j,m]})()""" % a)
+            ok('Loop', f'{a}: la unión es idéntica a la continuación de la pista y sin clic', r[0] < -20 and r[1] <= r[2], [round(v, 3) for v in r])
+        # --- cruce de 6 s: parejo, y desde donde va si se cambia a la mitad
+        await W(4500)
+        for de, a in (('neutro2', 'barra'), ('barra', 'neutro1'), ('neutro1', 'neutro2')):
+            await OV("window.__h=[];window.__a=MUS.ambSon;window.__iv=setInterval(()=>{const b=MUS.ambSon;if(b&&b!==__a)__h.push([performance.now(),__a.g.gain.value,b.g.gain.value])},40);0")
+            await cp.click(f'[data-amb="{a}"]'); await ov.wait_for_function(f'MUS.ambId==="{a}"', timeout=10000); await W(6600)
+            h = await OV('clearInterval(__iv),__h'); e = [x[1] ** 2 + x[2] ** 2 for x in h if x[2] > .02]
+            d = (next(x for x in h if x[1] < .01)[0] - h[0][0]) / 1000
+            ok('Cruce', f'{de} → {a}: dura 6 s y el total no baja ni sube', 5.4 < d < 6.5 and min(e) > .93 and max(e) < 1.07, [round(d, 2), round(min(e), 3), round(max(e), 3)])
+        await OV('window.__a=MUS.ambSon,0'); await cp.click('[data-amb="barra"]'); await ov.wait_for_function('MUS.ambId==="barra"', timeout=10000); await W(2500)
+        await OV("window.__b=MUS.ambSon;window.__h=[];window.__iv=setInterval(()=>__h.push(__b.g.gain.value),20);0")
+        await cp.click('[data-amb="neutro2"]'); await ov.wait_for_function('MUS.ambId==="neutro2"', timeout=10000); await W(6600)
+        h = await OV('clearInterval(__iv),__h')
+        ok('Cruce', 'Cambiar a mitad de un cruce sigue desde donde iba, sin saltos', max(abs(x - y) for x, y in zip(h, h[1:])) < .08 and h[-1] < .01 and await OV('__a.g.gain.value') < .01, round(max(abs(x - y) for x, y in zip(h, h[1:])), 3))
         await ov.reload(); await ov.wait_for_function('typeof MUS!=="undefined" && MUS.ambId==="neutro2"', timeout=20000)
         ok('Recarga', 'Al recargar OBS el ambiente encendido vuelve solo', abs(await OV('MUS.ambG.gain.value') - .4) < .02)
         await cp.click('[data-amb="neutro2"]'); await ov.wait_for_function('MUS.ambId===""', timeout=8000)
         ok('Apagar', 'Otro toque lo apaga', await cp.locator('#fxk [data-amb].on').count() == 0)
-        await cp.click('[data-amb="neutro1"]'); await cp.click('[data-amb="neutro2"]'); await cp.click('[data-amb="neutro1"]'); await W(3500)
+        await cp.click('[data-amb="neutro1"]'); await cp.click('[data-amb="neutro2"]'); await cp.click('[data-amb="neutro1"]'); await W(8000)
         ok('Apagar', 'Toques rápidos: queda el último', await OV('MUS.ambId') == 'neutro1' and await cp.evaluate('__S().amb.id') == 'neutro1')
 
         # --- tandas: Comienzo y Final no lo tocan; Entretiempo lo desvanece sobre su música
