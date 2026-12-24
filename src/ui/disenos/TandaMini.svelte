@@ -17,7 +17,7 @@
     if (!enc || p.idx < 0) return en[0][0];
     return (en.find(([, i]) => i > p.idx) ?? null)?.[0] ?? null;
   });
-  const dur = (b: BloqueTanda) => (b.dur ? ' · ' + TND_fmt(+b.dur) : '');
+  const dur = (b: BloqueTanda) => ' · ' + TND_fmt(TND_secs(b));   // (la duración real: la cuenta regresiva, la cortina y los videos fijan la suya)
 </script>
 
 <div class="dz-tanda">

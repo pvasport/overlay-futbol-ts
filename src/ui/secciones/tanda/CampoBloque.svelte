@@ -14,7 +14,8 @@
 {:else if tipo === 'text'}
   <div class="tdf"><label>{etiqueta}</label><input type="text" data-tdp={p} value={v ?? ''}><AvisoLlaves texto={v} /></div>
 {:else if tipo === 'num'}
-  <div class="tdf"><label>{etiqueta}</label><input type="number" min="3" max="60" data-tdp={p} value={v ?? ''}></div>
+  {@const [mn, mx] = (f[3] as [number, number] | undefined) ?? [3, 60]}
+  <div class="tdf"><label>{etiqueta}</label><input type="number" min={mn} max={mx} data-tdp={p} value={v ?? ''}></div>
 {:else if tipo === 'area'}
   <div class="tdf"><label>{etiqueta}</label><textarea data-tdp={p} value={v ?? ''}></textarea><AvisoLlaves texto={v} /></div>
 {:else if tipo === 'color'}

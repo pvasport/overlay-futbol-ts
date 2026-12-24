@@ -18,9 +18,17 @@ interface DefBloque {
   fit?: [string, number, number?][];          // textos que se achican solos: [selector, ancho máx., alto máx.]
   firma?: (b: BloqueTanda, S: Estado, m: DatosEquipoTanda[], L?: Logos | null) => string;   // datos del marcador que usa (redibuja si cambian)
   segs?: (b: BloqueTanda) => number;          // duración en segundos (si no: la duración elegida)
+  durPropia?: string;                         // la duración la fijan sus propios campos: el campo Duración no se edita (se muestra con este aviso)
   req?: Opcional;                             // solo corre si el partido activo lo lleva (formación, holograma, campeonato)
   html: (b: BloqueTanda, ...c: CtxBloque) => string;
 }
+/** Cuenta regresiva al inicio: minutos (0 a 120; sin dato, 5) y segundos (0 a 59); al menos 1 segundo. */
+function TND_segsCuenta(b: BloqueTanda): number {
+  const n = (v: unknown, def: number, max: number) => { const x = Math.round(+(v as number)); return v === '' || v == null || !Number.isFinite(x) ? def : Math.min(max, Math.max(0, x)); };
+  return Math.max(1, n(b.mins, 5, 120) * 60 + n(b.sg, 0, 59));
+}
+/** Segundos → "mm:ss". */
+const TND_mmss = (s: number): string => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 const TND_sigM = (b: BloqueTanda, S: Estado, m: DatosEquipoTanda[]): string => JSON.stringify(m);
 const TND_segVideo = (b: BloqueTanda): number => TND_CLIPS[b.clip] || TND_CLIPS[TND_def(b.type).base.clip] || 5;
 const TND_htmlVideo = (b: BloqueTanda, e: CtxBloque[0]): string => { const u = TND_clipSrc(b); if (!u) return `<div class="novid">📚 Elige un video de Recursos para este bloque</div>`; return `<video class="clipv" muted playsinline preload="auto" data-src="${e(u)}" src="${e(urlSegura(TND_src(u)))}"></video>`; };
@@ -96,14 +104,15 @@ const TND_TYPES = {
     }
   },
   count: {
-    name: 'Cuenta regresiva al inicio', sync: 'Dura exactamente los minutos indicados.', f: [['title', 'Título', 'text'], ['mins', 'Minutos', 'num'], ['sub', 'Texto inferior', 'text']],
+    name: 'Cuenta regresiva al inicio', sync: 'Dura exactamente el tiempo indicado (minutos y segundos).', f: [['title', 'Título', 'text'], ['mins', 'Minutos', 'num', [0, 120]], ['sg', 'Segundos', 'num', [0, 59]], ['sub', 'Texto inferior', 'text']],
     ic: '⏳',
-    base: { dur: 300, mins: 5, title: 'EL PARTIDO COMIENZA EN', sub: 'FINAL REGIONAL DE SELECCIONES · SUB 17' },
+    durPropia: 'Se define con Minutos y Segundos',
+    base: { dur: 300, mins: 5, sg: 0, title: 'EL PARTIDO COMIENZA EN', sub: 'FINAL REGIONAL DE SELECCIONES · SUB 17' },
     sinFranja: true,
     fit: [['.ttl2', 1700], ['.vsm .tmc span', 640], ['.sub', 1700]],
     firma: TND_sigM,
-    segs: b => Math.max(1, Math.round(+b.mins || 5)) * 60,
-    html: (b, e, img, _br, m) => `<div class="ttl2">${e(b.title)}</div><div class="clk">${String(Math.max(1, +b.mins || 5)).padStart(2, '0')}:00</div>
+    segs: TND_segsCuenta,
+    html: (b, e, img, _br, m) => `<div class="ttl2">${e(b.title)}</div><div class="clk">${TND_mmss(TND_segsCuenta(b))}</div>
       <div class="vsm"><div class="tmc">${img(m[0].logo)}<span>${e(m[0].name)}</span></div><i>VS</i><div class="tmc">${img(m[1].logo)}<span>${e(m[1].name)}</span></div></div><div class="sub">${e(b.sub)}</div>`
   },
   kickoff: {
@@ -164,6 +173,7 @@ const TND_TYPES = {
     sinFranja: true,
     fit: [['.ttl', 1800]],
     firma: (b, S, m) => m[0].logo + '|' + m[1].logo,
+    durPropia: 'Se define con Segundos de cuenta regresiva',
     segs: b => Math.max(1, Math.round(+b.secs || 10)),
     html: (b, e, img, _br, m) => `${img(m[0].logo, 'lg l1')}${img(m[1].logo, 'lg l2')}
       <div class="ring"><svg viewBox="0 0 420 420"><circle cx="210" cy="210" r="190" fill="rgba(4,22,10,.85)" stroke="rgba(255,255,255,.15)" stroke-width="20"/><circle class="arc" cx="210" cy="210" r="190" fill="none" stroke="var(--acc)" stroke-width="20" stroke-linecap="round" stroke-dasharray="1193.8" stroke-dashoffset="0"/></svg><div class="n">${Math.max(1, +b.secs || 10)}</div></div>

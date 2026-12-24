@@ -69,8 +69,9 @@ async def main():
         await cp.evaluate("""()=>{}""")
         await cp.click('#tdk [data-tds="ed"]')
         for i in range(9):
-            await cp.select_option('#tdSel',str(i)); await cp.fill('#tdDur','2')
-            if i==8: await cp.fill('#tdFields [data-tdp="secs"]','3')
+            await cp.select_option('#tdSel',str(i))
+            if i==8: ok('Cortina de salida: la duración la fija su campo (no se edita aparte)', await cp.is_disabled('#tdDur')); await cp.fill('#tdFields [data-tdp="secs"]','3')
+            else: await cp.fill('#tdDur','2')
         await cp.wait_for_timeout(800); await cp.click('#tdk [data-tds="ctl"]')
         await cp.locator('#tdList .bl').nth(4).locator('input').uncheck(); await cp.wait_for_timeout(500)
         await cp.click('#tdPw'); await cp.wait_for_timeout(1500)   # apagar

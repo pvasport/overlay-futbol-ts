@@ -426,3 +426,4 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
   - Variables globales {llave} en todos los textos del estado (lower incluido).
   - Jugador 3D: texturas que el navegador no lee (createImageBitmap en OBS) se recuperan como imagen común.
   - Prueba nueva: pruebas/test_carga.py.
+- 20261223-09: cuenta regresiva con minutos y segundos (campo sg, 0 a 59; minutos 0 a 120; TND_segsCuenta / TND_mmss). Bloques cuya duración fijan sus campos (durPropia: cuenta regresiva y cortina de salida; y los videos): el campo Duración se muestra bloqueado con el tiempo real. Miniatura Consola y resúmenes con TND_secs. Campos numéricos con su mínimo y máximo. Prueba nueva: pruebas/test_cuenta.py.

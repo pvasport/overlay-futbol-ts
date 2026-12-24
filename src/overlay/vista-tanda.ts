@@ -117,7 +117,7 @@ function tandaUpdate() {
   if (b && b.type === 'champ' && e && e.classList.contains('on')) tChampShow(b);   // por si cambia el marcador o los penales
   if (b && b.type === 'count' && e) {   // cuenta regresiva al inicio (minutos:segundos)
     const left = Math.max(0, TND_secs(b) - Math.floor((now - tStart) / 1000)), C = e.querySelector<ElementoUI>('.clk');
-    const v = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+    const v = TND_mmss(left);
     if (C && C.textContent !== v) C.textContent = v;
   }
   if (b && b.type === 'close' && e) {   // cuenta regresiva según la hora (igual en todos los equipos)

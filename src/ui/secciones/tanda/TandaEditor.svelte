@@ -11,6 +11,8 @@
   $effect(() => { if (Tt && td.ed >= Tt.blocks!.length) td.ed = Math.max(0, Tt.blocks!.length - 1); });
   const b = $derived(Tt ? Tt.blocks![Math.min(td.ed, Tt.blocks!.length - 1)] ?? null : null);
   const esVideo = $derived(!!b && TND_VTYPES.includes(b.type));
+  /** La duración la fijan el video o los campos del bloque (cuenta regresiva, cortina de salida): se muestra, no se edita. */
+  const durFija = $derived(!b ? '' : esVideo ? 'Dura lo que dura el video' : TND_def(b.type).durPropia || '');
   const ayuda = $derived.by(() => {   // texto de ayuda del bloque (en créditos: cuánto dura según la velocidad elegida)
     if (!b) return '';
     let t = TND_def(b.type).sync ? '🔗 ' + TND_def(b.type).sync : '';
@@ -43,7 +45,12 @@
   function escribir(ev: Event): void {
     const el = ev.target as HTMLInputElement, p = el.dataset.tdp; if (!p) return;
     const x = real(); if (!x) return;
-    ponerRutaTanda(x, p, el.type === 'number' ? +el.value : el.value); publicar();
+    let v: string | number = el.value;
+    if (el.type === 'number') {   // dentro de su mínimo y máximo (vacío o a medio escribir: se espera)
+      if (el.value === '' || !Number.isFinite(+el.value)) return;
+      v = Math.min(+(el.max || Infinity), Math.max(+(el.min || -Infinity), Math.round(+el.value)));
+    }
+    ponerRutaTanda(x, p, v); publicar();
   }
   function clic(ev: MouseEvent): void {
     const t = ev.target as HTMLElement, c = panel(), x = real(); if (!c || !x) return;
@@ -57,7 +64,7 @@
 
 <div class="tdf"><label>Bloque a editar</label><select id="tdSel" value={String(td.ed)} onchange={e => (td.ed = +e.currentTarget.value)}>{#if Tt}{#each Tt.blocks! as x, i (x.id)}<option value={String(i)}>{i + 1} · {nombre(x)}</option>{/each}{/if}</select></div>
 <div class="row"><button id="tdView" onclick={() => mostrar(td.ed)}>{S && Tt && S.tanda?.on && !TND_plan(Tt, S, Date.now()).ended && (S.tanda.prof || 'ent') === perfil() ? '👁 Poner al aire' : '👁 Revisar en Pre-visualización'}</button><button id="tdDup" onclick={duplicar}>⧉ Duplicar</button><BotonConfirmar id="tdDel" class="warn" accion={() => eliminar(td.ed)}>🗑 Eliminar</BotonConfirmar><button id="tdSaveTpl" onclick={guardarPlantilla}>💾 Guardar como plantilla</button><select id="tdCopyTo" title="Copiar este bloque a otro perfil" onchange={e => copiarA(e.currentTarget.value, e.currentTarget)}><option value="">📋 Copiar a otro perfil…</option>{#each TND_PROFS.filter(([k]) => k !== perfil()) as [k, n, ic] (k)}<option value={k}>{ic} {n}</option>{/each}</select></div>
-<div class="tdcols"><div class="tdf"><label>Nombre en la lista</label><input type="text" id="tdLabel" value={b?.label ?? ''} placeholder={b ? TND_def(b.type).name : ''} oninput={e => { const x = real(); if (x) { x.label = e.currentTarget.value; publicar(); } }}></div><div class="tdf"><label>Duración en modo automático (seg)</label><input type="number" id="tdDur" min="2" max="120" value={b ? String(esVideo ? TND_secs(b) : b.dur) : ''} disabled={esVideo} title={esVideo ? 'Dura lo que dura el video' : ''} oninput={e => { const x = real(); if (x) { x.dur = Math.max(2, +e.currentTarget.value || 8); publicar(); } }} onchange={duracionFija}></div></div>
+<div class="tdcols"><div class="tdf"><label>Nombre en la lista</label><input type="text" id="tdLabel" value={b?.label ?? ''} placeholder={b ? TND_def(b.type).name : ''} oninput={e => { const x = real(); if (x) { x.label = e.currentTarget.value; publicar(); } }}></div><div class="tdf"><label>Duración en modo automático (seg)</label><input type="number" id="tdDur" min="2" max="120" value={b ? String(durFija ? TND_secs(b) : b.dur) : ''} disabled={!!durFija} title={durFija} oninput={e => { const x = real(); if (x) { x.dur = Math.max(2, +e.currentTarget.value || 8); publicar(); } }} onchange={duracionFija}>{#if durFija}<small id="tdDurFija" class="hint" style="margin:0">{durFija}: {TND_fmt(TND_secs(b!))}</small>{/if}</div></div>
 <div id="tdSync" class="hint">{ayuda}</div>
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div id="tdFields" oninput={escribir} onclick={clic}>

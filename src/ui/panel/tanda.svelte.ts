@@ -86,7 +86,7 @@ export function resumen(b: BloqueTanda, S: Estado | null): string {
     kickoff: b => j(b.title, b.sub),
     xi: b => j(tn(b.team === '2' ? 2 : 1), b.title),
     refs: b => j('Árbitro: ' + (b.ref || '—'), b.a1 && 'Asist.: ' + b.a1, b.a2),
-    count: b => j(`${Math.max(1, +b.mins || 5)} min`, b.title),
+    count: b => j(TND_mmss(TND_secs(b)), b.title),
     fulltime: b => j(b.title, F && F.txt),
     res: b => j(b.head, F && F.txt),
     mvp: b => j((b.num ? '#' + b.num + ' ' : '') + (b.player || ''), tn(b.team === '2' ? 2 : 1)),
@@ -102,7 +102,7 @@ export function resumen(b: BloqueTanda, S: Estado | null): string {
     vArfa: b => j('Versión: ' + textoOpcion(b, 'clip'), 'pantalla completa, sin sonido'),
     vPva: b => j('Versión: ' + textoOpcion(b, 'clip'), 'pantalla completa, sin sonido'),
     vUser: () => '',   // (hoy sin resumen)
-    close: b => j(b.title, `cuenta ${Math.max(1, Math.round(+b.secs || 10))} s`),
+    close: b => j(b.title, `cuenta ${TND_secs(b)} s`),
   };
   return R[b.type as TipoTanda]?.(b) ?? '';
 }
