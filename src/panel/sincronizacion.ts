@@ -20,7 +20,8 @@ function paintSync() {
   const e = document.getElementById('syncSt'); if (!e) return;
   const n = pendingKeys().length;
   const [txt, cls] = !n ? (online || !cargaLista ? ['✓ Guardado', 'sy'] : ['⚠ Sin conexión', 'sy off']) : online ? ['⏳ Guardando…', 'sy wait'] : ['⚠ Sin conexión · cambios guardados en este equipo, se enviarán al reconectar', 'sy off'];
-  if (e.textContent !== txt) e.textContent = txt; if (e.className !== cls) e.className = cls;
+  if (e.textContent !== txt) e.innerHTML = '<i>' + txt.replace(' ', ' </i>');   // el ícono aparte: en teléfono/iPad es un punto de color
+  if (e.className !== cls) e.className = cls;
 }
 // al abrir, se muestra al tiro lo último guardado en este equipo (después llega lo del servidor)
 let tdSeen = false, eqSeen = false, torSeen = false, logosVistos = false;   // logosVistos: ya llegaron los logos (o el servidor no tenía)
@@ -44,14 +45,14 @@ function borrarLogosEquiposAntiguos(items: LogoBib[]) {
   commitLogosEq(true);   // se publica la biblioteca nueva (vacía) para todos
   if (items.length) toast('Logos de equipos vaciados en Recursos: sube de nuevo los logos de los equipos', true);
 }
-/** Pasa los logos del formato antiguo a las bibliotecas (si hace falta) y lo envía todo. */
+/** Revisa imágenes de la tanda y deja cada club con su nombre y logo fijos (con Mis equipos ya recibidos: si no,
+ *  un equipo suyo parecería borrado). */
 function revisarLogos() {
   if (!ready) return;
   tdRevisarImagenes();
-  const migro = migrarLogos(S, L), fijo = eqSeen && fijarEquipos(S, L);   // (con Mis equipos ya recibidos: si no, un equipo suyo parecería borrado)
-  if (!migro && !fijo) return;
-  lockSync();   // es una conversión de formato, no un cambio de configuración
-  commit(); if (migro) { commitLogos(); commitLogosEq(); commitLogosTor(); }
+  if (!(eqSeen && fijarEquipos(S, L))) return;
+  lockSync();   // es una corrección de datos, no un cambio de configuración
+  commit();
 }
 const conn = ESPERA ? null : connectRoom(room!, {
   onAjeno: (sub, dev, at, guardado) => PVA_UI.cambioAjeno(sub, dev, at, guardado),

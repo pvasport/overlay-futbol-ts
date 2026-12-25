@@ -114,19 +114,6 @@ async def main():
         ok('Un respaldo nuevo sí trae su biblioteca de equipos', await cv.evaluate('__L().eq.length') == 1 and await cv.evaluate('makeBackup().logosEqV') == 2)
         await cv.close(); await ov2.close()
 
-        # ---- migración del formato antiguo (copia local de una sala con logos subidos) ----
-        viejo = {'app': 'overlay-futbol', 'version': '20261201-01', 'savedAt': 1, 'room': 'lgmig', 'rosters': {}, 'tanda': None,
-                 'state': {'team1': {'name': 'SAN LUIS', 'logo': 'team1'}, 'team2': {'name': 'AFLP', 'logo': 'team2'}, 'introSub': 'COPA REGIONAL'},
-                 'logos': {'team1': PNG, 'team2': 'logos/aflp.png', 'league': PNG + '#t', 'lib': [{'id': 'v1', 'n': 'Auspiciador', 'src': PNG + '#x'}]}}
-        C = await br.new_context(viewport={'width': 1500, 'height': 1100}); await setup(C)
-        await C.add_init_script(f"try{{localStorage.setItem('pva2_bk_lgmig', {json.dumps(json.dumps(viejo))})}}catch(e){{}}")
-        cm = await C.new_page(); cm.on('pageerror', lambda e: ERRS.append('CM ' + str(e)))
-        await cm.goto(U + '/control.html?sala=lgmig&nolock&debug'); await cm.wait_for_timeout(3500)
-        m = await cm.evaluate("(()=>{const L=__L(),S=__S();return {eq:L.eq.map(x=>[x.n,x.src.length]),tor:L.tor.map(x=>x.n),t1:S.team1.logoId||'',t2:S.team2.logoId||'',lg:S.leagueLogoId||'',viejos:['team1','team2','league'].filter(k=>k in L),lib:(L.lib||[]).length}})()")
-        ok('Migración: el logo subido del equipo pasa a Mis equipos con su nombre, y el equipo queda ligado a él', m['eq'] == [['SAN LUIS', len(PNG)]] and m['t1'].startswith('eq') and m['t2'] == '', m)
-        ok('Migración: el logo del torneo pasa a la biblioteca de asociaciones', m['tor'] == ['COPA REGIONAL'] and m['lg'].startswith('tor') and not m['viejos'], m)
-        await C.close()
-
         pe = [e for e in ERRS if not e.startswith('DELIVER')]
         ok('Sin errores en la página', not pe, pe[:3])
         await br.close()

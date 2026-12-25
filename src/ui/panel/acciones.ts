@@ -74,24 +74,19 @@ export function sacarTodo(): void {
 const musicaDe = (S: Estado): Musica => S.music || (S.music = MUS_DEF());
 /** ¿Está sonando la música de fondo? */
 /** Reproducir / detener el tema elegido. */
-export function musicaReproducirDetener(): void {
+export function musicaReproducirDetener(id?: IdTema | Event): void {
+  const t = typeof id === 'string' ? id : '';   // con tema: lo pone (si ya suena ese, lo detiene); sin tema: el elegido
   cambiar((S, c) => {
     const m = musicaDe(S); m.byTanda = 0;
-    if (m.on && !musPos(m, c.ahora()).ended) { m.on = false; return; }
+    if (m.on && (!t || m.track === t) && !musPos(m, c.ahora()).ended) { m.on = false; return; }
+    if (t) m.track = t;
     m.on = true; m.seq = (m.seq || 0) + 1; m.at = c.ahora(); m.pos = 0; c.ordenMusica(m.seq);
   });
   const c = panel(); if (c && musicaDe(c.S).on) c.avisarSiFaltaEnOBS(musicaDe(c.S).track);
 }
 /** Himno del Campeonato Nacional: suena una vez desde el comienzo (otro toque lo detiene). Mientras suena, el ambiente
  *  baja a AMB_HIMNO y al terminar vuelve a su volumen (lo hace el overlay). */
-export function himno(): void {
-  cambiar((S, c) => {
-    const m = musicaDe(S); m.byTanda = 0;
-    if (m.on && m.track === MUS_HIMNO && !musPos(m, c.ahora()).ended) { m.on = false; return; }
-    m.track = MUS_HIMNO; m.on = true; m.seq = (m.seq || 0) + 1; m.at = c.ahora(); m.pos = 0; c.ordenMusica(m.seq);
-  });
-  const c = panel(); if (c && musicaDe(c.S).on) c.avisarSiFaltaEnOBS(MUS_HIMNO);
-}
+export const himno = (): void => musicaReproducirDetener(MUS_HIMNO);
 /** "Bajar para hablar" (la música al 25 %). */
 export function musicaHablar(): void { cambiar(S => { const m = musicaDe(S); m.duck = !m.duck; }); }
 

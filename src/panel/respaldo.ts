@@ -66,7 +66,6 @@ function applyBackup(data: RespaldoPanel, mergeLib?: boolean) {
   L = Object.assign({}, DEFAULT_LOGOS, data.logos || {});
   // respaldos antiguos: se conservan las bibliotecas actuales (y los logos de equipos de antes de la separación no se usan)
   L.eq = (data.logosEqV === VERSION_LOGOS_EQ && data.logosEquipos) || eq0 || []; L.tor = data.logosTorneos || tor0 || [];
-  migrarLogos(S, L);
   LIB = mergeLib ? Object.assign({}, LIB, data.rosters || {}) : Object.assign({}, data.rosters || {}, LIB);
   if (data.tanda) tdCargar(JSON.parse(JSON.stringify(data.tanda)));   // (una sola tanda: respaldo de una versión anterior → la del DEFAULT)
   if (conn) { conn.publishState(S); conn.publishLogos(L); conn.publishLogosEq(L.eq || []); conn.publishLogosTor(L.tor || []); conn.publishRosters(LIB); if (TS) conn.publishTanda(TS); }

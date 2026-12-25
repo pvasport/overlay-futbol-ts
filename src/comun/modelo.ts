@@ -212,13 +212,12 @@ function buscarLogoPorNombre(lib: LogoBib[], nombre: unknown): LogoBib | null {
   const k = normNombre(nombre); if (!k) return null;
   return lib.find(x => normNombre(x.n) === k || (x.alias || []).some(a => normNombre(a) === k)) || null;
 }
-type ModoLogo = 'elegido' | 'nombre' | 'antiguo' | 'omision';
-/** Logo del equipo y de dónde sale: elegido en la biblioteca, por su nombre, formato antiguo o el de omisión. */
+type ModoLogo = 'elegido' | 'nombre' | 'omision';
+/** Logo del equipo y de dónde sale: elegido en la biblioteca, por su nombre o el de omisión. */
 function logoDeEquipo(S: Partial<Estado> | null | undefined, L: Logos | null | undefined, n: Lado): { logo: LogoBib; modo: ModoLogo } {
   const t = S && S[('team' + n) as ClaveEquipo], lib = candidatosEquipo(L);
   if (t && t.logoId) { const x = lib.find(y => y.id === t.logoId); if (x) return { logo: x, modo: 'elegido' }; }
   const porNombre = t ? buscarLogoPorNombre(lib, t.name) : null; if (porNombre) return { logo: porNombre, modo: 'nombre' };
-  const viejo = L && L[logoKey(S, n)]; if (typeof viejo === 'string' && viejo) return { logo: { id: '', n: '', src: viejo }, modo: 'antiguo' };
   return { logo: LOGOS_INCLUIDOS[n === 1 ? 0 : 1], modo: 'omision' };
 }
 function teamLogo(S: Partial<Estado> | null | undefined, L: Logos, n: Lado): Url { return srcLogo(logoDeEquipo(S, L, n).logo); }
@@ -232,43 +231,10 @@ function srcLogo(x: LogoBib): Url {
 function logoDelTorneo(S: Partial<Estado> | null | undefined, L: Logos | null | undefined): { logo: LogoBib; modo: ModoLogo } {
   const id = S && S.leagueLogoId;
   if (id) { const x = bibTorneos(L).find(y => y.id === id); if (x) return { logo: x, modo: 'elegido' }; }
-  const viejo = L && L.league; if (typeof viejo === 'string' && viejo) return { logo: { id: '', n: '', src: viejo }, modo: 'antiguo' };
   return { logo: LOGOS_INCLUIDOS[2], modo: 'omision' };
 }
 function leagueLogo(S: Partial<Estado> | null | undefined, L: Logos | null | undefined): Url { return srcLogo(logoDelTorneo(S, L).logo); }
 const idLogoNuevo = (p: 'eq' | 'tor'): string => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-/** Pasa los logos del formato antiguo a las bibliotecas (una sola vez). Devuelve true si cambió algo. */
-function migrarLogos(S: Estado, L: Logos): boolean {
-  let cambio = false;
-  if (!Array.isArray(L.eq)) L.eq = []; if (!Array.isArray(L.tor)) L.tor = [];
-  const incluido = (src: unknown) => LOGOS_INCLUIDOS.find(p => p.src === src);
-  if (typeof L.team1 === 'string' || typeof L.team2 === 'string') {
-    for (const n of [1, 2] as Lado[]) {
-      const t = S[('team' + n) as ClaveEquipo], src = L[logoKey(S, n)];
-      if (t.logoId || typeof src !== 'string' || !src) continue;
-      let destino = incluido(src) || L.eq.find(x => x.src === src);
-      if (!destino) { destino = { id: idLogoNuevo('eq'), n: t.name || (n === 1 ? 'Equipo local' : 'Equipo visita'), src }; L.eq.push(destino); }
-      const auto = buscarLogoPorNombre(candidatosEquipo(L), t.name);
-      if (!auto || auto.id !== destino.id) t.logoId = destino.id;   // si el nombre ya lo encuentra, queda automático
-      cambio = true;
-    }
-  }
-  if (typeof L.league === 'string' && L.league) {
-    let destino = incluido(L.league) || L.tor.find(x => x.src === L.league);
-    if (!destino) { destino = { id: idLogoNuevo('tor'), n: S.introSub || 'Torneo', src: L.league }; L.tor.push(destino); }
-    if (!S.leagueLogoId && destino.id !== LOGOS_INCLUIDOS[2].id) S.leagueLogoId = destino.id;
-    cambio = true;
-  }
-  for (const k of ['team1', 'team2', 'league'] as const) if (k in L) { delete L[k]; cambio = true; }
-  // logos de la biblioteca antigua: los que ya quedaron clasificados salen; el resto espera que los clasifiques
-  if (Array.isArray(L.lib) && L.lib.length) {
-    const ya = new Set(L.eq.concat(L.tor).map(x => x.src).concat(LOGOS_INCLUIDOS.map(x => x.src)));
-    const quedan = L.lib.filter(x => !ya.has(x.src));
-    if (quedan.length !== L.lib.length) { L.lib = quedan; cambio = true; }
-  }
-  return cambio;
-}
-
 /** Estado completo: rellena lo que falte con los valores por omisión (datos antiguos o parciales). */
 function withDefaults(s?: Partial<Estado> | null): Estado {
   const o = deepMerge(structuredClone(DEFAULT_STATE), s || {});

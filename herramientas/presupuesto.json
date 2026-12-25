@@ -1,7 +1,7 @@
 {
   "nota": "Peso máximo (bytes comprimidos con gzip) de lo que descarga cada página: JS + CSS propios. Si un cambio lo supera, la compilación falla: optimizar o, si se justifica, subir el límite aquí a conciencia (ver README, 'Agregar una función').",
   "panel": {
-    "max": 168960,
+    "max": 171008,
     "archivos": [
       "js/mqtt.min.js",
       "js/panel.js",
@@ -18,5 +18,5 @@
       "css/tanda.css"
     ]
   },
-  "nota_panel": "2026-12-09: el panel pasó de 137 a 145 KB (autorizado por el usuario) al agregar una tanda por partido; antes se activó el minificado completo (compress), que ahorró 2,3 KB en el panel y 3,9 KB en el overlay. 2026-12-19: de 150 a 158 KB (autorizado por el usuario) al agregar la pestaña Comentarista (dos canchas, banca, cambios y tarjetas por jugador)."
+  "nota_panel": "2026-12-09: el panel pasó de 137 a 145 KB (autorizado por el usuario) al agregar una tanda por partido; antes se activó el minificado completo (compress), que ahorró 2,3 KB en el panel y 3,9 KB en el overlay. 2026-12-19: de 150 a 158 KB (autorizado por el usuario) al agregar la pestaña Comentarista (dos canchas, banca, cambios y tarjetas por jugador). 2026-12-25: de 165 a 167 KB (autorizado por el usuario) con la versión para teléfono y iPad (cabecera B4a, pestañas G4, tanda K3 y música deslizable); además se quitó la migración del formato de logos anterior a diciembre (también autorizado)."
 }
