@@ -9,6 +9,7 @@
   import TeclasAire from './TeclasAire.svelte';
   import TandaMini from './TandaMini.svelte';
   import MusicaMini from './MusicaMini.svelte';
+  import SelectorAgregado from './SelectorAgregado.svelte';
   import { relojTexto } from './vivo.svelte';
   const S = $derived(estado());
   const reloj = $derived(relojTexto());
@@ -61,6 +62,7 @@
         <BotonConfirmar class="dz-sec" data-dz="relojcero" accion={relojReiniciar}>⟲ Reiniciar</BotonConfirmar>
       </div>
       <div class="dz-seg dz-per-c">{#each S ? periodosDe(S) : [] as [k, txt] (k)}<button class:on={S?.period === k} data-per-c={k} aria-pressed={S?.period === k} onclick={() => fijarPeriodo(k)}>{txt}</button>{/each}</div>
+      <SelectorAgregado />
     </div>
     <div class="dz-lado">
       <div class="dz-panel"><div class="dz-tit">Tanda</div><TandaMini /></div>

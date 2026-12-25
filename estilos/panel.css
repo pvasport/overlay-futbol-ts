@@ -607,3 +607,21 @@ body.locked [data-panel="pre"] section { opacity:.5; pointer-events:none; user-s
 .mezv { font-size:12px; display:flex; flex-direction:column; align-items:center; font-variant-numeric:tabular-nums; } .mezv span { color:#8a929e; }
 .mezb { font-size:11px; color:var(--yel); text-align:center; line-height:1.25; }
 @media (max-width: 560px) { #fxk .ambfila { flex-direction:column; } .mez { width:100%; } }
+/* Cabecera: en el computador todo en una fila; en teléfono y iPad tres líneas compactas, sin bordes y con "|" */
+.cab-f, .cab-der { display:contents; } .cab-sep, .cab-srv, .lk-c, .tm-t { display:none; }
+@media (max-width:1024px), (pointer:coarse) and (max-width:1366px) {
+  header { flex-direction:column; align-items:stretch; gap:3px; padding:8px 12px; }
+  header h1 { flex:none; font-size:15px; }
+  .cab-f { display:flex; align-items:center; gap:6px; min-height:24px; font-size:12px; }
+  .cab-der { display:flex; align-items:center; gap:6px; margin-left:auto; }
+  .cab-sep { display:inline; font-style:normal; color:var(--muted); opacity:.55; }
+  .lk-l, .obs-pts, .tm-i, #status { display:none; } .lk-c, .tm-t { display:inline; }
+  #syncSt.sy, #obsSt.obs, #temaBtn.temab, #lockBtn.lockb { margin:0; padding:2px 0; border:0; border-radius:0; background:transparent; font-size:12px; font-weight:700; }
+  #temaBtn.temab { letter-spacing:.06em; color:var(--txt); }
+  #lockBtn.lockb { color:var(--muted); } body.locked #lockBtn.lockb { color:var(--yel); }
+  #obsSt.obs { color:var(--muted); } #obsSt.obs.ok { color:#3ccf72; } #obsSt.obs.w { color:var(--yel); } #obsSt.obs.e { color:#ff7a6b; }
+  :root header button.cab-srv { display:flex; gap:5px; margin-left:auto; padding:2px 0; border:0; background:transparent; cursor:pointer; }
+  .cab-srv b { display:inline-grid; place-items:center; width:19px; height:19px; border-radius:50%; font-size:10px; font-weight:800; color:#fff; background:#d0392b; }
+  .cab-srv b.ok { background:#1e9e50; }
+  :root[data-tema="dia"] #obsSt.obs.ok { color:#14632f; } :root[data-tema="dia"] #obsSt.obs.e { color:#b3261e; } :root[data-tema="dia"] body.locked #lockBtn.lockb { color:#8a6500; border:0; background:transparent; }
+}

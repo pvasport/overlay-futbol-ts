@@ -34,8 +34,8 @@ function lockAsk() {
 function lockPaint() {
   const on = lockOn();
   document.body.classList.toggle('locked', on);
-  const b = $('lockBtn'), t = on ? '🔒 Partido en curso' : '🔓 Pre-Live editable';
-  if (b && b.textContent !== t) b.textContent = t;
+  const b = $('lockBtn'), k = on ? '1' : '0';   // texto largo (computador) y corto "Partido" (teléfono/iPad): lo elige el CSS
+  if (b && b.dataset.on !== k) { b.dataset.on = k; b.innerHTML = (on ? '🔒<span class="lk-l"> Partido en curso' : '🔓<span class="lk-l"> Pre-Live editable') + '</span><span class="lk-c"> Partido</span>'; }
 }
 $('lockBtn').onclick = lockAsk;
 $('lockOpen').onclick = lockAsk;

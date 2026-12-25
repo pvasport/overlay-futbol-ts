@@ -145,3 +145,21 @@ main.dz-modo-tactil .uibar button { display:none; }
 :root[data-tema="dia"] .dz-seg button.warn { background:var(--dz-rojo); color:#fff; }
 /* Táctil: "Desliza para lanzar la tanda" siempre a mano, justo sobre la barra inferior */
 main.dz-modo-tactil .dz-desliza { position:sticky; bottom:calc(78px + env(safe-area-inset-bottom)); z-index:45; box-shadow:0 -6px 16px rgba(0,0,0,.25); }
+/* Consola · tiempo agregado: un número a la vez, se desliza y se confirma al detenerse */
+.dz-agr-fila { display:grid; grid-template-columns:52px minmax(0,1fr) 52px; gap:8px; align-items:stretch; }
+.dz-agr-f { min-height:64px; font-size:30px; font-weight:800; padding:0; background:var(--dz-key); border:2px solid var(--dz-keyb); color:var(--txt); }
+.dz-agr-f:disabled { opacity:.35; }
+.dz-agr-caja { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scrollbar-width:none; border-radius:12px; border:2px solid var(--dz-keyb); background:var(--dz-key); touch-action:pan-x; }
+.dz-agr-caja::-webkit-scrollbar { display:none; }
+.dz-agr-caja span { flex:0 0 100%; scroll-snap-align:center; scroll-snap-stop:always; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:64px; font-size:30px; font-weight:800; font-variant-numeric:tabular-nums; color:var(--muted); }
+.dz-agr-caja span.on { color:var(--acct); }
+.dz-agr-caja small { font-size:11px; font-weight:600; color:var(--muted); letter-spacing:.04em; }
+/* Consola en teléfono y iPad: reloj en una fila fija y solo 1T · 2T · Final */
+@media (max-width:1024px), (pointer:coarse) and (max-width:1366px) {
+  .dz-consola .dz-abajo { display:grid; grid-template-columns:minmax(0,1.6fr) repeat(3, minmax(0,1fr)); flex-wrap:nowrap; }
+  .dz-consola .dz-abajo > * { min-width:0; padding-left:4px; padding-right:4px; }
+  .dz-consola .dz-abajo .dz-reloj-b { font-size:17px; }
+  .dz-consola .dz-abajo .dz-sec { font-size:13px; }
+  .dz-per-c { grid-template-columns:repeat(3, minmax(0,1fr)) !important; }
+  .dz-per-c button:not([data-per-c="1T"]):not([data-per-c="2T"]):not([data-per-c="FINAL"]) { display:none; }
+}

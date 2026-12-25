@@ -10,7 +10,9 @@ const ms = (v: number) => v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + 
 const punto = (v: number) => v < 500 ? '🟢' : v < 1500 ? '🟡' : '🔴';
 
 export interface VistaConexion {
-  boton: { txt: string; cls: string; title: string };
+  boton: { txt: string; pts: string; cls: string; title: string };
+  /** Un círculo por servidor MQTT: F = público, P = privado. */
+  circ: { l: 'F' | 'P'; ok: boolean; t: string }[];
   servidores: string; obs: string; ack: string; ackError: boolean;
   lat: string | null; mus: string; vid: string; prep: string; cortes: string; disco: string;
   /** Último error del overlay de OBS (de los últimos 5 minutos), o ''. */
@@ -37,14 +39,14 @@ export function vistaConexion(): VistaConexion | null {
   else if (espera > 3) { txt = `⚠ OBS no confirma (${Math.round(espera)} s)`; cls = 'e'; }
   else if (espera > 0) { txt = '⏳ OBS aplicando…'; cls = 'w'; }
   else { txt = obs === 'slow' ? '🟡 OBS lento' : '🟢 OBS al día'; cls = obs === 'slow' ? 'w' : 'ok'; }
-  txt += ' ' + puntos;
   const title = `Overlay de OBS: ${obs === 'on' ? 'en línea' : obs === 'off' ? 'sin conexión' : obs === 'slow' ? 'responde lento' : 'sin datos'} · servidores conectados: ${brOk} de ${br.length} (clic para ver detalles)`;
   // medidor (último informe de OBS con datos de medición, de hace menos de 15 s)
   const o = todos.filter(x => x.st && x.st.med).sort((a, b) => b.at - a.at)[0], md = o && ahora - o.at < 15000 ? o.st.med : null;
   const sin = '— (sin datos de OBS)', nT = MUS_TRACKS.length, nOk = md ? (md.musOk || []).length : 0, nDec = md ? (md.musDec || []).length : 0;
   const rz = d.red;
   return {
-    boton: { txt, cls: 'obs ' + cls, title: fl ? `El overlay de OBS tuvo un error hace ${Math.round((ahora - fl.at) / 1000)} s: ${fl.msg}. Si algo no se ve bien, recarga la fuente de navegador en OBS.` : title },
+    boton: { txt, pts: puntos, cls: 'obs ' + cls, title: fl ? `El overlay de OBS tuvo un error hace ${Math.round((ahora - fl.at) / 1000)} s: ${fl.msg}. Si algo no se ve bien, recarga la fuente de navegador en OBS.` : title },
+    circ: br.map((b, i) => ({ l: b.name === 'privado' ? 'P' : 'F', ok: b.connected, t: `Servidor ${i + 1} ${b.name === 'privado' ? 'privado' : 'público (' + b.name + ')'}: ${b.connected ? 'conectado' : 'fuera de línea'}` })),
     fallo: fl ? `⚠ Hace ${Math.round((ahora - fl.at) / 1000)} s: ${fl.msg} — si algo no se ve bien, recarga la fuente de navegador en OBS` : '',
     servidores: br.map((b, i) => `${b.connected ? '🟢' : '🔴'} Servidor ${i + 1} (${b.name})${b.connected && b.rtt >= 0 ? ' · ' + b.rtt + ' ms' : b.connected ? '' : b.error ? ' · ' + b.error : ' · caído'}`).join('   ') + (brOk >= 1 && brOk < br.length ? '   → respaldo activo' : ''),
     obs: obs === 'none' ? '⚪ Sin datos todavía (ábrelo en OBS)' : obs === 'off' ? `🔴 Sin conexión desde hace ${Math.round(edad)} s` : obs === 'slow' ? `🟡 Sin noticias hace ${Math.round(edad)} s` : '🟢 En línea',

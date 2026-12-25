@@ -4,4 +4,4 @@
   const dia = $derived(apariencia.tema === 'dia');
 </script>
 
-<button id="temaBtn" class="temab" title={dia ? 'Modo día · cambiar a modo noche' : 'Modo noche · cambiar a modo día'} onclick={cambiarTema}>{dia ? '☀️' : '🌙'}</button>
+<button id="temaBtn" class="temab" title={dia ? 'Modo día · cambiar a modo noche' : 'Modo noche · cambiar a modo día'} onclick={cambiarTema}><span class="tm-i">{dia ? '☀️' : '🌙'}</span><span class="tm-t">{dia ? 'DÍA' : 'NOCHE'}</span></button>

@@ -456,3 +456,4 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
   - Overlay: tBuild reconcilia (conserva los bloques sin cambios; el del aire re-armado sigue donde iba) y el contenido nuevo del mismo partido ya no reinicia el bloque al aire (antes tandaElegir borraba tKey).
   - Túnel: interruptor "🔊 Con ambiente" (b.amb, por omisión sí) en el video del túnel; ambEfectivo: al empezar ese video (en cualquier tanda) entra Neutro 1 al 50 % si es más nuevo que S.amb.at; el panel lo guarda en el estado. Encender cualquier tanda desvanece el ambiente (ambConTanda, justo antes del inicio).
   - Prueba nueva: pruebas/test_tanda_caliente.py.
+- 20261225-01: teléfono y iPad: cabecera en tres líneas (DÍA/NOCHE | Partido; OBS y círculos F/P por servidor MQTT), reloj de la Consola en una fila fija, periodos 1T · 2T · Final y tiempo agregado con selector deslizante que confirma al detenerse.
