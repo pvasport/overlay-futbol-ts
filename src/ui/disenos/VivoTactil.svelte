@@ -6,6 +6,7 @@
   import { tandaFoto, planCualquiera, perfil, perfilAlAire, encenderApagar } from '../panel/tanda.svelte';
   import TeclasAire from './TeclasAire.svelte';
   import MusicaMini from './MusicaMini.svelte';
+  import EfectosMini from './EfectosMini.svelte';
   import { relojTexto, ahoraVivo } from './vivo.svelte';
   const S = $derived(estado());
   const reloj = $derived(relojTexto());
@@ -71,6 +72,8 @@
   <p class="dz-ayuda">1er toque = previo (amarillo) · 2º toque = al aire (verde) · al aire: un toque lo saca.</p>
   <div class="dz-tit">Música</div>
   <MusicaMini />
+  <div class="dz-tit">Efectos</div>
+  <EfectosMini />
   <div class="dz-desliza" class:on={enc} bind:this={riel}>
     <span class="dz-dtx">{enc ? `Desliza para apagar ${TND_PNAME[prof]}` : `Desliza para lanzar ${TND_PNAME[prof]}`}</span>
     <span class="dz-pomo" data-dz="desliza" role="slider" tabindex="0" aria-label={enc ? 'Desliza para apagar la tanda (o Enter)' : 'Desliza para lanzar la tanda (o Enter)'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} style:transform="translateX({x}px)" class:suelto={!arrastrando} onpointerdown={bajar} onpointermove={mover} onpointerup={soltar} onpointercancel={soltar} onkeydown={teclaRiel}>›</span>

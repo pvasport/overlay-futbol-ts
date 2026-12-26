@@ -7,6 +7,7 @@
   import { motorMusica } from '../panel/motor-musica';
   import { ui } from '../estado.svelte';
   import MezcladorAmbiente from '../componentes/MezcladorAmbiente.svelte';
+  import { efectoTocar as tocar, efectoVolumen as volumen, ambienteAlternar as ambiente } from '../panel/acciones';
   const S = $derived(estado());
   const ahora = () => panel()?.ahora() ?? Date.now();
   let tic = $state(0);
@@ -16,9 +17,7 @@
   const pos = $derived.by(() => { void tic; return fxPos(fx, ahora()); });
   const actual = $derived(pos >= 0 && fx ? fxDe(fx.id) : undefined);
 
-  function tocar(id: string): void { cambiar((S, c) => { const o = S.fx || { vol: FX_VOL } as Estado['fx']; S.fx = { id, seq: (o.seq || 0) + 1, at: c.ahora(), vol: o.vol ?? FX_VOL }; }); }
   const vol = $derived(Math.round((fx?.vol ?? FX_VOL) * 100));
-  function volumen(v: number): void { cambiar(S => { S.fx = Object.assign({ id: '', seq: 0, at: 0 }, S.fx, { vol: v / 100 }); }, false); }
   $effect(() => { try { motorMusica().fxVolumen(vol / 100); } catch { /* sin audio */ } });
   const detener = (): void => tocar('');
 
@@ -34,7 +33,6 @@
 
   // ---- ambiente en loop ----
   const amb = $derived(ambDe(S?.amb?.id));
-  const ambiente = (id: string): void => cambiar(S => ambPoner(S, S.amb?.id === id ? '' : id));
   $effect(() => { const e = ui.muMon ? S?.amb : undefined; try { motorMusica().ambiente(e && { ...e }); } catch { /* sin audio */ } });   // en este equipo, solo con "Escuchar aquí"
 
   // punto rojo de la pestaña y estado de OBS

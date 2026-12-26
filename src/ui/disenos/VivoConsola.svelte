@@ -9,6 +9,7 @@
   import TeclasAire from './TeclasAire.svelte';
   import TandaMini from './TandaMini.svelte';
   import MusicaMini from './MusicaMini.svelte';
+  import EfectosMini from './EfectosMini.svelte';
   import SelectorAgregado from './SelectorAgregado.svelte';
   import { relojTexto } from './vivo.svelte';
   const S = $derived(estado());
@@ -67,6 +68,7 @@
     <div class="dz-lado">
       <div class="dz-panel"><div class="dz-tit">Tanda</div><TandaMini /></div>
       <div class="dz-panel"><div class="dz-tit">Música</div><MusicaMini /></div>
+      <div class="dz-panel dz-efx-c"><div class="dz-tit">Efectos</div><EfectosMini /></div>
     </div>
   </div>
 </div>

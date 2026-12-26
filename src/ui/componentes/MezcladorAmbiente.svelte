@@ -3,9 +3,10 @@
      (baja solo al 30 % con el himno y vuelve de a poco); moverlo cambia el volumen del ambiente. -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { estado, cambiar, panel } from '../panel/contexto.svelte';
+  import { estado, panel } from '../panel/contexto.svelte';
   import { ui } from '../estado.svelte';
   import { Medidor, textoDb, gananciaDb } from '../panel/medidor';
+  import { ambienteVolumen as volumen } from '../panel/acciones';
   const S = $derived(estado());
   let cv: HTMLCanvasElement;
   let real = $state<number | null>(null), moviendo = $state(false), pico = $state('-inf dB'), picoCls = $state('');
@@ -13,7 +14,6 @@
   const nivel = $derived(moviendo || real == null ? base : real);   // lo que suena en OBS; sin noticias de OBS, el volumen elegido
   const pct = $derived(Math.round(nivel * 100)), bajado = $derived(!moviendo && real != null && real < base - 0.02);
   const MED = new Medidor();
-  function volumen(v: number): void { cambiar(S => { S.amb = Object.assign({ id: '' }, S.amb, { vol: Math.max(0, Math.min(100, v)) / 100 }); }, false); }
   onMount(() => {
     let raf = 0;
     const ciclo = () => {

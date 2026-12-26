@@ -95,3 +95,13 @@ export function musicaHablar(): void { cambiar(S => { const m = musicaDe(S); m.d
 export function fijarPeriodo(p: string): void { conDeshacer('Periodo ' + p, () => cambiar((S, c) => { if (S.period === p) return false; ponerPeriodo(S, p, c.ahora()); })); }
 /** Minutos agregados (cuadro bajo el reloj); 0 = quitar. */
 export function tiempoAgregado(m: number): void { conDeshacer(m ? `Tiempo agregado +${m}` : 'Tiempo agregado quitado', () => cambiar(S => { const v = Math.max(0, Math.min(30, Math.round(m))); if (S.added === v) return false; S.added = v; })); }
+
+// ---- efectos y ambiente (los usan la pestaña Efectos, el mezclador y las secciones Efectos de la Consola y el Táctil) ----
+/** Lanza un efecto en OBS (otro toque lo reinicia); id '' = detener. */
+export function efectoTocar(id: string): void { cambiar((S, c) => { const o = S.fx || { vol: FX_VOL } as Estado['fx']; S.fx = { id, seq: (o.seq || 0) + 1, at: c.ahora(), vol: o.vol ?? FX_VOL }; }); }
+/** Volumen de los efectos, 0–100. */
+export function efectoVolumen(v: number): void { cambiar(S => { S.fx = Object.assign({ id: '', seq: 0, at: 0 }, S.fx, { vol: Math.max(0, Math.min(100, v)) / 100 }); }, false); }
+/** Un toque enciende ese ambiente (o cruza a él); otro toque lo apaga. */
+export function ambienteAlternar(id: string): void { cambiar(S => ambPoner(S, S.amb?.id === id ? '' : id)); }
+/** Volumen del ambiente, 0–100 (uno solo para los tres). */
+export function ambienteVolumen(v: number): void { cambiar(S => { S.amb = Object.assign({ id: '' }, S.amb, { vol: Math.max(0, Math.min(100, v)) / 100 }); }, false); }
