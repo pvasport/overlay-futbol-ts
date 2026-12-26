@@ -3,6 +3,7 @@
 // ---- cronómetro ----
 const now = () => Date.now() - clockSkew;   // hora de OBS (ver notarObs)
 (window as unknown as { desfaseObs: () => number }).desfaseObs = () => clockSkew;   // (para la vista previa)
+(window as unknown as { entradaTanda: () => typeof TND_ENTRADA }).entradaTanda = () => TND_ENTRADA;
 // (botones del cronómetro, tiempo agregado y periodo: src/ui/secciones/Cronometro.svelte)
 // ---- bloqueo "Partido en curso" ----
 // Con el bloqueo puesto, la configuración del partido (equipos, formaciones, holograma, textos, logos, colores)

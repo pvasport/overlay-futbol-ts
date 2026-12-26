@@ -123,6 +123,8 @@ function tandaUpdate() {
   }
   if (!tOn || !want) return;
   if (p.key !== tKey) {
+    // primer bloque recién encendido: lo que tardó en verse (música + cortina) corre la tanda, para que dure completo
+    if (tIdx < 0 && p.primero && p.k0 && TND_ENTRADA.k !== p.k0 && !PREVIEW) { const ms = now - p.start!; if (ms > 0 && ms < 3000) { TND_ENTRADA.k = p.k0; TND_ENTRADA.ms = ms; p.start! += ms; musReport(true); } }
     const prev = tIdx >= 0 && tIdx !== p.idx ? tEl(tIdx) : null, e = tEl(p.idx), b = T.blocks![p.idx], pb = tIdx >= 0 ? T.blocks![tIdx] : null;
     if (pb && TND_finBlanco(pb) && tTermino(pb, now)) tFlash();   // el video anterior terminó en blanco: se desvanece sobre el bloque nuevo
     tKey = p.key!; tIdx = p.idx; tStart = p.start!;

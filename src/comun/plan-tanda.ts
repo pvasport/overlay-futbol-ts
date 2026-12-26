@@ -134,7 +134,7 @@ function TND_roll(b: BloqueTanda) {
 }
 const TND_secs = (b: BloqueTanda): number => { const f = TND_def(b.type).segs; return f ? f(b) : Math.max(2, Math.round(+(b.dur as number) || 8)); };
 const TND_segDur = (b: BloqueTanda): number => TND_secs(b) * 1000;
-interface PasoTanda { idx: number; ended?: boolean; start?: number; key?: string; prog?: number; elapsed?: number; total?: number }
+interface PasoTanda { idx: number; ended?: boolean; start?: number; key?: string; prog?: number; elapsed?: number; total?: number; k0?: string; primero?: boolean }
 /** El partido activo no lleva lo que muestra el bloque (formación, holograma, campeonato): se salta solo. */
 const TND_omitido = (b: BloqueTanda, S: Estado | null | undefined): boolean => { const r = TND_def(b.type)?.req; return !!(r && S && S.partidos && !lleva(S, r)); };
 /** El bloque corre en el modo automático: incluido (☑) y no omitido por el partido activo. */
@@ -147,6 +147,10 @@ const TND_corre = (b: BloqueTanda, S: Estado | null | undefined): boolean => !!b
 // que está al aire: el bloque actual solo cambia cuándo termina, y lo de más adelante se toma cuando le toca.
 interface SeguimientoTanda { id: string; pos: number; start: number; dur: number; ids: Set<string> }
 const TND_SEG = new Map<string, SeguimientoTanda>();
+/** Entrada de la tanda al aire: lo que tardó OBS en mostrar el primer bloque (espera de la música + cortina). Para esa
+ *  tanda (k = su ancla) todo el plan se corre ese tiempo, así el primer bloque se ve completo. La mide el overlay de OBS
+ *  y la avisa al panel (y a la vista previa) en su estado /musicst. */
+const TND_ENTRADA = { k: '', ms: 0 };
 /** Desde el ancla, con la lista actual (al encender, o al abrir la página con la tanda ya corriendo). */
 function TND_desdeAncla(B: BloqueTanda[], S: Estado | null | undefined, i: number, start: number, now: number): { i: number; start: number } | null {
   for (let guard = 0, t = now - start; guard < 500; guard++) {
@@ -169,6 +173,7 @@ function TND_plan(T: Tanda | null | undefined, S: Estado | null | undefined, now
     return { idx: i, start: ancla, key: b.id + '@' + ancla };
   }
   const k0 = (c.prof || 'ent') + '|' + c.cur + '|' + ancla + '|' + (c.run || 0) + '|' + TND_pidAire(S);
+  const corr = TND_ENTRADA.k === k0 ? TND_ENTRADA.ms : 0; now -= corr;
   let m = TND_SEG.get(k0);
   if (m && !B.some(b => m!.ids.has(b.id))) m = undefined;   // (otra tanda, sin nada en común: se calcula desde el ancla)
   if (!m) {
@@ -195,7 +200,7 @@ function TND_plan(T: Tanda | null | undefined, S: Estado | null | undefined, now
   if (fin && T.g.endOff) return { idx: -1, ended: true };
   let total = now - ancla - (now - m.start); for (let q = k, first = true; q < B.length; q++) if (first || TND_corre(B[q], S)) { total += TND_segDur(B[q]); first = false; }
   const el = now - ancla;
-  return { idx: k, start: m.start, key: B[k].id + '@' + m.start, prog: fin ? 1 : Math.max(0, Math.min(1, (now - m.start) / Math.max(1, m.dur))), elapsed: fin ? total : el, total };
+  return { idx: k, start: m.start + corr, key: B[k].id + '@' + m.start, k0, primero: m.start === ancla, prog: fin ? 1 : Math.max(0, Math.min(1, (now - m.start) / Math.max(1, m.dur))), elapsed: fin ? total : el, total };
 }
 
 // ── Tiempo total y reparto automático ──

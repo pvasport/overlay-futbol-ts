@@ -54,8 +54,8 @@ async def main():
         seq = [x[0] for x in ent]
         ok('Cada bloque entra una sola vez, en el orden vigente al llegarle su turno (A, B, N, C, F, E)', seq == ['A', 'B', 'N', 'C', 'F', 'E'], seq)
         dur = {seq[i]: round((ent[i + 1][1] - ent[i][1]) / 1000, 1) for i in range(1, len(seq) - 1)}
-        fa = round((ent[1][1] - t0) / 1000, 1)
-        ok('A terminó a los 8 s (se alargó estando al aire, sin reiniciarse; acortarlo después ya no lo cambia)', abs(fa - 8) < 0.7, fa)
+        fa = round((ent[1][1] - ent[0][1]) / 1000, 1)   # (desde que A se ve: la entrada de OBS corre la tanda, el primer bloque dura completo)
+        ok('A duró 8 s desde que se vio (se alargó estando al aire, sin reiniciarse; acortarlo después ya no lo cambia)', abs(fa - 8) < 0.7, fa)
         ok('B (video) duró lo que dura su video (6 s), sin reiniciarse al editarlo', abs(dur.get('B', 0) - 6) < 0.7, dur)
         ok('N (agregado en caliente) duró sus 4 s y C 4 s tras el reparto', abs(dur.get('N', 0) - 3) < 0.7 or abs(dur.get('N', 0) - 4) < 0.7, dur)
         vt = [v for k, v in json.loads(await OV('JSON.stringify(window.__vt)')) if k == 'B']

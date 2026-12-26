@@ -54,7 +54,7 @@ if (conn) {
 // ===== Música de fondo: el overlay de OBS es el que suena; la vista previa del panel queda en silencio =====
 const PREVIEW = new URLSearchParams(location.search).has('preview');
 // vista previa dentro del panel: la hora de OBS según el panel (las horas del estado vienen en la hora de OBS)
-if (PREVIEW) { const sk = () => { try { const f = (parent as unknown as { desfaseObs?: () => number }).desfaseObs; if (f && parent !== window) clockSkew = f(); } catch { /* sin panel */ } }; sk(); setInterval(sk, 500); }
+if (PREVIEW) { const sk = () => { try { const w = parent as unknown as { desfaseObs?: () => number; entradaTanda?: () => typeof TND_ENTRADA }, f = w.desfaseObs; if (f && parent !== window) { clockSkew = f(); Object.assign(TND_ENTRADA, w.entradaTanda?.()); } } catch { /* sin panel */ } }; sk(); setInterval(sk, 500); }   // (reloj y entrada de la tanda: los de OBS, vía el panel)
 // la vista previa del panel no descarga ni reproduce audio (el panel tiene su propio monitor y medidor)
 const MUS = MusicEngine({ visual: PREVIEW, fromStart: true, now: () => Date.now() - clockSkew, onChange: () => musReport(true) });
 window.MUS = MUS;
@@ -144,7 +144,7 @@ addEventListener('unhandledrejection', e => anotarFallo(e.reason));
 function musReport(force?: boolean) {   // informa al panel si el audio está sonando de verdad (solo el overlay de OBS, no la vista previa)
   if (!conn || PREVIEW) return;
   const st: { [k: string]: any; med?: InformeMedios } = { state: MUS.status.state, ctx: MUS.ctxState, track: MUS.trackId, err: MUS.status.err, pos: +MUS.position().toFixed(1), ready: MUS.ready, total: MUS_TRACKS.length,
-    seq: MUS.seq, shift: MUS.shift, loadMs: MUS.status.loadMs, fx: MUS.fxId, amb: MUS.ambId, rtt: conn.rtt(), br: conn.brokers().map(b => b.connected ? 1 : 0) };
+    seq: MUS.seq, shift: MUS.shift, te: TND_ENTRADA.k ? [TND_ENTRADA.k, Math.round(TND_ENTRADA.ms)] : 0, loadMs: MUS.status.loadMs, fx: MUS.fxId, amb: MUS.ambId, rtt: conn.rtt(), br: conn.brokers().map(b => b.connected ? 1 : 0) };
   const all = TND_mediaAll(), miss = TND_vidMiss();
   st.med = { musOk: MUS.rawIds, musDec: MUS.decIds, vidOk: all.length - miss.length, vidTot: all.length, vidMiss: miss,
     lastVid: TND_MEDIA.last, disk: SWINFO.mb, ver: SWINFO.ver, sw: SWOK,
@@ -152,7 +152,7 @@ function musReport(force?: boolean) {   // informa al panel si el audio está so
   if (FALLO) st.fallo = FALLO;
   if (st.state === 'playing' && st.ctx !== 'running') st.state = 'blocked';
   if (st.state === 'blocked' && st.ctx === 'running') st.state = 'playing';
-  const key = st.fx + st.amb + st.state + st.ctx + st.track + st.err + st.ready + st.seq + JSON.stringify(st.shift) + st.br.join('') + '|' + st.med.musDec.join() + st.med.vidOk + st.med.cuts + st.med.disk + JSON.stringify(st.med.lastVid) + (FALLO ? FALLO.at : '');
+  const key = st.fx + st.amb + (st.te && st.te[0]) + st.state + st.ctx + st.track + st.err + st.ready + st.seq + JSON.stringify(st.shift) + st.br.join('') + '|' + st.med.musDec.join() + st.med.vidOk + st.med.cuts + st.med.disk + JSON.stringify(st.med.lastVid) + (FALLO ? FALLO.at : '');
   if (force || key !== musLast || Date.now() - musLastAt > 3000) { musLast = key; musLastAt = Date.now(); conn.publishMusicSt(st); }
 }
 function musTick() {
