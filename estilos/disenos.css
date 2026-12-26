@@ -172,12 +172,12 @@ main.dz-modo-tactil .dz-desliza { position:sticky; bottom:calc(78px + env(safe-a
   :root[data-tema="dia"] .dz-tanda .dz-tpw:not(.on) { background:#1e7a43; border-color:#1e7a43; color:#fff; }
   .dz-k3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; --vd:#4cc27a; --gr:#3a434d; }
   .dz-k3b { position:relative; display:flex; flex-direction:column; align-items:center; gap:1px; min-width:0; min-height:84px; padding:10px 4px 16px; font-size:13px; font-weight:700; white-space:nowrap; background:var(--dz-key); border:2px solid var(--dz-keyb); color:var(--txt); }
-  .dz-k3b.on { border-color:var(--vd); box-shadow:0 0 0 2px var(--vd) inset; }
+  .dz-consola .dz-k3b.on, .dz-k3b.on { background:var(--dz-key); color:var(--txt); border-color:var(--vd); box-shadow:0 0 0 2px var(--vd) inset; }
   .dz-k3b.sel { border-color:var(--txt); }
   .dz-k3i { font-size:20px; line-height:1.1; } .dz-k3b small { font-size:11px; font-weight:600; color:var(--muted); } .dz-k3b.on small { color:var(--vd); }
   .dz-tsg { position:absolute; left:8px; right:8px; bottom:7px; display:flex; gap:2px; }
   .dz-tsg i { flex:1; height:5px; border-radius:2px; background:linear-gradient(90deg, var(--vd) calc(var(--p) * 100%), var(--gr) 0); }
-  :root[data-tema="dia"] .dz-k3 { --vd:#1e7a43; --gr:#d5d9de; } :root[data-tema="dia"] .dz-k3b:not(.on) { background:#fff; color:#111; }
+  :root[data-tema="dia"] .dz-k3 { --vd:#1e7a43; --gr:#d5d9de; } :root[data-tema="dia"] .dz-k3b, :root[data-tema="dia"] .dz-consola .dz-k3b.on { background:#fff; color:#111; }
 }
 /* Música: la barra conserva la posición aunque esté detenida (en gris). En teléfono y iPad (S1 + D2): temas deslizables */
 .dz-musica .dz-barra.pausa i { background:var(--muted); opacity:.55; }
