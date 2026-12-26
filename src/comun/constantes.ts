@@ -2,7 +2,7 @@
 // Constantes: valores que nunca cambian mientras corre la aplicación.
 // =====================================================================================
 
-const STATE_VERSION = '20261226-01';   // debe coincidir con ?v= en control.html y overlay.html
+const STATE_VERSION = '20261226-02';   // debe coincidir con ?v= en control.html y overlay.html
 
 // ---- Servidores MQTT ----
 // Públicos (gratis, abiertos: cualquiera puede escuchar) y uno privado (EMQX Serverless, con usuario y clave).
@@ -115,7 +115,7 @@ const EQUIPOS_INCLUIDOS: readonly LogoBib[] = ([
   ['forestal', 'huracan-sur', 'Huracán Sur', 'HUR'], ['forestal', 'juventud-cantera', 'Juventud Cantera', 'JCA', ['cantera']],
   ['forestal', 'las-palmeras', 'Las Palmeras', 'PAL', ['juventud las palmeras']], ['forestal', 'las-heras', 'Las Heras', 'HER', ['las heras forestal']],
   ['forestal', 'libertad', 'Libertad', 'LIB', ['cd libertad', 'libertad forestal']], ['forestal', 'manuel-rodriguez', 'Manuel Rodríguez', 'MRO'],
-  ['forestal', 'olimpico', 'Olímpico', 'OLI', ['olimpico forestal', 'cd olimpico']], ['forestal', 'tranque-vergara', 'Tranque Vergara', 'TVE', ['cd tranque vergara']],
+  ['forestal', 'olimpico', 'Olímpico', 'OLI', ['olimpico forestal', 'cd olimpico']], ['forestal', 'real-horizonte', 'Real Horizonte', 'REAL H', ['cd real horizonte', 'horizonte']], ['forestal', 'tranque-vergara', 'Tranque Vergara', 'TVE', ['cd tranque vergara']],
   ['forestal', 'valle-verde', 'Valle Verde', 'VVE', ['cd valle verde']],
 ] as [string, string, string, string, string[]?][]).map(([a, f, n, ab, alias]) => ({ id: `eq/${a}/${f}`, n, ab, a: 'aso/' + a, src: `logos/equipos/${a}/${f}.webp`, alias, pre: true }));
 
