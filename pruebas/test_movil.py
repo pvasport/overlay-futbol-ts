@@ -1,6 +1,6 @@
 """Teléfono y iPad: cabecera B4a (título + usuario; ● Guardado / ● OBS, Partido / MQTT P·F y DÍA/NOCHE al centro), pestañas G4
-(grupos con ícono arriba), reloj de la Consola en una fila, periodos 1T · 2T · Final, tiempo agregado deslizante, tanda K3
-(un toque por tanda, barra por bloques) y música S1/D2 (temas deslizables). El computador no cambia."""
+(grupos con ícono arriba), reloj de la Consola en una fila, periodos 1T · 2T · Final, tiempo agregado deslizante, tanda (tarjetas que
+eligen, barra por bloques, botón verde Encender / rojo Apagar) y música S1/D2 (temas deslizables). El computador no cambia."""
 import asyncio, os
 src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'test2.py')).read().split('async def main')[0]
 src=src.replace('    except Exception as e: print("DELIVER ERR", str(e)[:300])','    except Exception as e: ERRS.append("DELIVER "+str(e)[:200])')
@@ -59,17 +59,23 @@ async def main():
                 fr=await E("[...document.querySelector('.dz-abajo').children].map(e=>Math.round(e.getBoundingClientRect().top))"); lk=await cp.inner_text('#lockBtn'); ok('Reloj corriendo: Pausar y Reiniciar siguen en la fila', len(set(fr))==1 and await E('__S().clock.running'), fr)
                 await cp.click('#lockBtn'); await W(400); lk=await cp.inner_text('#lockBtn')
                 ok('Candado cerrado: "🔒 Partido" destacado', lk.strip()=='🔒 Partido' and await E("document.body.classList.contains('locked')"), lk)
-                # tanda K3 + P4
+                # tanda: tarjetas que eligen + botón verde (encender) / rojo (apagar)
                 k3=await E("[...document.querySelectorAll('.dz-k3b')].map(b=>b.dataset.tk)")
-                ok('Tanda: un botón por tanda (Comienzo, Entretiempo, Final); el botón grande no se ve', k3==['ini','ent','fin'] and not await E(VIS,'.dz-tanda .dz-tpw'), k3)
-                await cp.click('.dz-k3b[data-tk="fin"]'); await W(900)
-                ok('Un toque en Final: sale al aire Final (y la pestaña Tanda queda en Final)', await E("__S().tanda.on && __S().tanda.prof")=='fin' and await E("document.querySelector('.dz-k3b[data-tk=fin]').classList.contains('on')") and await E("JSON.parse(localStorage.getItem('pva2_ui_v1')).tdProf")=='fin')
+                ok('Tanda: una tarjeta por tanda y el botón grande debajo', k3==['ini','ent','fin'] and await E(VIS,'.dz-tanda .dz-tpw'), k3)
+                await cp.click('.dz-k3b[data-tk="fin"]'); await W(500)
+                ok('Tocar Final solo la elige (no la enciende) y la pestaña Tanda queda en Final', not await E("__S().tanda.on") and await E("document.querySelector('.dz-k3b[data-tk=fin]').classList.contains('sel')") and await E("JSON.parse(localStorage.getItem('pva2_ui_v1')).tdProf")=='fin')
+                bt=await E("(()=>{const b=document.querySelector('.dz-tanda .dz-tpw');return [b.innerText.trim(), getComputedStyle(b).backgroundColor]})()")
+                ok('Botón verde "⏻ Encender Final"', bt[0]=='⏻ Encender Final' and bt[1]=='rgb(47, 143, 78)', bt)
+                await cp.click('.dz-tanda .dz-tpw'); await W(900)
+                ok('Encender: sale al aire Final, con borde verde', await E("__S().tanda.on && __S().tanda.prof")=='fin' and await E("document.querySelector('.dz-k3b[data-tk=fin]').classList.contains('on')"))
+                bt=await E("(()=>{const b=document.querySelector('.dz-tanda .dz-tpw');return [b.innerText.trim(), getComputedStyle(b).backgroundColor]})()")
+                ok('Al aire: botón rojo "■ Apagar Final"', bt[0]=='■ Apagar Final' and (lambda c: c[0]>150 and c[1]<90)([int(x) for x in bt[1][4:-1].split(',')]), bt)
                 sg=await E("[...document.querySelectorAll('.dz-k3b[data-tk=fin] .dz-tsg i')].map(i=>+getComputedStyle(i).getPropertyValue('--p'))")
                 ok('Barra por bloques: un tramo por bloque y el actual avanza', len(sg)>=1 and sg[0]>0, sg)
-                await cp.click('.dz-k3b[data-tk="ini"]'); await W(900)
-                ok('Un toque en Comienzo con Final al aire: cambia directo a Comienzo', await E("__S().tanda.on && __S().tanda.prof")=='ini')
-                await cp.click('.dz-k3b[data-tk="ini"]'); await W(900)
-                ok('Otro toque en la que está al aire: la apaga', not await E("__S().tanda.on"))
+                await cp.click('.dz-k3b[data-tk="ini"]'); await W(600)
+                ok('Con Final al aire, tocar Comienzo solo la elige: Final sigue al aire y el botón sigue en Apagar Final', await E("__S().tanda.on && __S().tanda.prof")=='fin' and (await cp.inner_text('.dz-tanda .dz-tpw')).strip()=='■ Apagar Final')
+                await cp.click('.dz-tanda .dz-tpw'); await W(900)
+                ok('Apagar: se apaga Final (no cambia a Comienzo) y el botón vuelve a verde para encender Comienzo', not await E("__S().tanda.on") and (await cp.inner_text('.dz-tanda .dz-tpw')).strip()=='⏻ Encender Comienzo')
                 # música S1 + D2
                 await E("(()=>{__S().music.on=false;__S().music.track='ini1';commit()})()"); await W(600)
                 ms=cp.locator('.dz-mus-sel .dz-agr-caja'); await ms.scroll_into_view_if_needed()
@@ -84,8 +90,10 @@ async def main():
                 ok('Con música sonando, deslizar a otro: el botón dice "Reproducir esta" y no corta', 'Reproducir esta' in await cp.inner_text('[data-dz="musica"]') and await E("__S().music.track")==t2)
                 await cp.click('[data-dz="musica"]'); await W(700)
                 ok('Un toque cambia al nuevo tema', await E("__S().music.on && __S().music.track")=='ent1', await E("__S().music.track"))
-                await cp.click('[data-dz="musica"]'); await W(600)
-                ok('Detener: la barra conserva la posición, en gris', not await E("__S().music.on") and await E("document.querySelector('.dz-musica .dz-barra').classList.contains('pausa')"))
+                await W(1500); await cp.click('[data-dz="musica"]'); await W(400)
+                w1=await E("document.querySelector('.dz-musica .dz-barra i').style.width"); await W(3000)
+                w2=await E("document.querySelector('.dz-musica .dz-barra i').style.width")
+                ok('Detener: la barra queda quieta donde paró (3 s después sigue igual), en gris', not await E("__S().music.on") and w1==w2 and float(w1.rstrip('%'))>0 and await E("document.querySelector('.dz-musica .dz-barra').classList.contains('pausa')"), [w1,w2])
                 await cp.click('[data-dz="himno"]'); await W(600)
                 ok('Himno sigue funcionando', await E("__S().music.on && __S().music.track")=='ini3')
                 await cp.click('[data-dz="himno"]'); await W(400)

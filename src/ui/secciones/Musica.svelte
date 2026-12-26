@@ -25,7 +25,7 @@
     try { motorMusica().setTandaLevel(tl, tl === 0 && c.S.tanda && !c.S.tanda.on ? F : 0); } catch { /* sin audio */ }
     if (m.on && m.byTanda && tl === 0) {
       if (!offAt) offAt = Date.now() + (c.S.tanda && !c.S.tanda.on && nivelPrevio > 0.05 ? F * 1000 + 600 : 600);   // si ya venía desvanecida (fin de la tanda), se apaga enseguida
-      else if (Date.now() > offAt) { offAt = 0; m.on = false; m.byTanda = 0; c.commit(); return; }
+      else if (Date.now() > offAt) { offAt = 0; musParar(m, t); m.byTanda = 0; c.commit(); return; }
     } else offAt = 0;
     nivelPrevio = tl;
   }
@@ -33,7 +33,7 @@
   // el motor local sigue cada cambio del estado de la música
   $effect(() => { void S; const c = panel(); if (c) try { motorMusica().apply(musicaDe(c.S), c.ahora()); } catch (e) { console.error('música:', e); } });
 
-  const P = $derived.by(() => { void tic; return m ? musPos(m, ahoraMs()) : null; });
+  const P = $derived.by(() => { void tic; return m ? musPosVista(m, ahoraMs()) : null; });
   const sonando = $derived(!!(m && P && m.on && !P.ended));
   const elegidos = $derived(Object.assign({ ini: 'ini1', ent: 'ent1', fin: 'fin1' }, m?.ptrack || {}) as Record<string, string>);
 

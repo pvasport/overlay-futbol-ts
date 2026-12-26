@@ -97,7 +97,7 @@
   const TOTALES = [[60, '1:00'], [90, '1:30'], [120, '2:00'], [180, '3:00'], [300, '5:00']] as const;
 </script>
 
-{#if activa}<button id="tdPw" class:on={enc} onclick={encenderApagar}>{pw}</button>{:else}<button id="tdPw" disabled title="Activa su partido en Pre-Live para sacarla al aire">⏻ Solo la tanda del partido activo sale al aire</button>{/if}
+{#if activa}<button id="tdPw" class:on={enc} onclick={() => encenderApagar()}>{pw}</button>{:else}<button id="tdPw" disabled title="Activa su partido en Pre-Live para sacarla al aire">⏻ Solo la tanda del partido activo sale al aire</button>{/if}
 <div class="tdgrp">
   <div class="tdl">Modo</div>
   <div class="tdseg">{#each [['manual', '✋ Manual'], ['auto', '▶ Automático']] as const as [k, txt] (k)}<button data-tdmode={k} class:on={(S?.tanda?.mode || 'manual') === k} onclick={() => modo(k)}>{txt}</button>{/each}</div>

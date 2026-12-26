@@ -10,8 +10,8 @@
   const TANDA = Object.fromEntries(MUS_PROFS.map(([k, n]) => [k, n]));
   const S = $derived(estado());
   const t = $derived(ahoraVivo());
-  const P = $derived(S?.music ? musPos(S.music, t) : null);
-  const sonando = $derived(!!(S?.music?.on && P && !P.ended));
+  const P = $derived(S?.music ? musPosVista(S.music, t) : null);
+  const sonando = $derived(!!(S?.music?.on && P && !P.ended));   // (detenida: P es la posición donde quedó)
   const nombreTema = $derived(S?.music ? musTrack(S.music.track).name : '—');
   const himnoSonando = $derived(sonando && S?.music?.track === MUS_HIMNO);
   const avance = $derived(P && P.t.dur ? Math.min(100, P.p / P.t.dur * 100) : 0);

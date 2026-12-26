@@ -78,7 +78,7 @@ export function musicaReproducirDetener(id?: IdTema | Event): void {
   const t = typeof id === 'string' ? id : '';   // con tema: lo pone (si ya suena ese, lo detiene); sin tema: el elegido
   cambiar((S, c) => {
     const m = musicaDe(S); m.byTanda = 0;
-    if (m.on && (!t || m.track === t) && !musPos(m, c.ahora()).ended) { m.on = false; return; }
+    if (m.on && (!t || m.track === t) && !musPos(m, c.ahora()).ended) { musParar(m, c.ahora()); return; }
     if (t) m.track = t;
     m.on = true; m.seq = (m.seq || 0) + 1; m.at = c.ahora(); m.pos = 0; c.ordenMusica(m.seq);
   });

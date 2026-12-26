@@ -1,5 +1,6 @@
 <!-- Tanda en pequeño: encender/apagar el perfil elegido en la pestaña Tanda y qué bloque va.
-     En teléfono/iPad (K3): un botón por tanda (un toque la enciende, cambia a ella o la apaga) con barra por bloques. -->
+     En teléfono/iPad: una tarjeta por tanda (tocarla la elige; la que está al aire con su barra por bloques) y el botón
+     verde para encender la elegida o rojo para apagar la que está al aire. -->
 <script lang="ts">
   import { estado } from '../panel/contexto.svelte';
   import { tandaFoto, perfil, perfilAlAire, planCualquiera, nombre, encenderApagar, cambiarPerfil } from '../panel/tanda.svelte';
@@ -22,16 +23,15 @@
   const k3 = $derived.by(() => !Tt || !S ? [] : TND_PROFS.map(([k, n, ic]) => {
     const bs = Tt.profiles[k].blocks.map((b, i) => [b, i] as const).filter(([b]) => TND_corre(b, S)), aire = enc && prof === k;
     const ya = aire ? bs.findIndex(([, i]) => i === p.idx) : -1;
-    return { k, n, ic, aire, info: aire && ya >= 0 ? `bloque ${ya + 1} de ${bs.length}` : TND_fmt(TND_total(TND_useProf(Object.create(Tt), k), S).total),
+    return { k, n, ic, aire, sel: !aire && k === perfil(), info: aire && ya >= 0 ? `bloque ${ya + 1} de ${bs.length}` : TND_fmt(TND_total(TND_useProf(Object.create(Tt), k), S).total),
       segs: bs.map((_, j) => (!aire || ya < 0 || j > ya ? 0 : j < ya ? 1 : p.prog ?? 1)) };
   }));
-  function tocar(k: PerfilTanda): void { if (perfil() !== k) cambiarPerfil(k); encenderApagar(); }
   const dur = (b: BloqueTanda) => ' · ' + TND_fmt(TND_secs(b));   // (la duración real: la cuenta regresiva, la cortina y los videos fijan la suya)
 </script>
 
 <div class="dz-tanda">
-  <div class="dz-k3">{#each k3 as x (x.k)}<button class="dz-k3b" class:on={x.aire} data-tk={x.k} onclick={() => tocar(x.k)}><span class="dz-k3i">{x.ic}</span>{x.n}<small>{x.aire ? 'al aire · ' : ''}{x.info}</small><span class="dz-tsg">{#each x.segs as v, j (j)}<i style="--p:{v}"></i>{/each}</span></button>{/each}</div>
-  <button class="dz-tpw" class:on={enc} data-dz="tanda" onclick={encenderApagar}>⏻ {enc ? `${TND_PNAME[prof]} al aire — apagar` : `Encender ${TND_PNAME[prof]}`}</button>
+  <div class="dz-k3">{#each k3 as x (x.k)}<button class="dz-k3b" class:on={x.aire} class:sel={x.sel} aria-pressed={x.sel || x.aire} data-tk={x.k} onclick={() => { if (perfil() !== x.k) cambiarPerfil(x.k); }}><span class="dz-k3i">{x.ic}</span>{x.n}<small>{x.aire ? 'al aire · ' : ''}{x.info}</small><span class="dz-tsg">{#each x.segs as v, j (j)}<i style="--p:{v}"></i>{/each}</span></button>{/each}</div>
+  <button class="dz-tpw" class:on={enc} data-dz="tanda" onclick={() => encenderApagar(enc)}>{#if enc}<span class="tpw-l">⏻ {TND_PNAME[prof]} al aire — apagar</span><span class="tpw-c">■ Apagar {TND_PNAME[prof]}</span>{:else}⏻ Encender {TND_PNAME[prof]}{/if}</button>
   {#if actual}<div class="dz-tl"><b>▶ {nombre(actual)}</b></div>{/if}
   <div class="dz-tl">{siguiente ? `${enc ? 'Siguiente' : 'Empieza con'}: ${nombre(siguiente)}${dur(siguiente)}` : enc ? 'Último bloque' : 'Sin bloques incluidos'}</div>
 </div>

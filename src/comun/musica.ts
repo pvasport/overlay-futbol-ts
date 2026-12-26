@@ -35,6 +35,10 @@ const musFmt = (s: number): string => Math.floor(Math.max(0, s) / 60) + ':' + St
 const musCanLoop = (t: TemaMusica, p: number): boolean => p < t.le - MUS_XF - 0.22;
 interface PosMusica { p: number; ended: boolean; loop: boolean; t: TemaMusica }
 /** Posición (segundos del tema) según el estado, en el instante "now" (ms, reloj ya corregido). */
+/** Detiene la música dejando guardado dónde quedó (así la barra queda quieta en ese punto). */
+function musParar(m: Musica, now: number): void { m.pos = musPos(m, now).p; m.at = now; m.on = false; }
+/** Posición para mostrar: detenida, la que quedó guardada (no sigue avanzando). */
+const musPosVista = (m: Partial<Musica>, now: number): PosMusica => musPos(m, m.on ? now : (m.at || now));
 function musPos(m: Partial<Musica>, now: number): PosMusica {
   const t = musTrack(m.track || 'ini1');
   let p = (m.pos || 0) + Math.max(0, (now - (m.at || now)) / 1000);

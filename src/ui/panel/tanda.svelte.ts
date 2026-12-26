@@ -140,13 +140,13 @@ export function alternarVistaPrevia(): void {
   if (c.revision()) c.terminarRevision(); else c.revisarBloque(Math.min(td.ed, B().length - 1));
   avisarTanda();
 }
-export function encenderApagar(): void {
+export function encenderApagar(soloApagar?: boolean): void {
   const c = panel(); if (!c || !c.TT) return;
   if (!esActiva()) { c.toast('Solo la tanda del partido activo sale al aire'); return; }
   const S = c.S, a = tdC(S), p = planCualquiera(c.TT, S, ahora());
   c.terminarRevision();
-  // apagar solo si está al aire este mismo perfil; si está al aire otro, se cambia directo a este (un toque)
-  if (a.on && !p.ended && (a.prof || 'ent') === perfil()) a.on = false;
+  // apaga si está al aire este mismo perfil (o si se pide apagar, sea cual sea); si está al aire otro, se cambia a este
+  if (a.on && !p.ended && (soloApagar === true || (a.prof || 'ent') === perfil())) a.on = false;
   else {
     const en = habilitados(); a.prof = perfil(); a.cur = B()[en.length ? en[0] : 0].id; a.at = a.run = ahora(); a.on = true;
     ambConTanda(S);   // el ambiente que sonaba sale encima de la música que entra (un túnel con ambiente lo vuelve a encender)

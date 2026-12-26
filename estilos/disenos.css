@@ -163,13 +163,17 @@ main.dz-modo-tactil .dz-desliza { position:sticky; bottom:calc(78px + env(safe-a
   .dz-per-c { grid-template-columns:repeat(3, minmax(0,1fr)) !important; }
   .dz-per-c button:not([data-per-c="1T"]):not([data-per-c="2T"]):not([data-per-c="FINAL"]) { display:none; }
 }
-/* Tanda en teléfono y iPad (K3 + P4): un toque por tanda; la que está al aire, en verde con un tramo de barra por bloque */
-.dz-k3 { display:none; }
+/* Tanda en teléfono y iPad: tarjetas para elegir (la que está al aire, en verde con un tramo de barra por bloque) y el
+   botón verde (encender) o rojo (apagar) */
+.dz-k3, .tpw-c { display:none; }
 @media (max-width:1024px), (pointer:coarse) and (max-width:1366px) {
-  .dz-tanda .dz-tpw { display:none; }
+  .dz-tanda .dz-tpw { margin-top:8px; width:100%; font-weight:800; } .dz-tanda .dz-tpw:not(.on) { background:#2f8f4e; border-color:#2f8f4e; color:#fff; }
+  .tpw-l { display:none; } .tpw-c { display:inline; }
+  :root[data-tema="dia"] .dz-tanda .dz-tpw:not(.on) { background:#1e7a43; border-color:#1e7a43; color:#fff; }
   .dz-k3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; --vd:#4cc27a; --gr:#3a434d; }
   .dz-k3b { position:relative; display:flex; flex-direction:column; align-items:center; gap:1px; min-width:0; min-height:84px; padding:10px 4px 16px; font-size:13px; font-weight:700; white-space:nowrap; background:var(--dz-key); border:2px solid var(--dz-keyb); color:var(--txt); }
   .dz-k3b.on { border-color:var(--vd); box-shadow:0 0 0 2px var(--vd) inset; }
+  .dz-k3b.sel { border-color:var(--txt); }
   .dz-k3i { font-size:20px; line-height:1.1; } .dz-k3b small { font-size:11px; font-weight:600; color:var(--muted); } .dz-k3b.on small { color:var(--vd); }
   .dz-tsg { position:absolute; left:8px; right:8px; bottom:7px; display:flex; gap:2px; }
   .dz-tsg i { flex:1; height:5px; border-radius:2px; background:linear-gradient(90deg, var(--vd) calc(var(--p) * 100%), var(--gr) 0); }
