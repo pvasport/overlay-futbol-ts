@@ -101,11 +101,11 @@ function fxPos(e: Partial<Estado['fx']> | undefined, now: number): number {
 // Canal propio: suena junto con la música y los efectos, con su volumen. Se enciende y apaga solo a mano; la única excepción
 // es encender la tanda Entretiempo: se desvanece encima de la música que entra y no vuelve solo.
 // ls/le = vuelta del loop (s). El archivo ya viene empalmado (lo que sigue a "le" es igual a lo que sigue a "ls"): sin cruce.
-interface Ambiente { id: string; ic: string; name: string; audio: Url; ls: number; le: number }
+interface Ambiente { id: string; ic: string; name: string; c: string; audio: Url; ls: number; le: number }   // (c: nombre corto, para los botones)
 const AMB_LISTA: readonly Ambiente[] = [
-  { id: 'neutro1', ic: '🏟️', name: 'Ambiente neutro 1', audio: 'efectos/ambiente-neutro-1.mp3', ls: 3, le: 83 },
-  { id: 'neutro2', ic: '🏟️', name: 'Ambiente neutro 2', audio: 'efectos/ambiente-neutro-2.mp3', ls: 3, le: 83 },
-  { id: 'barra', ic: '🥁', name: 'Barra con bombo', audio: 'efectos/ambiente-barra.mp3', ls: 3.184, le: 128.297 },   // lleva el neutro 2 debajo: el público no desaparece al cambiar
+  { id: 'neutro1', ic: '🏟️', name: 'Ambiente neutro 1', c: 'Neutro 1', audio: 'efectos/ambiente-neutro-1.mp3', ls: 3, le: 83 },
+  { id: 'neutro2', ic: '🏟️', name: 'Ambiente neutro 2', c: 'Neutro 2', audio: 'efectos/ambiente-neutro-2.mp3', ls: 3, le: 83 },
+  { id: 'barra', ic: '🥁', name: 'Barra con bombo', c: 'Bombo', audio: 'efectos/ambiente-barra.mp3', ls: 3.184, le: 128.297 },   // lleva el neutro 2 debajo: el público no desaparece al cambiar
 ];
 const AMB_FADE = 1.5, AMB_CRUCE = 6, AMB_FADE_TANDA = 4;
 /** Video del túnel con "🔊 Con ambiente" (en cualquier tanda): al empezar a reproducirse entra este ambiente, a este volumen. */

@@ -21,7 +21,7 @@ def broker(puerto, **env):
     return p
 
 async def main():
-    pub = broker(PUB); priv = broker(PRIV, USUARIOS='panel:clave-panel-1,obs:clave-obs-2', MAX_MENSAJE='1048576')
+    pub = broker(PUB); priv = broker(PRIV, USUARIOS='panel:clave-panel-1,obs-overlay:WXWpNPqt8cJbFxn5p9gh', MAX_MENSAJE='1048576')
     if not pub or not priv:
         print('AVISO prueba omitida: no se pudo iniciar el servidor MQTT local (falta aedes)'); print('\nRESUMEN 0/0'); return
     try:
@@ -39,13 +39,14 @@ async def main():
             # ---- cambiar a solo el privado ----
             await cp.check('#redPriv'); await cp.uncheck('#redPub')
             ok('Sin claves no se puede aplicar', await cp.is_disabled('#redAplicar') and 'Completa usuario y clave' in await cp.inner_text('#cxRed'))
-            await cp.fill('#privClave', 'clave-panel-1'); await cp.fill('#obsClave', 'clave-obs-2')
+            await cp.fill('#privClave', 'clave-panel-1')
+            ok('Sin campos de usuario ni clave de OBS', not await cp.locator('#obsUsu').count())
             await cp.click('#redAplicar'); await cp.wait_for_timeout(300); await cp.click('#dlgSi')
             await cp.wait_for_selector('#status.ok', timeout=15000); await cp.wait_for_timeout(500)
             ok('Aplicar recarga el panel conectado SOLO al privado (con usuario y clave)', await cp.evaluate("localStorage.getItem('pva2_red')") == 'privado' and 'privado' in await cp.inner_text('#cxBr') and 'localhost' not in await cp.inner_text('#cxBr'), await cp.inner_text('#cxBr'))
             lnk = await cp.input_value('#lnkOverlay')
-            ok('El link de OBS lleva ?red=privado y el usuario de OBS después de #', '&red=privado' in lnk and lnk.endswith('#u=obs&p=clave-obs-2') and 'clave-panel' not in lnk, lnk)
-            ok('Aviso de que el link lleva la clave', 'no lo compartas' in await cp.inner_text('#lnkPriv'))
+            ok('El link de OBS es corto: ?red=privado y sin usuario ni clave', '&red=privado' in lnk and '#' not in lnk and 'clave' not in lnk, lnk)
+            ok('Aviso: OBS entra con su usuario de solo lectura', 'obs-overlay' in await cp.inner_text('#lnkPriv'))
             ok('El link del panel lleva la red pero ninguna clave', '&red=privado' in await cp.input_value('#lnkPanel') and '#' not in await cp.input_value('#lnkPanel'))
 
             # ---- OBS con el link ----
@@ -53,7 +54,7 @@ async def main():
             ov = await B.new_page(); ov.on('pageerror', lambda e: ERRS.append('OV ' + str(e)))
             await ov.goto(lnk.replace('overlay.html?', 'overlay.html?preview&')); await ov.wait_for_timeout(2500)
             txt = lambda pg: pg.evaluate('document.body.textContent.toUpperCase()')
-            ok('OBS se conecta al privado con su usuario y recibe lo guardado', 'PRIVADO UNO' in await txt(ov))
+            ok('OBS se conecta al privado con el usuario de lectura incluido y recibe lo guardado', 'PRIVADO UNO' in await txt(ov))
             await cp.fill('[data-f="team2.name"]', 'EN VIVO PRIVADO'); await cp.wait_for_timeout(1500)
             ok('Cambios en vivo por el privado', 'EN VIVO PRIVADO' in await txt(ov))
             ok('Las vistas previas del panel usan el mismo servidor y usuario', await cp.evaluate("[...document.querySelectorAll('iframe')].every(f => !f.src || (f.src.includes('red=privado') && f.src.includes('#u=panel')))"))
@@ -64,8 +65,8 @@ async def main():
             cm = await C.new_page(); await cm.goto(f'{U}/control.html?sala=privado1&nolock{LOC}'); await cm.wait_for_timeout(3000)
             ok('Clave incorrecta: el panel lo dice y no queda conectado', 'Usuario o clave incorrectos' in await cm.inner_text('#cxBr') and not await cm.locator('#status.ok').count(), await cm.inner_text('#cxBr'))
             await C.close()
-            ob = await B.new_page(); await ob.goto(lnk.split('#')[0].replace('overlay.html?', 'overlay.html?preview&')); await ob.wait_for_timeout(2500)
-            ok('OBS sin el usuario (link sin #) no se conecta al privado', 'PRIVADO UNO' not in await txt(ob)); await ob.close()
+            ob = await B.new_page(); await ob.goto(lnk.replace('overlay.html?', 'overlay.html?preview&') + '#u=obs-overlay&p=mala'); await ob.wait_for_timeout(2500)
+            ok('Un link antiguo con clave sigue mandando (clave mala: no se conecta)', 'PRIVADO UNO' not in await txt(ob)); await ob.close()
 
             # ---- mensajes grandes: en partes de menos de 1 MB ----
             img = 'data:image/png;base64,' + base64.b64encode(os.urandom(330000)).decode()   # ~440 000 caracteres cada uno
@@ -93,7 +94,7 @@ async def main():
             await cp.wait_for_selector('#status.ok', timeout=15000); await cp.wait_for_timeout(1500)
             br_txt = await cp.inner_text('#cxBr')
             ok('Ambos: conectado al privado y al público', br_txt.count('🟢') == 2 and 'privado' in br_txt, br_txt)
-            ok('El link de OBS lleva ?red=ambos y el usuario de OBS', '&red=ambos' in await cp.input_value('#lnkOverlay') and '#u=obs' in await cp.input_value('#lnkOverlay'))
+            ok('El link de OBS lleva ?red=ambos y ninguna clave', '&red=ambos' in (v := await cp.input_value('#lnkOverlay')) and '#' not in v)
             # volver a públicos: el link ya no lleva claves
             await cp.uncheck('#redPriv'); await cp.click('#redAplicar'); await cp.wait_for_timeout(300); await cp.click('#dlgSi')
             await cp.wait_for_selector('#status.ok', timeout=15000)

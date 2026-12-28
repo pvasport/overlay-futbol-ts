@@ -233,7 +233,7 @@ function logoDelTorneo(S: Partial<Estado> | null | undefined, L: Logos | null | 
   if (id) { const x = bibTorneos(L).find(y => y.id === id); if (x) return { logo: x, modo: 'elegido' }; }
   return { logo: LOGOS_INCLUIDOS[2], modo: 'omision' };
 }
-function leagueLogo(S: Partial<Estado> | null | undefined, L: Logos | null | undefined): Url { return srcLogo(logoDelTorneo(S, L).logo); }
+function leagueLogo(S: Partial<Estado> | null | undefined, L: Logos | null | undefined): Url { const x = logoDelTorneo(S, L).logo; return x.id === LOGO_NINGUNO ? '' : srcLogo(x); }
 const idLogoNuevo = (p: 'eq' | 'tor'): string => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 /** Estado completo: rellena lo que falte con los valores por omisión (datos antiguos o parciales). */
 function withDefaults(s?: Partial<Estado> | null): Estado {

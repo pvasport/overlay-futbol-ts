@@ -34,7 +34,7 @@ async def main():
         await cp.click('[data-amb="neutro1"]'); await ov.wait_for_function('MUS.ambId==="neutro1"', timeout=8000); await W(2200)
         ok('Encender', 'Un toque lo enciende en OBS, en loop de 3 a 83 s', await OV('[MUS.ambSon.s.loop, MUS.ambSon.s.loopStart, MUS.ambSon.s.loopEnd]') == [True, 3, 83])
         ok('Encender', 'Se oye de verdad', max(await OV('MUS.meter().map(x=>x.rms)')) > -40, await OV('MUS.meter().map(x=>x.rms)'))
-        ok('Panel', 'El botón queda encendido y confirma OBS', 'Sonando en OBS' in await cp.inner_text('[data-amb="neutro1"]') and 'air' in await cp.get_attribute('.tabs [data-tab="fx"]', 'class'))
+        ok('Panel', 'El botón queda encendido y confirma OBS', 'en OBS' in await cp.inner_text('[data-amb="neutro1"]') and 'air' in await cp.get_attribute('.tabs [data-tab="fx"]', 'class'))
         ok('Panel', 'El panel no baja el audio si no se escucha aquí', await cp.evaluate('MUE.ambId') == '')
         await tab('musica'); await cp.click('#muPlay'); await ov.wait_for_function('MUS.playing', timeout=20000); await W(500); await tab('fx')
         await cp.click('[data-fx="piro"]'); await ov.wait_for_function('MUS.fxId==="piro"', timeout=8000)

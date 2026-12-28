@@ -2,7 +2,7 @@
 // Constantes: valores que nunca cambian mientras corre la aplicación.
 // =====================================================================================
 
-const STATE_VERSION = '20261226-02';   // debe coincidir con ?v= en control.html y overlay.html
+const STATE_VERSION = '20261228-01';   // debe coincidir con ?v= en control.html y overlay.html
 
 // ---- Servidores MQTT ----
 // Públicos (gratis, abiertos: cualquiera puede escuchar) y uno privado (EMQX Serverless, con usuario y clave).
@@ -37,12 +37,15 @@ const BROKERS: readonly string[] = (() => {
   if (pedidos.length) return pedidos;
   return RED === 'privado' ? [SERVIDOR_PRIVADO] : RED === 'ambos' ? [SERVIDOR_PRIVADO, ...SERVIDORES_PUBLICOS] : SERVIDORES_PUBLICOS;
 })();
-/** Usuario y clave del servidor privado: el link de OBS los trae después de # (no viajan a ningún servidor web);
- *  el panel los guarda en este navegador (Sistema → Conexión con OBS). */
+/** Usuario y clave del servidor privado: OBS usa OBS_LECTOR (o los que traiga un link antiguo después de #); el panel,
+ *  los guardados en este navegador (Sistema → Conexión con OBS). */
+/** Usuario de OBS en el servidor privado, fijo en el código para que el link de OBS sea corto (sin usuario ni clave).
+ *  En EMQX solo puede leer el marcador y publicar el estado de OBS (/musicst y /ack): no puede cambiar nada. */
+const OBS_LECTOR = { u: 'obs-overlay', p: 'WXWpNPqt8cJbFxn5p9gh' };
 const CREDENCIALES_PRIVADO: { u: string; p: string } | null = (() => {
   const h = new URLSearchParams(location.hash.slice(1));
-  if (h.get('u')) return { u: h.get('u')!, p: h.get('p') || '' };
-  return Almacen.credencial('priv_panel');
+  if (h.get('u')) return { u: h.get('u')!, p: h.get('p') || '' };   // (links antiguos con usuario y clave)
+  return /overlay\.html$/.test(location.pathname) ? OBS_LECTOR : Almacen.credencial('priv_panel');
 })();
 const BROKER_NAMES: readonly string[] = BROKERS.map(u => u === SERVIDOR_PRIVADO ? 'privado' : (() => { try { return new URL(u).hostname.replace(/^(broker|test)\./, '').replace(/\.(io|com|org)$/, ''); } catch (e) { return u; } })());
 const TOPIC_BASE = 'overlayfutbol/v1/';
@@ -102,11 +105,14 @@ const DEFAULT_LOGOS: Logos = {};
 const VERSION_LOGOS_EQ = 2;
 /** Copia en el navegador de la biblioteca de equipos (la clave anterior, pva2_logos_equipos, queda como respaldo). */
 const BIB_EQ_LOCAL = 'logos_equipos2';   // (en este navegador: Almacen, prefijo pva2_)
+/** Asociación vacía: el partido va sin logo de torneo. */
+const LOGO_NINGUNO = 'aso/ninguna';
 const LOGOS_INCLUIDOS: readonly LogoBib[] = [
   { id: 'logos/quillota.png', n: 'ANFA Quillota', src: 'logos/quillota.png', alias: ['quillota'], pre: true, ab: 'QUI' },
   { id: 'logos/aflp.png', n: 'Asoc. Los Placeres', src: 'logos/aflp.png', alias: ['aflp', 'los placeres', 'aflp los placeres'], pre: true, ab: 'AFLP' },
   { id: 'logos/arfa.png', n: 'ARFA V Región', src: 'logos/arfa.png', alias: ['arfa', 'arfa v region', 'arfa quinta region'], pre: true, solo: 'torneo' },
   { id: 'aso/forestal', n: 'Forestal', src: 'logos/asociaciones/forestal.webp', alias: ['affa', 'asoc forestal', 'asociacion forestal'], pre: true, ab: 'AFFA' },
+  { id: LOGO_NINGUNO, n: 'Sin asociación', src: '', pre: true, solo: 'torneo' },   // torneo sin logo: el overlay no muestra ninguno
 ];
 /** Lista global de clubes por asociación (inmutable: no se edita ni se borra desde la página). Logos en logos/equipos/<asociación>/.
  *  Para sumar una asociación: su logo en logos/asociaciones/, una línea en LOGOS_INCLUIDOS y sus clubes aquí. */

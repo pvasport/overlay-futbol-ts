@@ -31,7 +31,7 @@ async def main():
         ok('Asociación del partido: la lista global (Quillota, Los Placeres, ARFA y Forestal)', all(v in ligas for v in ('logos/quillota.png', 'logos/aflp.png', 'logos/arfa.png', 'aso/forestal')), ligas)
         await cp.select_option('[data-ptliga="0"]', 'aso/forestal'); await W(800)
         g = await grupos(1)
-        ok('Menú del equipo: los 11 clubes de la Forestal, agrupados y primero', g and g[0][0] == 'Forestal' and len(g[0][1]) == 11 and 'eq/forestal/tranque-vergara' in g[0][1], g[:1])
+        ok('Menú del equipo: los 12 clubes de la Forestal (con Real Horizonte), agrupados y primero', g and g[0][0] == 'Forestal' and len(g[0][1]) == 12 and 'eq/forestal/tranque-vergara' in g[0][1], g[:1])
         vals = [v for _, vs in g for v in vs]
         ok('En un partido de equipos no se ofrecen asociaciones como equipo (ni ARFA)', not any(v.startswith('logos/') for v in vals))
         ok('Torneo: la Forestal llega a OBS con su logo', (await ov.get_attribute('#bug .league img', 'src')) == 'logos/asociaciones/forestal.webp')

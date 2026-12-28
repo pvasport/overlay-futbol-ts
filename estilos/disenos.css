@@ -176,8 +176,9 @@ main.dz-modo-tactil .dz-desliza { position:sticky; bottom:calc(78px + env(safe-a
 .dz-amb3 .dz-k3b { min-height:70px; padding-bottom:10px; }
 .dz-vol { display:grid; grid-template-columns:64px 48px minmax(0,1fr) 48px; gap:8px; align-items:center; margin-top:8px; font-size:13px; font-weight:700; color:var(--muted); }
 .dz-vol button { height:44px; padding:0; font-size:24px; font-weight:800; }
-.dz-vol b { position:relative; height:44px; border-radius:10px; overflow:hidden; display:grid; place-items:center; background:var(--dz-key); border:2px solid var(--dz-keyb); color:var(--txt); }
+.dz-vol b { position:relative; height:44px; border-radius:10px; overflow:hidden; display:grid; place-items:center; background:var(--dz-key, var(--in)); border:2px solid var(--dz-keyb, var(--line)); color:var(--txt); }
 .dz-vol b i { position:absolute; left:0; top:0; bottom:0; background:rgba(76,194,122,.25); } .dz-vol b { z-index:0; } .dz-vol b i { z-index:-1; }
+.dz-vol b input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; pointer-events:none; }
 .dz-fxb { width:100%; margin-top:8px; min-height:52px; font-size:15px; font-weight:800; }
 .dz-fxb.on { background:#c62828; border-color:#c62828; color:#fff; }
 :root[data-tema="dia"] .dz-vol b { background:#fff; color:#111; }

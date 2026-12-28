@@ -8,7 +8,6 @@ const ZONAS: [number, number, string, string][] = [[M_MIN, -20, COL.bgG, COL.fgG
 export const textoDb = (d: number): { txt: string; cls: string } =>
   ({ txt: d > M_MIN ? d.toFixed(1) + ' dB' : '-inf dB', cls: d >= -0.5 ? 'clip' : d >= -9 ? 'r' : d >= -20 ? 'y' : '' });
 /** Ganancia (0 a 1) → dB, como la muestra el fader de OBS. */
-export const gananciaDb = (g: number): string => (g > 0.001 ? (20 * Math.log10(g)).toFixed(1) : '-inf') + ' dB';
 
 export class Medidor {
   private lvl = [-Infinity, -Infinity]; private hold = [-Infinity, -Infinity]; private holdAt = [0, 0]; private last = performance.now();

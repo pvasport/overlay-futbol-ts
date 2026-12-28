@@ -18,5 +18,6 @@ function toggle(el: HTMLElement, on: unknown, wasOn: unknown) {
 function bump(el: HTMLElement, v: string | number) { if (el.textContent !== String(v)) { el.textContent = String(v); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } }
 
 function paintLogos() {
-  document.querySelectorAll<ElementoUI>('[data-l]').forEach(e => { const k = e.dataset.l, v = k === 'team1' ? teamLogo(S, L, 1) : k === 'team2' ? teamLogo(S, L, 2) : k === 'league' ? leagueLogo(S, L) : L[k!]; if (v && e.getAttribute('src') !== v) e.src = v as string; });
+  document.querySelectorAll<ElementoUI>('[data-l]').forEach(e => { const k = e.dataset.l, v = k === 'team1' ? teamLogo(S, L, 1) : k === 'team2' ? teamLogo(S, L, 2) : k === 'league' ? leagueLogo(S, L) : L[k!]; if (v && e.getAttribute('src') !== v) e.src = v as string;
+    if (k === 'league') { const d = v ? '' : 'none'; e.style.display = d; if (e.parentElement?.classList.contains('league')) e.parentElement.style.display = d; } });   // ("Sin asociación": sin logo de torneo)
 }

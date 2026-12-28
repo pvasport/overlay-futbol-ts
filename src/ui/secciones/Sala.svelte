@@ -5,11 +5,10 @@
   import BotonConfirmar from '../componentes/BotonConfirmar.svelte';
   import { moverSala } from '../panel/sala';
   const sala = $derived(seguir(c => c.sala) ?? '');
-  import { credencialesObs } from '../panel/red';
   const dir = location.href.split('?')[0].replace(/[^/]*$/, '');
-  const obs = credencialesObs(), red = paramsRed(obs);
-  // el link de OBS lleva los servidores elegidos y, si va el privado, el usuario de OBS (después de #); el del panel, sin claves
-  const links = $derived(sala ? { overlay: dir + 'overlay.html?sala=' + sala + red.q + red.h, panel: dir + 'control.html' + (Nube.activa() ? red.q.replace(/^&/, '?') : '?sala=' + sala + red.q) } : { overlay: '', panel: '' });
+  const red = paramsRed(null);
+  // los links llevan los servidores elegidos y nunca claves (OBS entra al privado con su usuario de lectura incluido)
+  const links = $derived(sala ? { overlay: dir + 'overlay.html?sala=' + sala + red.q, panel: dir + 'control.html' + (Nube.activa() ? red.q.replace(/^&/, '?') : '?sala=' + sala + red.q) } : { overlay: '', panel: '' });
 
   let copiado = $state<'' | 'overlay' | 'panel'>('');
   function copiar(k: 'overlay' | 'panel', e: MouseEvent): void {
@@ -27,7 +26,7 @@
 {#if sala && sala.length < 8}<div class="hint warnbox" id="salaDebil">⚠ Este código es corto y fácil de adivinar: cualquiera que lo adivine controla el marcador. Usa <b>Recrear sala</b> (código seguro de 8 caracteres).</div>{/if}
 <label>Overlay → pégalo en OBS como Fuente de navegador (1920×1080)</label>
 <div class="link"><input type="text" id="lnkOverlay" readonly value={links.overlay}><button data-copy="lnkOverlay" onclick={e => copiar('overlay', e)}>{copiado === 'overlay' ? '¡Copiado!' : 'Copiar'}</button></div>
-{#if RED !== 'publico'}<div class="hint" id="lnkPriv">{obs ? '🔒 Este link incluye la clave de OBS del servidor privado: pégalo solo en OBS y no lo compartas.' : '⚠ Falta el usuario de OBS del servidor privado (Sistema → Conexión con OBS): sin él, OBS no se conecta al privado.'}</div>{/if}
+{#if RED !== 'publico'}<div class="hint" id="lnkPriv">🔒 Link corto, sin claves: OBS entra al servidor privado con el usuario de solo lectura «{OBS_LECTOR.u}» (debe existir en EMQX).</div>{/if}
 <label>Panel de control → ábrelo en cualquier navegador, celular o tablet</label>
 <div class="link"><input type="text" id="lnkPanel" readonly value={links.panel}><button data-copy="lnkPanel" onclick={e => copiar('panel', e)}>{copiado === 'panel' ? '¡Copiado!' : 'Copiar'}</button></div>
 <div class="row" style="margin-top:6px"><button id="moverSala" onclick={moverSala}>Recrear sala (código nuevo)</button>{#if !acceso.usuario}<BotonConfirmar id="newRoom" class="warn" accion={nueva}>Crear sala nueva (vacía)</BotonConfirmar>{/if}

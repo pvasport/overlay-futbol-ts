@@ -7,6 +7,7 @@
   import { motorMusica } from '../panel/motor-musica';
   import { ui } from '../estado.svelte';
   import MezcladorAmbiente from '../componentes/MezcladorAmbiente.svelte';
+  import VolumenPM from '../componentes/VolumenPM.svelte';
   import { efectoTocar as tocar, efectoVolumen as volumen, ambienteAlternar as ambiente } from '../panel/acciones';
   const S = $derived(estado());
   const ahora = () => panel()?.ahora() ?? Date.now();
@@ -59,18 +60,15 @@
   </div>
   <div class="row"><button id="fxStop" class="warn" disabled={!actual} onclick={detener}>■ Detener{actual ? ' · ' + actual.name + ' ' + Math.ceil(actual.dur - pos) + ' s' : ''}</button></div>
   <label class="row fxgol"><input type="checkbox" id="fxGol" checked={S?.fxGol !== false} onchange={e => { const v = e.currentTarget.checked; cambiar(S => { S.fxGol = v; }); }}> 🎆 Pirotecnia con cada gol (2 s después del ¡GOL!)</label>
-  <div class="row muvol"><span>Volumen de efectos</span><input type="range" id="fxVol" min="0" max="100" value={vol} oninput={e => volumen(+e.currentTarget.value)}><b>{vol}%</b></div>
+  <VolumenPM etiqueta="Efectos" k="fx" id="fxVol" valor={vol} fijar={volumen} />
   <div class="mugrp">Ambiente de estadio (en loop)</div>
-  <div class="ambfila"><div class="fxgrid">
+  <div class="ambchips">
     {#each AMB_LISTA as a (a.id)}
       {@const on = amb?.id === a.id}
-      <button class="fxb" class:on data-amb={a.id} aria-pressed={on} onclick={() => ambiente(a.id)} title="Un toque lo enciende y otro lo apaga">
-        <span class="ic">{a.ic}</span><b>{a.name}</b><small>{on ? (all.some(x => x.amb === a.id) ? '🔊 Sonando en OBS' : '⏳ Enviando a OBS…') : '🔁 loop sin fin'}</small>
-        <i style:width={on ? '100%' : '0'}></i>
-      </button>
+      <button class="ambc" class:on data-amb={a.id} aria-pressed={on} onclick={() => ambiente(a.id)} title="{a.name}: un toque lo enciende y otro lo apaga">{a.ic} {a.c}<small>{on ? (all.some(x => x.amb === a.id) ? '🔊 en OBS' : '⏳ enviando…') : 'loop'}</small></button>
     {/each}
   </div>
-  <MezcladorAmbiente /></div>
+  <MezcladorAmbiente />
   <div class="hint">Suena junto con la música, en su propio canal. Al tocar otro ambiente, los dos se cruzan en 6 s sin que baje el volumen. Al encender <b>cualquier tanda</b> se desvanece en 4 s sobre la música que entra; un video del túnel con <b>🔊 Con ambiente</b> lo vuelve a encender (Neutro 1 al 50 %) justo cuando empieza: vuelve a encenderlo cuando quieras.</div>
   <div class="hint">Los efectos salen por el overlay de OBS <b>encima de la música y la tanda, sin cortarlas</b>, con su propio volumen. Todos quedan al mismo nivel y este volumen vale para todos. El medidor de Música también los muestra.</div>
 </div>

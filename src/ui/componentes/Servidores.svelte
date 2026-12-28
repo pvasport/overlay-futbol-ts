@@ -1,17 +1,17 @@
 <!-- Servidores: públicos y/o privado (EMQX con usuario y clave). Se aplica recargando el panel (src/ui/panel/red.ts). -->
 <script lang="ts">
-  import { aplicarRed, credencialesPanel, credencialesObs } from '../panel/red';
+  import { aplicarRed, credencialesPanel } from '../panel/red';
   import { confirmar } from '../panel/confirmacion.svelte';
-  const cp = credencialesPanel(), co = credencialesObs();
+  const cp = credencialesPanel();
   let pub = $state(RED !== 'privado'), priv = $state(RED !== 'publico');
-  let usu = $state(cp?.u ?? 'panel'), clave = $state(cp?.p ?? ''), usuObs = $state(co?.u ?? 'obs'), claveObs = $state(co?.p ?? '');
+  let usu = $state(cp?.u ?? 'panel'), clave = $state(cp?.p ?? '');
   const red = $derived<Red | null>(pub && priv ? 'ambos' : priv ? 'privado' : pub ? 'publico' : null);
-  const faltaClave = $derived(priv && (!usu.trim() || !clave || !usuObs.trim() || !claveObs));
-  const cambio = $derived(red !== RED || (priv && (usu !== (cp?.u ?? '') || clave !== (cp?.p ?? '') || usuObs !== (co?.u ?? '') || claveObs !== (co?.p ?? ''))));
+  const faltaClave = $derived(priv && (!usu.trim() || !clave));
+  const cambio = $derived(red !== RED || (priv && (usu !== (cp?.u ?? '') || clave !== (cp?.p ?? ''))));
   async function aplicar(): Promise<void> {
     if (!red || faltaClave) return;
     if (!await confirmar('¿Cambiar los servidores?\n\nEl panel se recargará. Después copia de nuevo el link del overlay (Sistema → Sala y links) y pégalo en OBS: el link lleva los servidores elegidos. Mejor hacerlo fuera de un partido.', { si: 'Aplicar' })) return;
-    aplicarRed(red, priv ? { u: usu.trim(), p: clave } : null, priv ? { u: usuObs.trim(), p: claveObs } : null);
+    aplicarRed(red, priv ? { u: usu.trim(), p: clave } : null);
   }
 </script>
 
@@ -23,11 +23,9 @@
     <div class="srvcred">
       <label>Usuario del panel<input id="privUsu" autocomplete="username" bind:value={usu}></label>
       <label>Clave del panel<input id="privClave" type="password" autocomplete="current-password" bind:value={clave}></label>
-      <label>Usuario de OBS<input id="obsUsu" autocomplete="off" bind:value={usuObs}></label>
-      <label>Clave de OBS<input id="obsClave" type="password" autocomplete="new-password" bind:value={claveObs}></label>
     </div>
-    <div class="hint">Las claves quedan guardadas solo en este navegador. La de OBS va dentro del link del overlay.</div>
+    <div class="hint">La clave del panel queda en este navegador (y en tu cuenta). OBS no necesita clave: entra con su usuario de solo lectura «{OBS_LECTOR.u}», que debe existir en EMQX.</div>
   {/if}
-  {#if !red}<div class="hint warnbox">Elige al menos uno.</div>{:else if faltaClave}<div class="hint warnbox">Completa usuario y clave del panel y de OBS.</div>{/if}
+  {#if !red}<div class="hint warnbox">Elige al menos uno.</div>{:else if faltaClave}<div class="hint warnbox">Completa usuario y clave del panel.</div>{/if}
   <button id="redAplicar" disabled={!red || faltaClave || !cambio} onclick={aplicar}>Aplicar (recarga el panel)</button>
 </div>

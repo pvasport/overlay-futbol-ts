@@ -134,7 +134,7 @@ async def main():
         await cp2.wait_for_timeout(1500)
         # ---- desde la pantalla real (Aplicar recarga el panel): el aviso tiene que salir antes de la recarga ----
         await cp.evaluate('''() => { const v = (id, x) => { const e = document.getElementById(id); e.value = x; e.dispatchEvent(new Event('input', {bubbles: true})); };
-          document.getElementById('redPriv').click(); setTimeout(() => { v('privUsu', 'panelu2'); v('privClave', 'clave3'); v('obsUsu', 'obsu2'); v('obsClave', 'clave4');
+          document.getElementById('redPriv').click(); setTimeout(() => { v('privUsu', 'panelu2'); v('privClave', 'clave3');
           setTimeout(() => { document.getElementById('redAplicar').click(); setTimeout(() => document.getElementById('dlgSi').click(), 300); }, 200); }, 200); }''')
         t0=time.time()
         ok('Aplicar servidores en la pantalla: el otro equipo se reconecta solo en segundos (sin esperar la revisión de cada minuto)', await esperar_async(lambda: cp2.evaluate("Almacen.leerTexto('red')==='ambos' && BROKERS.length===4 && (Almacen.credencial('priv_panel')||{}).u==='panelu2'"), 12), await cp2.evaluate("[Almacen.leerTexto('red'), BROKERS.length]"))

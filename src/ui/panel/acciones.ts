@@ -8,11 +8,20 @@ const nom = (n: Lado): string => { const c = panel(); return c ? equipo(c.S, n).
 
 // ---- marcador ----
 /** + / − sin animación. */
-export function sumar(n: Lado, d: number): void { conDeshacer(`${d > 0 ? '+' : '−'} gol ${nom(n)}`, () => cambiar((S, c) => { const t = equipo(S, n); t.score = Math.max(0, t.score + d); if (d < 0) fxQuitarGol(S, c.ahora()); })); }
+/** − quita también el último goleador (la lista nunca tiene más goles que el marcador); un + justo después lo devuelve
+ *  (corregir un toque de más no pierde el nombre). */
+const quitados: Record<Lado, Gol[]> = { 1: [], 2: [] };
+export function sumar(n: Lado, d: number): void {
+  conDeshacer(`${d > 0 ? '+' : '−'} gol ${nom(n)}`, () => cambiar((S, c) => {
+    const t = equipo(S, n), g = (t.goals = t.goals || []); t.score = Math.max(0, t.score + d);
+    if (d < 0) { fxQuitarGol(S, c.ahora()); while (g.length > t.score) quitados[n].push(g.pop()!); }
+    else if (g.length < t.score && quitados[n].length) g.push(quitados[n].pop()!);
+  }));
+}
 /** ¡GOL!: suma 1, lanza la animación, anota el minuto del cronómetro (12:30 → 12') y, 2 s después, la pirotecnia. */
 export function gol(n: Lado): void {
   conDeshacer(`¡GOL! ${nom(n)}`, () => cambiar((S, c) => {
-    const t = equipo(S, n); t.score++; S.goal = { team: n, id: Date.now() }; fxConGol(S, c.ahora());
+    const t = equipo(S, n); t.score++; S.goal = { team: n, id: Date.now() }; fxConGol(S, c.ahora()); quitados[n].length = 0;
     (t.goals = t.goals || []).push({ min: minutoDeJuego(S), name: '' });   // en el descuento: "45+2"
   }));
 }

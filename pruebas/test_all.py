@@ -59,7 +59,9 @@ async def main():
         ok('Goleador: nombre a mayúscula', (await cp.eval_on_selector('#gList1 .gr input:nth-child(2)', 'e=>e.value')) == 'AGUSTÍN REYES')
         await cp.click('[data-sc="1,-1"]'); await w(300)
         ok('Botón − resta sin animación nueva', (await ov.inner_text('#s1')) == '0')
+        ok('Botón − quita también al goleador de la lista', await cp.eval_on_selector_all('#gList1 .gr', 'e=>e.length') == 0)
         await cp.click('[data-sc="1,1"]'); await w(300)
+        ok('Botón + justo después lo devuelve con su nombre', (await cp.eval_on_selector('#gList1 .gr input:nth-child(2)', 'e=>e.value')) == 'AGUSTÍN REYES')
         # --- tarjetas + aviso
         await ov.wait_for_timeout(5000)
         await cp.click('[data-card="1,yellow,1"]'); await w(700)
