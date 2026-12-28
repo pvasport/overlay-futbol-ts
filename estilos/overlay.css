@@ -292,6 +292,7 @@
   body.lite #hg .hg-base:after, body.lite #hg.on .hg-fw { animation:none; }
   body.lite #champ .head, body.lite #champ .armL, body.lite #champ .armR, body.lite #champ .fb { animation:none !important; }
   #lineup { z-index:2; }
+  #bug { transition:opacity .3s; } body.a3d #bug { opacity:0 !important; }   /* formación en estadio 3D: su cabecera va en el lugar del marcador */
 
   /* formación: columnas en modo lista */
   #lineup .lcols { display:flex; gap:18px; padding:16px 44px 0; font-size:16px; font-weight:800; letter-spacing:3px; color:var(--accent); }

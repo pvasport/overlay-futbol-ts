@@ -2,7 +2,7 @@
 // Constantes: valores que nunca cambian mientras corre la aplicación.
 // =====================================================================================
 
-const STATE_VERSION = '20261228-01';   // debe coincidir con ?v= en control.html y overlay.html
+const STATE_VERSION = '20261228-02';   // debe coincidir con ?v= en control.html y overlay.html
 
 // ---- Servidores MQTT ----
 // Públicos (gratis, abiertos: cualquiera puede escuchar) y uno privado (EMQX Serverless, con usuario y clave).
@@ -79,7 +79,9 @@ const DEFAULT_STATE: Estado = {
   lower: { d: 1 },      // overlay inferior: diseño 1 y todo heredado
   gente: [], per: { d: 1, foto: true, red: true, nr: true, seg: 8 },   // personas de la transmisión y su overlay
   lite: false,          // modo liviano: sin efectos continuos en holograma e hinchas
-  lineupMode: 'list',   // 'list' = lista con posición · 'pitch' = cancha con esquema
+  lineupMode: 'list',   // 'list' = lista con posición · 'pitch' = cancha con esquema · '3d' = estadio 3D
+  lu3d: { f: 'atardecer', t: 'escudo', c: 'arco', l: 'pva' },
+  cort: { id: 0, lg: 0 },
   holoPos: 'left',      // deja espacio para una persona al costado
   holoStyle: 'glass',   // 'glass' = translúcido (OBS) · 'solid' = sólido (chroma key)
   holoRows: [{ k: 'path', on: true }, { k: 'scorers', on: true }, { k: 'staff', on: true }],
@@ -157,6 +159,11 @@ const XI_KEYS = ['gk', 'def', 'mid', 'fwd'] as const;
 type ClaveXI = typeof XI_KEYS[number];
 const XI_POS: Record<ClaveXI, string> = { gk: 'ARQUERO', def: 'DEFENSA', mid: 'MEDIOCAMPO', fwd: 'DELANTERO' };
 const XI_MAX: Record<ClaveXI, number> = { gk: 1, def: 4, mid: 4, fwd: 3 };
+
+// ---- formación en estadio 3D: segundo en que entra cada línea (arquero, defensa, medios, delanteros) ----
+const LU3D_LINEAS: readonly number[] = [3.05, 5.05, 7.05, 9.05];
+/** Dónde se detiene con "Pausar" o "Siguiente línea": cada línea ya entró; la última, el equipo completo. */
+const LU3D_PARADAS: readonly number[] = [4.5, 6.5, 8.5, 12.3];
 
 // ---- holograma ----
 const HOLO_ROWS: readonly [FilaHolo['k'], string][] = [['path', 'Rondas y rivales'], ['scorers', 'Goleadores'], ['staff', 'Cuerpo técnico']];

@@ -4,6 +4,7 @@
   import { estado, cambiar, panel } from '../panel/contexto.svelte';
   import { equipo, LADOS } from '../panel/util';
   import { pre, presionar, alAire, cuenta } from '../panel/previsualizacion.svelte';
+  import Mando3D from '../componentes/Mando3D.svelte';
   const S = $derived(estado());
   const clase = (id: string) => 'grow' + (S ? (alAire(S, id) ? ' on' : ' off') : '') + (pre.id === id ? ' pv' : '');
   const SIMPLES = [['tBug', 'Marcador'], ['tIntro', 'Presentación'], ['tHalf', 'Entretiempo'], ['tResult', 'Resultado'], ['tPens', 'Penales'], ['tLower', 'Lower']] as const;
@@ -41,4 +42,5 @@
     {/each}
   </div>
 {/each}
+<Mando3D />
 <div class="hint">Verde = al aire. <b>1er toque:</b> el cambio se ve solo en la <b>VISTA PREVIA</b> y el botón queda amarillo. <b>2º toque antes de 10 s:</b> sale al aire. Si no lo vuelves a tocar, se cancela solo. <b>Ocultar</b> algo que está al aire es inmediato: un solo toque.</div>

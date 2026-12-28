@@ -168,6 +168,20 @@ function setFormation(t: EquipoConfig, f: Esquema): void {
   t.formation = f;
 }
 
+// ---- formación en estadio 3D ----
+/** Clave de la foto de un jugador (por equipo y nombre: sirve en todos sus partidos). Encuadre en la misma clave + '#'. */
+const claveFoto = (equipo: string, nombre: string): string => 'jug:' + claveEquipo(equipo) + '|' + claveEquipo(nombre.replace(/\s*\(C\)\s*/i, ' '));
+/** Encuadre de una foto: acercamiento, alto y si viene sin fondo. */
+function encuadreFoto(v: unknown): { z: number; y: number; s: boolean } {
+  const [z, y, s] = String(v || '').split(','), n = (x: string, d: number, a: number, b: number) => Number.isFinite(+x) && x ? Math.max(a, Math.min(b, +x)) : d;
+  return { z: n(z, 1, .5, 3), y: n(y, 0, -1, 1), s: s === '1' };
+}
+/** Segundo en que va la formación 3D al aire, y si está detenida esperando la orden de seguir. */
+function vaAlineacion(s: EnPantalla, ahora: number): { t: number; quieta: boolean } {
+  const t = (s.luPos || 0) + Math.max(0, ahora - (s.luAt || 0)) / 1000, h = s.luHasta || 0;
+  return h && t >= h ? { t: h, quieta: true } : { t, quieta: false };
+}
+
 // ---- holograma ----
 /** Resumen del camino a la final (se calcula a partir de los resultados cargados). */
 function holoStats(path: RondaCamino[] | undefined) {

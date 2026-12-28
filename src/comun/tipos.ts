@@ -59,7 +59,11 @@ interface PaletaGuardada { n: string; main: Color; dark: Color; accent: Color }
 interface Reloj { running: boolean; startedAt: number; baseMs: number }
 interface EnPantalla { bug: boolean; intro: boolean; result: boolean; half: boolean; pens: boolean; lineup: number; holo: number; champ: number; lower: boolean;
   /** Personas: ids pedidas (una, o los presentes en rotación) y cuándo se pidió (reinicia los turnos). */
-  per: string[]; perAt: number }
+  per: string[]; perAt: number;
+  /** Formación en estadio 3D: desde cuándo corre (hora de OBS), desde qué segundo y dónde se detiene (0 = sigue sola). */
+  luAt?: number; luPos?: number; luHasta?: number }
+/** Formación en estadio 3D: fondo, forma de las tarjetas, estilo de la cortina y logo de la cortina. */
+interface Ajustes3D { f: 'atardecer' | 'dia' | 'noche' | 'camara'; t: 'escudo' | 'placa' | 'circulo'; c: 'arco' | 'diagonal' | 'barras'; l: 'pva' | 'equipo' }
 /** Overlay inferior "Lower" del partido: diseño (1–6) y lo cambiado solo para este partido. Lo que falta se hereda:
  *  campeonato = título de la Presentación, división = su subtítulo, nombres de los equipos, color del escudo, pie de omisión. */
 interface AjustesLower { d: number; camp?: string; div?: string; n1?: string; n2?: string; c1?: Color; c2?: Color; pie?: string }
@@ -124,7 +128,7 @@ interface Estado {
   // apariencia
   colors: Colores; palette: string; palettes: PaletaGuardada[];
   bugSize: 's' | 'm' | 'l'; bugShape: 'classic' | 'pill' | 'angular';
-  lite: boolean; lineupMode: 'list' | 'pitch';
+  lite: boolean; lineupMode: 'list' | 'pitch' | '3d'; lu3d: Ajustes3D;
   holoPos: 'left' | 'center' | 'right'; holoStyle: 'glass' | 'solid'; holoRows: FilaHolo[]; holoPlayer: boolean;
   pensStyle: 'duel' | 'bar';
   lower: AjustesLower;
@@ -135,6 +139,8 @@ interface Estado {
   /** Último cambio de jugador (Comentarista): sale o, entra i. El overlay lo muestra 10 s. */
   subEv: { team: number; o: Puesto; i: Puesto; id: number };
   music: Musica; tanda: TandaAlAire; pens: Penales;
+  /** Última cortina suelta: logo de PVA (0) o de un equipo. */
+  cort: { id: number; lg: 0 | Lado };
   /** Efecto de la botonera (FX_LISTA): seq cambia en cada toque, at = cuándo (reloj corregido); id '' = detener. */
   fx: { id: string; seq: number; at: number; vol: number; gol?: boolean };
   /** Pirotecnia automática 2 s después de cada ¡GOL! (por omisión, sí). */
@@ -263,6 +269,6 @@ interface ElementoUI extends HTMLInputElement {
 /** Lo que el overlay y el panel dejan en window (pruebas, depuración y el jugador 3D). */
 interface Window {
   MUS?: MotorMusica; SWINFO?: { mb: number | null; n: number; ver: string }; swAsk?: (m: string) => void;
-  P3D?: { mount?: (...a: any[]) => any; [k: string]: any }; P3D_STATUS?: string;
+  P3D?: { mount?: (...a: any[]) => any; [k: string]: any }; A3D?: { set(d: unknown, fresco?: boolean): void; cortina(o: unknown): void; precargar(d: unknown): void; [k: string]: any }; P3D_STATUS?: string;
   __S?: () => Estado; __commit?: () => void; __TT?: () => Tanda | null; __L?: () => Logos; __LIB?: () => Planteles;
 }

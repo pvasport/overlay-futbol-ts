@@ -639,3 +639,9 @@ body.locked [data-panel="pre"] section { opacity:.5; pointer-events:none; user-s
   .tb-g[data-g=""] { margin-bottom:-6px; }
   :root[data-tema="dia"] .tabs button { background:rgba(0,0,0,.035); }
 }
+
+/* formación en estadio 3D: mando al aire y fotos de los jugadores */
+.m3d { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; } .m3d button { flex:1 1 84px; min-height:44px; } .m3d .cie { flex-basis:100%; } .m3d span { font-size:12px; font-weight:700; color:var(--muted); }
+.fj3 { display:grid; grid-template-columns:repeat(auto-fill,minmax(68px,1fr)); gap:8px; } .f3 { text-align:center; } .f3 small { display:block; font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.f3 .cara { display:grid; place-items:center; width:56px; height:56px; margin:auto; padding:0; border-radius:50%; border:1px dashed var(--muted); background:center 15%/cover; font-size:20px; cursor:pointer; }
+.f3:has(.aj) { grid-column:1/-1; } .f3 .aj { display:grid; gap:6px; max-width:320px; margin:6px auto; } .f3 .aj input { width:100%; }

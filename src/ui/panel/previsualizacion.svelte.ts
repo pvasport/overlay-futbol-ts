@@ -31,7 +31,11 @@ export function siguiente(id: string, cur: EnPantalla): EnPantalla {
     if (ids.join() === (sh.per || []).join()) sh.per = []; else { sh.per = ids; sh.perAt = panel()?.ahora() ?? Date.now(); sh.lower = false; /* (hora de OBS) */ }
     return sh;
   }
-  if (Array.isArray(d)) { const [k, n] = d; sh[k] = sh[k] === n ? 0 : n; return sh; }
+  if (Array.isArray(d)) {
+    const [k, n] = d; sh[k] = sh[k] === n ? 0 : n;
+    if (k === 'lineup' && sh[k]) { sh.luAt = panel()?.ahora() ?? Date.now(); sh.luPos = 0; sh.luHasta = 0; }   // (estadio 3D: parte desde el comienzo)
+    return sh;
+  }
   sh[d] = !sh[d];
   if (sh[d] && d === 'half') sh.result = false;   // entretiempo y resultado usan la misma tarjeta
   if (sh[d] && d === 'result') sh.half = false;

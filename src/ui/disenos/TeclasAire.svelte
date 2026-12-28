@@ -5,6 +5,7 @@
   import { pre, alAire, cuenta } from '../panel/previsualizacion.svelte';
   import { TECLAS, tocarTecla } from '../panel/acciones';
   import { equipo } from '../panel/util';
+  import Mando3D from '../componentes/Mando3D.svelte';
   let { ids = null, clase = '' }: { ids?: string[] | null; clase?: string } = $props();
   const S = $derived(estado());
   const lista = $derived((ids ? TECLAS.filter(t => ids!.includes(t.id)) : TECLAS).filter(t => !S || botonHabilitado(S, t.id)));
@@ -20,3 +21,4 @@
     </button>
   {/each}
 </div>
+<Mando3D />

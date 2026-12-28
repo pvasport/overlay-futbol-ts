@@ -41,7 +41,7 @@ const p3dLogo = new Map<string, readonly [string, string]>();
 function j3dDe(n: number): string { try { const v = (JSON.parse(String(L['cam:' + claveEquipo(eqS(n).name)] || '{}')) || {}).j3d; return v === 'celebra' || v === 'domina' ? v : ''; } catch { return ''; } }
 function syncPlayer() {
   // uno a la vez: el del holograma (su ciclo) o, si no hay holograma, el de la formación (celebrando o dominando)
-  const h = S!.show.holo || 0, hOn = !!h && S!.holoPlayer !== false, lu = hOn ? 0 : S!.show.lineup || 0, modo = lu ? j3dDe(lu) : '';
+  const h = S!.show.holo || 0, hOn = !!h && S!.holoPlayer !== false, lu = hOn ? 0 : luClasica(S), modo = lu ? j3dDe(lu) : '';
   const n = hOn ? h : modo ? lu : 0;
   if (n) {
     const x = colores3dDe(L, eqS(n).name), cr = teamLogo(S, L, n as Lado), a = p3dLogo.get(cr), side = hOn ? S!.holoPos || 'left' : 'formacion';

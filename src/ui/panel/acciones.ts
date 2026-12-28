@@ -79,6 +79,18 @@ export function sacarTodo(): void {
   conDeshacer('Sacar todo', () => cambiar(S => { if (!habia) return false; S.show = Object.assign({}, S.show, { intro: false, half: false, result: false, pens: false, lineup: 0, holo: 0, champ: 0, lower: false, per: [] }); }));
 }
 
+// ---- formación en estadio 3D ----
+/** pausar: termina de entrar la línea y espera · linea: entra la siguiente y espera · seguir: corre sola hasta el final. */
+export function lineupMando(m: 'pausar' | 'linea' | 'seguir'): void {
+  cambiar((S, c) => {
+    const s = S.show; if (!s.lineup) return false;
+    const v = vaAlineacion(s, c.ahora()), hasta = m === 'seguir' ? 0 : LU3D_PARADAS.find(p => p > v.t + .05) || 0;
+    S.show = Object.assign({}, s, { luHasta: hasta }, v.quieta ? { luAt: c.ahora(), luPos: v.t } : {});
+  });
+}
+/** Cortina suelta con el logo de PVA (0) o de un equipo. */
+export function lanzarCortina(lg: 0 | Lado): void { cambiar(S => { S.cort = { id: Date.now(), lg }; }); }
+
 // ---- música ----
 const musicaDe = (S: Estado): Musica => S.music || (S.music = MUS_DEF());
 /** ¿Está sonando la música de fondo? */

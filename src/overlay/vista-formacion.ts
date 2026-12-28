@@ -30,7 +30,7 @@ let fjVisto = false;
 function fotoLineup() {
   if (!S) return;
   // con jugador 3D (a la derecha) no va la foto: la tarjeta se corre a la izquierda
-  const lu = S.show.lineup || 0, j = lu && !S.show.holo ? j3dDe(lu) : '', u = lu && !j ? urlSegura(L['fj' + lu]) : '', d = u ? String(L['fjd' + lu] || 1) : '', el = $('luFj'), im = el.querySelector('img')!;
+  const lu = luClasica(S), j = lu && !S.show.holo ? j3dDe(lu) : '', u = lu && !j ? urlSegura(L['fj' + lu]) : '', d = u ? String(L['fjd' + lu] || 1) : '', el = $('luFj'), im = el.querySelector('img')!;
   if (u) { el.dataset.d = d; if (im.getAttribute('src') !== u) im.src = u; }
   const lc = $('lineup').classList; lc.toggle('fjI', !!u && d !== '2'); lc.toggle('fjD', d === '2' || !!j);
   toggle(el, !!u, fjVisto); fjVisto = !!u;
