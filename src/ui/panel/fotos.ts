@@ -27,15 +27,19 @@ export function encuadrar(k: string, z: number, y: number): void {
 export function quitarFotos(claves: string[]): void {
   const c = panel(); if (!c) return; for (const k of claves) { delete c.L[k]; delete c.L[k + '#']; } c.commitLogos();
 }
+/** ¿Se pasa de x a y cambiando, agregando o quitando hasta n letras? */
+function parecido(x: string, y: string, n: number): boolean {
+  if (x === y) return true; if (!n) return false;
+  let i = 0; while (x[i] === y[i]) i++;
+  return [[1, 1], [0, 1], [1, 0]].some(([a, b]) => parecido(x.slice(i + a), y.slice(i + b), n - 1));
+}
 /** ¿Es el mismo jugador con el nombre corregido? (hasta 2 letras distintas, o un nombre o apellido agregado o quitado).
  *  Si no, es otra persona: la foto no lo sigue (queda sin jugador y se avisa en Fotos). */
 export function esCorreccion(de: string, a: string): boolean {
   const [x, y] = [de, a].map(v => nombreJug('', v).slice(1)); if (!x || !y) return false;
   const px = x.split(/\s+/), py = y.split(/\s+/), [m, M] = px.length < py.length ? [px, py] : [py, px];
   if (m.length > 1 && m.length < M.length && m.every(w => M.includes(w))) return true;
-  let f = Array.from({ length: y.length + 1 }, (_, j) => j);   // letras de diferencia
-  for (let i = 1; i <= x.length; i++) { const g = [i]; for (let j = 1; j <= y.length; j++) g[j] = Math.min(f[j] + 1, g[j - 1] + 1, f[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1)); f = g; }
-  return f[y.length] <= Math.min(2, Math.floor(x.length / 4));
+  return parecido(x, y, Math.min(2, Math.floor(x.length / 4)));
 }
 /** Una foto sin jugador pasa a otro (no pisa la que ya tenga). */
 export function pasarFoto(k: string, eq: string, a: string): void {

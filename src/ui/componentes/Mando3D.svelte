@@ -19,7 +19,7 @@
       {/if}
       <button class="warn cie" data-m3="cierre" onclick={() => tocarTecla('tLu' + S.show.lineup)}>Cierre con logo</button>
     {/if}
-    <span>Cortina</span>
+    <span class="hint">Cortina</span>
     <button data-m3="c0" onclick={() => lanzarCortina(0)}>PVA</button>
     {#each LADOS as n (n)}<button data-m3="c{n}" onclick={() => lanzarCortina(n)}>{equipo(S, n).abbr || equipo(S, n).name}</button>{/each}
   </div>

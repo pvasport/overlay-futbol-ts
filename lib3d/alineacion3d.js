@@ -198,14 +198,14 @@ function crearEstadio(ancho, alto) {
     }
     // ciudad y árboles
     const libre = (x, z) => Math.hypot(Math.max(0, Math.abs(x) - 60), Math.max(0, Math.abs(z) - 64)) > 52;
-    const casas = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial(), 1500), tch = ['#a5512f', '#b96a3f', '#d8cbb8', '#8c8f97', '#c9b192', '#7a3d2b', '#e6ddcf'];
-    let i = 0; while (i < 1500) { const x = (rnd() - .5) * 860, z = -470 + rnd() * 760; if (!libre(x, z)) continue; const h = 3 + rnd() * rnd() * 16; o.position.set(x, h / 2 - .4, z); o.rotation.y = (rnd() < .5 ? 0 : Math.PI / 2) + .06; o.scale.set(6 + rnd() * 8, h, 6 + rnd() * 7); o.updateMatrix(); casas.setMatrixAt(i, o.matrix); casas.setColorAt(i, col.set(tch[Math.floor(rnd() * 7)]).multiplyScalar(.75 + rnd() * .3)); i++; }
+    const casas = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial(), 1900), tch = ['#a5512f', '#b96a3f', '#d8cbb8', '#8c8f97', '#c9b192', '#7a3d2b', '#e6ddcf'];
+    let i = 0; while (i < 1900) { const x = (rnd() - .5) * 860, z = -470 + rnd() * 900; if (!libre(x, z)) continue; const h = 3 + rnd() * rnd() * 16; o.position.set(x, h / 2 - .4, z); o.rotation.y = (rnd() < .5 ? 0 : Math.PI / 2) + .06; o.scale.set(6 + rnd() * 8, h, 6 + rnd() * 7); o.updateMatrix(); casas.setMatrixAt(i, o.matrix); casas.setColorAt(i, col.set(tch[Math.floor(rnd() * 7)]).multiplyScalar(.75 + rnd() * .3)); i++; }
     casas.castShadow = casas.receiveShadow = true; esc.add(casas);
-    o.rotation.set(0, 0, 0); const arb = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial(), 1700);
-    i = 0; while (i < 1700) { const x = (rnd() - .5) * 800, z = -450 + rnd() * 720; if (!libre(x * 1.03, z * 1.03)) continue; const s = 2 + rnd() * 3.4; o.position.set(x, s * .8, z); o.scale.set(s, s * 1.15, s); o.updateMatrix(); arb.setMatrixAt(i, o.matrix); arb.setColorAt(i, col.setHSL(.24 + rnd() * .1, .32, .14 + rnd() * .12)); i++; }
+    o.rotation.set(0, 0, 0); const arb = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshLambertMaterial(), 2100);
+    i = 0; while (i < 2100) { const x = (rnd() - .5) * 800, z = -450 + rnd() * 860; if (!libre(x * 1.03, z * 1.03)) continue; const s = 2 + rnd() * 3.4; o.position.set(x, s * .8, z); o.scale.set(s, s * 1.15, s); o.updateMatrix(); arb.setMatrixAt(i, o.matrix); arb.setColorAt(i, col.setHSL(.24 + rnd() * .1, .32, .14 + rnd() * .12)); i++; }
     arb.castShadow = true; esc.add(arb);
-    // cerros al fondo
-    for (let k = 0; k < 16; k++) { const m = poner(new T.IcosahedronGeometry(60 + rnd() * 60, 2), mat(amb === 'noche' ? '#141b28' : '#5d5a45'), -480 + k * 64, -34, -520 - rnd() * 60); m.scale.y = .7 + rnd() * .5; }
+    // cerros en todo el horizonte
+    for (let k = 0; k < 44; k++) { const an = k / 44 * Math.PI * 2, ra = 500 + rnd() * 50, m = poner(new T.IcosahedronGeometry(60 + rnd() * 60, 2), mat(amb === 'noche' ? '#141b28' : '#5d5a45'), Math.cos(an) * ra, -34, Math.sin(an) * ra); m.scale.y = .7 + rnd() * .5; }
     r.shadowMap.needsUpdate = true;
   }
   function dibujar(c) { cam.fov = c.fov; cam.position.set(...c.p); cam.up.set(0, 1, 0); cam.lookAt(...c.m); cam.updateProjectionMatrix(); r.render(esc, cam); return r.domElement; }
@@ -285,14 +285,36 @@ const motor = (() => {
 
   /* ---------- cámara y cancha ---------- */
   const AN = 92, LA = 100, FOV = 32;
+  // Vistas: de dónde parte la cámara (arquero) y dónde termina (equipo completo). m = punto que mira, d = distancia,
+  // e = altura y a = giro, en grados · p < 1: se aleja antes · esc = tamaño de las tarjetas · esp = refleja la cancha
+  // (desde atrás del arco) · lado = se ve desde el costado: con el equipo a la derecha va en espejo.
+  const FRENTE = { m1: [0, 0, -15.8], d1: 176, e1: 34.6 }, COSTADO = { m1: [14.6, 0, 0], d1: 178, e1: 50, a0: -90, a1: -90, lado: true };
+  const VISTAS = {
+    clasica: { m0: [0, 5, -61], d0: 113.6, e0: 19.5, ...FRENTE },
+    orbita: { m0: [0, 5, -56], d0: 104, e0: 21, a0: -62, ...FRENTE },
+    vuelta: { m0: [0, 12, -40], d0: 116, e0: 31, a0: -180, ...FRENTE },
+    dron: { m0: [0, 5, -52], d0: 92, e0: 24, a0: 58, m1: [2, 0, -11], d1: 182, e1: 36, a1: 30 },
+    cenital: { m0: [0, 0, -47], d0: 120, e0: 52, m1: [0, 0, -14], d1: 226, e1: 60, esc: 1.32 },
+    arco: { m0: [0, 3, -34], d0: 92, e0: 32, a0: 180, m1: [0, 0, 19], d1: 184, e1: 40, a1: 180, esp: true },
+    cesped: { m0: [0, 9, -46], d0: 58, e0: 5, p: .5, ...FRENTE },
+    lateral: { m0: [15, 0, -35], d0: 110, e0: 38, p: .4, ...COSTADO },
+    cespedLateral: { m0: [0, 9, -40], d0: 60, e0: 5, p: .26, ...COSTADO }
+  };
+  const vista = () => VISTAS[est.vista] || VISTAS.clasica;
   function camara(u) {
-    const d = Math.sin(vivo * .5) * .8, ar = Math.pow(u, .85);
-    return { fov: FOV, p: [d * (1 - u * .4), mez(43, 100, ar), mez(46, 126, u)], m: [0, mez(5, 0, u), mez(-61, -18.8, u)] };
+    const v = vista(), s = v.lado && est.derecha ? -1 : 1, k = Math.pow(u, v.p || 1), r = Math.PI / 180;
+    const f = est.mueve && est.completa ? vivo - est.completa : 0, vaiven = 10 * Math.sin(f * .5);   // final en movimiento: se mece, un poco más lejos
+    const d = mez(v.d0, v.d1, k) * (1 + .07 * tr(f, 0, 3, E.suave)), e = mez(v.e0, v.e1, k) * r, a = (s * mez(v.a0 || 0, v.a1 || 0, u) + vaiven + Math.sin(vivo * .5) * .5) * r;
+    const m = v.m0.map((q, i) => mez(q, v.m1[i], k) * (i ? 1 : s));
+    return { fov: FOV, m, p: [m[0] + d * Math.sin(a) * Math.cos(e), m[1] + d * Math.sin(e), m[2] + d * Math.cos(a) * Math.cos(e)] };
   }
   function proyector(c) {
     const sub = (a, b) => a.map((v, i) => v - b[i]), nor = v => { const l = Math.hypot(...v); return v.map(q => q / l); }, cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     const z = nor(sub(c.m, c.p)), x = nor(cr(z, [0, 1, 0])), y = cr(x, z), f = H / 2 / Math.tan(c.fov * Math.PI / 360);
-    return (X, Y, Z) => { const v = sub([X, Y, Z], c.p), d = dt(v, z); return d < 2 ? null : [W / 2 + dt(v, x) / d * f, H / 2 - dt(v, y) / d * f, f / d]; };
+    const cam = q => { const v = sub(q, c.p); return [dt(v, x), dt(v, y), dt(v, z)]; }, pan = q => [W / 2 + q[0] / q[2] * f, H / 2 - q[1] / q[2] * f, f / q[2]];
+    const pr = (X, Y, Z) => { const q = cam([X, Y, Z]); return q[2] < 2 ? null : pan(q); };
+    pr.plano = pts => { const q = pts.map(cam), o = []; q.forEach((a, i) => { const b = q[(i + 1) % q.length]; if (a[2] >= 2) o.push(a); if ((a[2] >= 2) !== (b[2] >= 2)) { const k = (2 - a[2]) / (b[2] - a[2]); o.push(a.map((v, n) => mez(v, b[n], k))); } }); return o.map(pan); };   // recorta lo que queda detrás de la cámara
+    return pr;
   }
   const mund = (x, y) => [(x - .5) * AN, 0, (y - .5) * LA];
   function linea(pr, pts, k, an) {
@@ -306,31 +328,35 @@ const motor = (() => {
   const LINEAS = [[poli([-21, -Z], [-21, -Z + 17], [21, -Z + 17], [21, -Z]), .1], [poli([-10, -Z], [-10, -Z + 6], [10, -Z + 6], [10, -Z]), .25], [arco(-Z + 11.4, 11, Math.PI / 2 + ang, Math.PI / 2 - ang), .35], [poli([0, -Z], [-X, -Z], [-X, Z], [0, Z]), .2], [poli([0, -Z], [X, -Z], [X, Z], [0, Z]), .2], [seg([-X, 0], [X, 0]), .8], [arco(0, 11.5, -Math.PI / 2, Math.PI * 1.5), .8], [poli([-21, Z], [-21, Z - 17], [21, Z - 17], [21, Z]), 2], [poli([-10, Z], [-10, Z - 6], [10, Z - 6], [10, Z]), 2.1], [arco(Z - 11.4, 11, -Math.PI / 2 - ang, -Math.PI / 2 + ang), 2.2]];
   function cancha(pr, t) {
     const t1 = P.plegar + .25, k = tr(t, t1, 1.5, E.io); if (k <= 0) return;
-    const cuad = (z0, z1) => { const pts = [...seg([-X, z0], [X, z0], 2), ...seg([X, z0], [X, z1], 4), ...seg([X, z1], [-X, z1], 2), ...seg([-X, z1], [-X, z0], 4)].map(q => pr(q[0], 0, q[1])); let u = null; g.beginPath(); for (const p of pts) { if (!p) continue; u ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); u = p; } g.closePath(); };
-    const lejos = -Z, cerca = mez(-Z, Math.min(Z, camZ - 6), k); cuad(lejos, cerca);
+    const cuad = (z0, z1) => { g.beginPath(); pr.plano([[-X, 0, z0], [X, 0, z0], [X, 0, z1], [-X, 0, z1]]).forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); };
+    const lejos = -Z, cerca = mez(-Z, Z, k); cuad(lejos, cerca);
     const q = g.createLinearGradient(0, 200, 0, H); const al = est.fondo === 'nada' ? .82 : .78; q.addColorStop(0, rgba(mezclar(pal.base, pal.medio, .55), al * .8)); q.addColorStop(1, rgba(pal.base, al + .08)); g.fillStyle = q; g.fill();
     g.fillStyle = rgba(pal.claro, .055); for (let i = 0; i < 10; i += 2) { const a = -Z + i * LA / 10; if (a >= cerca) break; cuad(a, Math.min(cerca, a + LA / 10)); g.fill(); }
     g.strokeStyle = pal.claro; g.lineJoin = 'round'; g.lineCap = 'butt'; for (const [p, d] of LINEAS) linea(pr, p, tr(t, t1 + d, 1.25, E.io), 4.2);
   }
-  let camZ = 0;
   function escena(t) {
     const F = est.tiempos, d = est.filas.map(f => Math.max(...f.map(q => q.y))); let u = 0;
     for (let i = 1; i < 4; i++) u = mez(u, Math.pow(lim((d[i] - .05) / .86), .9) * .86, tr(t, F[i] - .5, 1.05, E.suave));
     u = mez(u, 1, tr(t, F[3] + 1.5, 1.7, E.suave));
-    const c = camara(u), pr = proyector(c); camZ = c.p[2];
+    if (t > F[3] + 3.2) est.completa = est.completa || vivo;
+    const c = camara(u), pr = proyector(c), vis = vista(), cola = []; est.zonas = [];
     if (est.fondo !== 'nada') {
       if (est3) g.drawImage(est3.dibujar(c), 0, 0, W, H);
       else { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, pal.medio); q.addColorStop(1, pal.base); g.fillStyle = q; g.fillRect(0, 0, W, H); }   // sin WebGL
       const v = g.createRadialGradient(W / 2, H * .5, 420, W / 2, H * .5, 1180); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, rgba(mezclar(pal.base, '#000000', .5), .5)); g.fillStyle = v; g.fillRect(0, 0, W, H);
     }
-    cancha(pr, t); const hm = 17 * mez(1.24, 1, u);
+    cancha(pr, t); const hm = 17 * mez(1.24, 1, u) * (vis.esc || 1);
     est.filas.forEach((f, i) => f.forEach((j, n) => {
-      const s = F[i] + n * .1, k = lim((t - s) / 1.05); if (k <= 0 || !j.carta) return; const m = mund(j.x, j.y), p = pr(m[0], 0, m[2] + 3); if (!p) return;
+      const s = F[i] + n * .1, k = lim((t - s) / 1.05); if (k <= 0 || !j.carta) return; const m = mund(vis.esp ? 1 - j.x : j.x, j.y), p = pr(m[0], 0, m[2] + 3); if (!p) return;
       const pop = lim((t - s) / .55), h = hm * p[2] * mez(.15, 1, E.reb(pop)), sube = (1 - E.sal(pop)) * -h * .35, fl = k >= 1 ? Math.sin(vivo * 1.7 + n) * h * .006 : 0;
       const cam = lim((vivo - j.cambio) / .9), a = k < 1 ? (1 - E.sal5(k)) * -Math.PI * 3 : (1 - E.sal5(cam)) * -Math.PI * 2;   // un cambio al aire: esa tarjeta da una vuelta
-      g.fillStyle = `rgba(0,0,0,${.42 * pop})`; g.beginPath(); g.ellipse(p[0], p[1] + h * .015, h * .3 * (.35 + .65 * Math.abs(Math.cos(a))), h * .045, 0, 0, 7); g.fill();
-      carta(cam < .25 && j.antes ? j.antes : j.carta, p[0], p[1] + sube + fl, h, a, lim((t - s - .8) / .6));
+      est.zonas.push([p[0], p[1], h]);
+      cola.push([p[2], () => {
+        g.fillStyle = `rgba(0,0,0,${.42 * pop})`; g.beginPath(); g.ellipse(p[0], p[1] + h * .015, h * .3 * (.35 + .65 * Math.abs(Math.cos(a))), h * .045, 0, 0, 7); g.fill();
+        carta(cam < .25 && j.antes ? j.antes : j.carta, p[0], p[1] + sube + fl, h, a, lim((t - s - .8) / .6));
+      }]);
     }));
+    cola.sort((a, b) => a[0] - b[0]).forEach(q => q[1]());   // primero las de más atrás
   }
 
   /* ---------- cortina ---------- */
@@ -428,7 +454,7 @@ function tiempo() {
 async function armar(d) {
   try { await Promise.all([800, 700, 500].map(p => document.fonts.load(p + ' 40px Poppins', 'ÁÑ'))); } catch { /* letra de respaldo */ }
   const [marca, equipo] = await Promise.all([logo('pva'), logo(d.logo).catch(() => null)]), pal = equipo || d.colores ? paletaEquipo(equipo && await cargarImg(d.logo), d.colores) : PVA;
-  const e = { key: d.key, equipo: d.nombre, titulo: 'Formación', formacion: d.esquema, forma: d.forma, cortina: d.cortina, fondo: d.fondo === 'camara' ? 'nada' : 'estadio', logoCortina: d.logoCortina, tiempos: d.tiempos, pal, marca, escudo: equipo, cort: d.logoCortina === 'equipo' && equipo || marca, filas: [] };
+  const e = { key: d.key, equipo: d.nombre, titulo: 'Formación', formacion: d.esquema, vista: d.vista, derecha: d.derecha, mueve: d.mueve && !d.lite, completa: E0 && E0.key === d.key ? E0.completa : 0, zonas: [], forma: d.forma, cortina: d.cortina, fondo: d.fondo === 'camara' ? 'nada' : 'estadio', logoCortina: d.logoCortina, tiempos: d.tiempos, pal, marca, escudo: equipo, cort: d.logoCortina === 'equipo' && equipo || marca, filas: [] };
   const previos = E0 && E0.key === d.key ? E0.filas : null, pl = [d.forma, d.cortina, pal.base, pal.medio, pal.claro, pal.acento].join();
   const fotos = new Map(); await Promise.all(d.filas.flat().filter(p => p.foto).map(async p => fotos.set(p.foto, await cargarImg(p.foto).catch(() => null))));   // sin foto (o dañada): silueta
   usar(e);   // desde aquí, sin esperas: el dibujo en curso usa los colores de su propia alineación
@@ -476,7 +502,7 @@ async function set(d, fresco) {
   if (mio !== turno) return;
   if (nueva && E0) fotoPrev = copia();
   // lo que tardó en llegar (y en armarse) no se descuenta: la alineación parte desde su primer cuadro
-  if (d.at !== atVisto) { const x = d.ahora() - d.at; lag = fresco && x > 0 && x < 15000 ? x : 0; atVisto = d.at; }
+  if (d.at !== atVisto) { const x = d.ahora() - d.at; lag = fresco && x > 0 && x < 19000 ? x : 0; atVisto = d.at; }
   e.n = ++nArmado; D = d; E0 = e; cierreAt = 0; andar();
 }
 async function cortina({ logo: l, colores }) {
@@ -485,4 +511,4 @@ async function cortina({ logo: l, colores }) {
   cort = { at: seg(), e: { cortina: D ? D.cortina : 'arco', pal, marca: x, escudo: x, cort: x } }; andar();
 }
 async function precargar(d) { if (!D && d.fondo !== 'camara') { const im = await cargarImg(d.logo).catch(() => null); if (!D && im) motor.estadio(paletaEquipo(im, d.colores), d.fondo, 'PVA SPORT'); } logo('pva'); }
-window.A3D = { set, cortina, precargar, estado: () => ({ n: D ? D.n : 0, t: D && E0 ? +tiempo().toFixed(2) : -1, cierre: !!cierreAt, cort: !!cort, corre, tarjetas: E0 ? E0.filas.map(f => f.filter(j => j.carta).length) : [], fondo: E0 ? E0.fondo : '', pal: E0 ? E0.pal : null, nombres: E0 ? E0.filas.flat().map(j => j.nombre) : [], fotos: E0 ? E0.filas.flat().filter(j => j.foto).length : 0 }) };
+window.A3D = { set, cortina, precargar, estado: () => ({ n: D ? D.n : 0, t: D && E0 ? +tiempo().toFixed(2) : -1, cierre: !!cierreAt, cort: !!cort, corre, tarjetas: E0 ? E0.filas.map(f => f.filter(j => j.carta).length) : [], vista: E0 ? E0.vista : '', zonas: E0 ? E0.zonas : [], fondo: E0 ? E0.fondo : '', pal: E0 ? E0.pal : null, nombres: E0 ? E0.filas.flat().map(j => j.nombre) : [], fotos: E0 ? E0.filas.flat().filter(j => j.foto).length : 0 }) };

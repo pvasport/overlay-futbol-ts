@@ -94,7 +94,7 @@
   .ghead .gmin { width:70px; flex:none; padding-left:4px; }
   .ghead .gname { flex:1; padding-left:4px; }
   .ghead .gdel { width:38px; flex:none; }
-  .glist { display:flex; flex-direction:column; gap:6px; margin:8px 0; }
+  .glist, .bibdatos, .bibvids { display:flex; flex-direction:column; gap:6px; margin:8px 0; }
   .glist .gr { display:flex; gap:6px; align-items:center; }
   .glist .gr input:first-child { width:70px; flex:none; }
   .glist .gr button { padding:6px 10px; }
@@ -261,7 +261,7 @@
   .cats .cc { min-width:0; display:flex; flex-direction:column; gap:6px; }
   .cats .cc > textarea { margin:0; }
   .cats .ctn { display:none; font-size:11px; font-weight:800; letter-spacing:1px; color:var(--muted); text-transform:uppercase; }
-  .cats .cat.off { opacity:.45; } .cats .cat.off .cath::after { content:"  · oculta en pantalla"; color:var(--muted); font-weight:600; letter-spacing:0; text-transform:none; }
+  .cats .cat.off { opacity:.45; } .cats .cat.off .cath::after { content:"  · oculta en pantalla"; } .cath small, .cats .cat.off .cath::after { color:var(--muted); font-weight:600; letter-spacing:0; text-transform:none; }
   .addb { align-self:flex-start; padding:7px 12px; font-size:13px; }
   .libr { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:6px; align-items:center; margin-top:auto; } .libr button { padding:8px 12px; font-size:13px; }
   .libr.xilib { margin:0 0 10px; padding:8px; background:var(--sf1); border:1px solid var(--line); border-radius:10px; }
@@ -332,7 +332,6 @@ body.locked [data-panel="pre"] section { opacity:.5; pointer-events:none; user-s
 .implist .it small { color:var(--muted); display:block; }
 
 /* ---- Biblioteca ---- */
-.bibdatos { display:flex; flex-direction:column; gap:6px; margin:8px 0; }
 .bibdatos .dt { display:grid; grid-template-columns:minmax(120px,200px) 1fr auto auto; gap:8px; align-items:center; }
 .bibdatos .dt code { font-size:14px; color:var(--acct); }
 .bibdatos .dt small { color:var(--muted); grid-column:1/-1; margin-top:-4px; }
@@ -349,7 +348,6 @@ body.locked [data-panel="pre"] section { opacity:.5; pointer-events:none; user-s
 .bibgrid .it .solo { display:flex; align-items:center; gap:4px; font-size:11px; color:var(--muted); cursor:pointer; }
 .bibgrid .it .solo input { width:auto; margin:0; }
 .bibgrid .it .bt .filebtn { padding:3px 8px; font-size:12px; cursor:pointer; }
-.bibvids { display:flex; flex-direction:column; gap:6px; margin:8px 0; }
 .bibvids .it { display:flex; gap:10px; align-items:center; padding:8px 10px; border:1px solid var(--line); border-radius:10px; }
 .bibvids .it span { flex:1; }
 .bibvids .it small { color:var(--muted); display:block; }
@@ -631,8 +629,8 @@ body.locked [data-panel="pre"] section { opacity:.5; pointer-events:none; user-s
 }
 
 /* formación en estadio 3D: mando al aire y fotos de los jugadores */
-.m3d { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; } .m3d button { flex:1 1 84px; min-height:44px; } .m3d .cie { flex-basis:100%; } .m3d span { font-size:12px; font-weight:700; color:var(--muted); }
-.fj3 { display:grid; grid-template-columns:repeat(auto-fill,minmax(68px,1fr)); gap:8px; } .f3 { text-align:center; } .f3 small { display:block; font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.m3d { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; } .m3d button { flex:1 1 84px; min-height:44px; } .m3d .cie { flex-basis:100%; }
+.fj3 { display:grid; grid-template-columns:repeat(auto-fill,minmax(68px,1fr)); gap:8px; } .f3 { text-align:center; } .f3 small { display:block; font-size:11px; }
 .cara { display:grid; place-items:center; width:56px; height:56px; margin:auto; padding:0; border-radius:50%; border:1px dashed var(--muted); background:center 15%/cover; font-size:20px; cursor:pointer; }
-.f3:has(.aj) { grid-column:1/-1; } .f3 .aj { display:grid; gap:6px; max-width:320px; margin:6px auto; } .f3 .aj input { width:100%; }
-.f3s { border:1px solid #d9a441; border-radius:8px; padding:8px; margin:8px 0; font-size:13px; } .f3s div { display:grid; grid-template-columns:36px 1fr auto auto; gap:8px; align-items:center; margin-top:6px; } .f3s .cara { width:36px; height:36px; }
+.f3:has(.aj) { grid-column:1/-1; } .f3 .aj { display:grid; gap:6px; }
+.f3s { border:1px solid #d9a441; padding:8px; margin:8px 0; } .f3s div { display:grid; grid-template-columns:36px 1fr auto auto; gap:8px; align-items:center; } .f3s .cara { width:36px; height:36px; }

@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync, rmSync, cpSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { minifySync, parseSync } from 'rolldown/experimental';
-import { transform as transformarCss } from 'lightningcss';
+import { transform as transformarCss, Features } from 'lightningcss';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -56,7 +56,7 @@ writeFileSync(join(RAIZ, 'js', 'mqtt.min.js'), minificar('mqtt.js', readFileSync
 // Estilos: estilos/*.css (fuente) → css/*.css (minificados; OBS usa Chrome 103)
 rmSync(join(RAIZ, 'css'), { recursive: true, force: true }); mkdirSync(join(RAIZ, 'css'));
 for (const f of readdirSync(join(RAIZ, 'estilos')).filter(f => f.endsWith('.css'))) {
-  const { code } = transformarCss({ filename: f, code: readFileSync(join(RAIZ, 'estilos', f)), minify: true, targets: { chrome: 103 << 16, safari: 15 << 16 } });
+  const { code } = transformarCss({ filename: f, code: readFileSync(join(RAIZ, 'estilos', f)), minify: true, exclude: Features.LightDark, targets: { chrome: 103 << 16, safari: 15 << 16 } });
   writeFileSync(join(RAIZ, 'css', f), code);
 }
 

@@ -35,7 +35,7 @@ async def main():
         await cp.evaluate("""t=>{ S.team1.roster=t; const p=parseRoster(t).starters; ensureXI(S.team1); let i=0; for(const [k,c] of [['gk',1],['def',4],['mid',3],['fwd',3]]) for(let j=0;j<c;j++) S.team1.xi[k][j]={num:p[i].num,name:p[i++].name};
           S.team2.xi=structuredClone(S.team1.xi); elegirEquipo(S.team1,EQUIPOS_INCLUIDOS.find(x=>x.n==='Tranque Vergara')); elegirEquipo(S.team2,EQUIPOS_INCLUIDOS.find(x=>x.n==='Juventud Cantera')); commit(); }""", PLANTEL)
         await clic('[data-lumode="3d"]'); await cp.wait_for_timeout(500)
-        ok('Vista Estadio 3D: ajustes, fotos y cortinas', await cp.locator('[data-l3]').count()==4 and await cp.locator('[data-fj3]').count()==2 and await cp.locator('[data-m3="c0"]').count()>=1 and await cp.locator('[data-m3="pausar"]').count()==0)
+        ok('Vista Estadio 3D: ajustes, fotos y cortinas', await cp.locator('[data-l3]').count()==7 and await cp.locator('[data-fj3]').count()==2 and await cp.locator('[data-m3="c0"]').count()>=1 and await cp.locator('[data-m3="pausar"]').count()==0)
         # fotos
         await cp.set_input_files('[data-f3v="1"]',[D+'/10.png',D+'/7-perez.jpg',D+'/99.png']); await cp.wait_for_timeout(1500)
         f=await cp.evaluate("[L['jug:TRANQUE VERGARA|MATIAS ROJAS#'],L['jug:TRANQUE VERGARA|JOAQUIN PEREZ#'],Object.keys(L).filter(k=>k.startsWith('jug:')).length]")
@@ -76,6 +76,27 @@ async def main():
         await cp.evaluate("S.lu3d=Object.assign({},S.lu3d,{f:'camara',t:'placa',c:'diagonal'}); S.lite=true; S.team1.formation='4-4-2'; S.team1.xi.mid[3]=S.team1.xi.fwd[2]; commit()"); await cp.click('#tLu1', click_count=2); s=await hasta(ov, lambda s: s['t']>13.5)
         a=await ov.evaluate("(()=>{const c=document.getElementById('a3d'),x=document.createElement('canvas');x.width=x.height=4;const g=x.getContext('2d');g.drawImage(c,0,c.height*.5,4,4,0,0,4,4);return g.getImageData(0,0,1,1).data[3]})()")
         ok('Tu cámara: 4-4-2, fondo transparente', s['tarjetas']==[1,4,4,2] and s['fondo']=='nada' and a==0, (s['tarjetas'],a)); await ov.screenshot(path=D+'/camara.png')
+        # cámaras: con el equipo completo, las 11 tarjetas enteras (bajo la cabecera y dentro de la pantalla) en todas las vistas
+        vistas=await cp.evaluate("[...document.querySelectorAll('[data-l3=v] option')].map(o=>o.value)"); mal=[]; nv=0
+        ok('Nueve cámaras para elegir', len(vistas)==9, vistas)
+        for eq in (1,2):
+            for esq in ('4-4-2','4-3-3'):
+                for v in vistas:
+                    for i in (('','1') if 'ateral' in v else ('',)):
+                        await cp.evaluate("([eq,esq,v,i])=>{S.lu3d=Object.assign({},S.lu3d,{f:'camara',t:'escudo',v,i,m:''}); S.lite=true; S.team1.formation=S.team2.formation=esq; S.team2.xi=structuredClone(S.team1.xi); S.show=Object.assign({},S.show,{lineup:eq,luAt:Date.now()-20000,luPos:0,luHasta:0}); commit()}",[eq,esq,v,i])
+                        s=await hasta(ov, lambda s: s['n']==eq and s['vista']==v and sum(s['tarjetas'])==11 and len(s['zonas'])==11 and s['t']>13, 9000); await ov.wait_for_timeout(250); s=await ov.evaluate(ST); nv+=1
+                        z=s['zonas']; arr=min(y-h for x,y,h in z); aba=max(y for x,y,h in z); lado=min(min(x-h*.4,1920-x-h*.4) for x,y,h in z)
+                        if len(z)!=11 or arr<150 or aba>1082 or lado<0: mal.append((eq,esq,v,i,round(arr),round(aba),round(lado)))
+                        if esq=='4-3-3' and 'ateral' in v:   # el arquero va del lado de su equipo
+                            izq=z[0][0]<960
+                            if izq!=((eq==1)!=(i=='1')): mal.append((eq,v,i,'lado'))
+        ok(f'Las 11 tarjetas enteras en las {nv} combinaciones, y cada equipo de su lado', not mal, mal)
+        await cp.evaluate("S.lu3d=Object.assign({},S.lu3d,{v:'vuelta',i:'',m:'1'}); S.lite=false; S.show=Object.assign({},S.show,{lineup:1}); commit()"); await ov.wait_for_timeout(2500); xs=[]; arr=[]; aba=[]
+        for _ in range(16):
+            await ov.wait_for_timeout(700); z=(await ov.evaluate(ST))['zonas']; xs.append(z[-1][0]); arr.append(min(y-h for x,y,h in z)); aba.append(max(y for x,y,h in z))
+        ok('Final en movimiento: la cámara se mece y nada se corta', max(xs)-min(xs)>40 and max(aba)<1082 and min(arr)>150, (round(max(xs)-min(xs)),round(min(arr)),round(max(aba))))
+        await cp.select_option('[data-l3="v"]','lateral'); s=await hasta(ov, lambda s: s['vista']=='lateral', 6000); ok('Cambiar la cámara desde el panel, al aire', s['vista']=='lateral')
+        await cp.evaluate("S.lu3d=Object.assign({},S.lu3d,{v:'clasica',m:''}); commit()")
         # vuelta a Cancha: sigue la de siempre
         await cp.click('#tLu1', click_count=2); await hasta(ov, lambda s: not s['corre'], 15000); await clic('[data-lumode="pitch"]'); await cp.wait_for_timeout(300); await cp.click('#tLu1', click_count=2); await ov.wait_for_timeout(1500)
         ok('Vista Cancha: igual que siempre, sin mando 3D', await ov.is_visible('#lineup') and await ov.locator('#luPks .pk').count()==11 and await cp.locator('[data-m3d]').count()==0)
@@ -91,7 +112,7 @@ async def main():
         await once(cel,'Bastián Reyes'); ok('Otro jugador en ese puesto: NO se lleva la foto ajena', not await tiene('BASTIÁN REYES') and await tiene('JOAQUÍN PÉREZ LAGOS'))
         ok('Un jugador escrito a mano también puede llevar foto', await cp.locator('[data-fj3="1"] .f3',has_text='REYES').count()==1)
         await cp.evaluate("S.team1.roster=S.team1.roster.replace('JOAQUÍN PÉREZ LAGOS','EMILIO TAPIA').replace('MATÍAS ROHAS','LUIS VERA'); for(const k of ['mid','fwd']) for(const p of S.team1.xi[k]) if(/ROHAS|ROJAS \\(C|JOAQU/.test(p.name)) p.name=''; commit()"); await cp.wait_for_timeout(500)
-        ok('Fotos sin jugador: se avisan (y dos con el mismo nombre no rompen el panel)', 'sin jugador en este plantel: 2' in await cp.locator('[data-f3s="1"]').inner_text(), await cp.locator('[data-f3s="1"] b').inner_text())
+        ok('Fotos sin jugador: se avisan (y dos con el mismo nombre no rompen el panel)', 'sin jugador: 2' in await cp.locator('[data-f3s="1"]').inner_text(), await cp.locator('[data-f3s="1"] b').inner_text())
         await cp.locator('[data-f3s="1"]').locator('xpath=..').screenshot(path=D+'/panel_fotos.png')
         await cp.locator('[data-f3s="1"] div',has_text='JOAQUIN').locator('select').select_option('EMILIO TAPIA'); await cp.wait_for_timeout(500)
         ok('Reasignar: la foto pasa al jugador elegido', await tiene('EMILIO TAPIA') and not await tiene('JOAQUÍN PÉREZ LAGOS') and not await tiene('JOAQUÍN PÉREZ'))

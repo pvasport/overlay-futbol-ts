@@ -63,7 +63,9 @@ interface EnPantalla { bug: boolean; intro: boolean; result: boolean; half: bool
   /** Formación en estadio 3D: desde cuándo corre (hora de OBS), desde qué segundo y dónde se detiene (0 = sigue sola). */
   luAt?: number; luPos?: number; luHasta?: number }
 /** Formación en estadio 3D: fondo, forma de las tarjetas, estilo de la cortina y logo de la cortina. */
-interface Ajustes3D { f: 'atardecer' | 'dia' | 'noche' | 'camara'; t: 'escudo' | 'placa' | 'circulo'; c: 'arco' | 'diagonal' | 'barras'; l: 'pva' | 'equipo' }
+interface Ajustes3D { f: 'atardecer' | 'dia' | 'noche' | 'camara'; t: 'escudo' | 'placa' | 'circulo'; c: 'arco' | 'diagonal' | 'barras'; l: 'pva' | 'equipo';
+  /** Cámara (VISTAS de lib3d/alineacion3d.js) · m: final en movimiento · i: en las laterales, el local va a la derecha. */
+  v: string; m: '' | '1'; i: '' | '1' }
 /** Overlay inferior "Lower" del partido: diseño (1–6) y lo cambiado solo para este partido. Lo que falta se hereda:
  *  campeonato = título de la Presentación, división = su subtítulo, nombres de los equipos, color del escudo, pie de omisión. */
 interface AjustesLower { d: number; camp?: string; div?: string; n1?: string; n2?: string; c1?: Color; c2?: Color; pie?: string }

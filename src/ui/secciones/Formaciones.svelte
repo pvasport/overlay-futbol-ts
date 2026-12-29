@@ -6,12 +6,16 @@
   import FotoJugador from './FotoJugador.svelte';
   import FotosJugadores from './FotosJugadores.svelte';
   import { seguirJugador, esCorreccion } from '../panel/fotos';
+  /** Ajustes del estadio 3D (S.lu3d): clave, título y opciones "valor:texto". */
   const AJ3D = [
-    ['f', 'Fondo', [['atardecer', 'Estadio al atardecer'], ['dia', 'Estadio de día'], ['noche', 'Estadio de noche'], ['camara', 'Tu cámara (liviano)']]],
-    ['t', 'Tarjeta', [['escudo', 'Escudo'], ['placa', 'Placa'], ['circulo', 'Medalla']]],
-    ['c', 'Cortina', [['arco', 'Arco'], ['diagonal', 'Diagonal'], ['barras', 'Barras']]],
-    ['l', 'Logo de la cortina', [['pva', 'PVA Sport'], ['equipo', 'El del equipo']]],
-  ] as const;
+    'v|Cámara|clasica:Clásica|orbita:Órbita|vuelta:Vuelta al estadio|dron:Dron diagonal|cenital:Cenital|arco:Desde el arco|cesped:Desde el césped|lateral:Lateral|cespedLateral:Césped lateral',
+    'i|Local (laterales)|:A la izquierda|1:A la derecha',
+    'm|Final|:Quieto|1:En movimiento',
+    'f|Fondo|atardecer:Atardecer|dia:Día|noche:Noche|camara:Tu cámara (liviano)',
+    't|Tarjeta|escudo:Escudo|placa:Placa|circulo:Medalla',
+    'c|Cortina|arco:Arco|diagonal:Diagonal|barras:Barras',
+    'l|Logo de la cortina|pva:PVA Sport|equipo:El del equipo',
+  ].map(x => x.split('|'));
   const S = $derived(estado());
 
   /** Jugadores del plantel (de la nómina pegada). */
@@ -137,7 +141,7 @@
 
 <div class="optbar">
   <div class="opt"><span class="ol">Vista en pantalla</span><div class="seg">{#each [['list', '☰ Lista (N°, nombre, posición)'], ['pitch', '⚽ Cancha (line up)'], ['3d', '🏟 Estadio 3D']] as const as [k, txt] (k)}<button data-lumode={k} class={(S?.lineupMode || 'list') === k ? 'on' : ''} onclick={() => cambiar(S => { S.lineupMode = k; })}>{txt}</button>{/each}</div></div>
-  {#if S?.lineupMode === '3d'}{#each AJ3D as [k, t, ops] (k)}<label class="fld">{t}<select data-l3={k} value={S.lu3d[k]} onchange={e => { const v = e.currentTarget.value; cambiar(S => { S.lu3d = Object.assign({}, S.lu3d, { [k]: v }); }); }}>{#each ops as [v, x] (v)}<option value={v}>{x}</option>{/each}</select></label>{/each}{/if}
+  {#if S?.lineupMode === '3d'}{#each AJ3D as [k, t, ...ops] (k)}<label class="fld">{t}<select data-l3={k} value={S.lu3d[k as keyof Ajustes3D]} onchange={e => { const v = e.currentTarget.value; cambiar(S => { S.lu3d = { ...S.lu3d, [k]: v }; }); }}>{#each ops as o (o)}<option value={o.split(':')[0]}>{o.split(':')[1]}</option>{/each}</select></label>{/each}{/if}
 </div>
 <div class="cats">
   <div class="cat head">{#each LADOS as n (n)}<div class="cc"><b id="fn{n}">{S ? equipo(S, n).name : ''}</b></div>{/each}</div>
@@ -157,14 +161,14 @@
       </div>
     {/each}
   </div>
-  {#if S?.lineupMode === '3d'}<div class="cat"><div class="cath">Fotos para el estadio 3D <small style="font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)">· al subir varias, 10.jpg va al número 10</small></div>
+  {#if S?.lineupMode === '3d'}<div class="cat"><div class="cath">Fotos para el estadio 3D <small>· al subir varias, 10.jpg va al número 10</small></div>
     {#each LADOS as n (n)}{@const t = equipo(S, n)}<div class="cc"><span class="ctn" data-n={n}>{t.name}</span><FotosJugadores {n} eq={t.name} lista={conFoto(t)} /></div>{/each}
   </div>
   {:else}
-  <div class="cat"><div class="cath">Foto de jugador <small style="font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)">· al costado de la formación, con la camiseta del equipo</small></div>
+  <div class="cat"><div class="cath">Foto de jugador <small>· al costado de la formación, con la camiseta del equipo</small></div>
     {#each LADOS as n (n)}<div class="cc"><span class="ctn" data-n={n}>{S ? equipo(S, n).name : ''}</span><FotoJugador {n} /></div>{/each}
   </div>{/if}
-  <div class="cat"><div class="cath">2 · Once titular <small style="font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)">· 💾 Guardar / Cargar: plantel, once y suplentes del equipo</small></div>
+  <div class="cat"><div class="cath">2 · Once titular <small>· 💾 Guardar / Cargar: plantel, once y suplentes del equipo</small></div>
     {#each LADOS as n (n)}
       {@const t = S ? ensureXI(equipo(S, n)) : null}
       <div class="cc"><span class="ctn" data-n={n}>{t?.name ?? ''}</span><div class="libr xilib" title="Guarda o carga el plantel, el once y los suplentes de este equipo"><button data-lsave={n} onclick={() => guardarLista(n)}>{guardado[n] ? '✔ Guardado' : '💾 Guardar'}</button><select data-llib={n} value={listaElegida(n)} onchange={e => (elegidaLib[n] = e.currentTarget.value)}>{#if nombresLib.length}{#each nombresLib as nm (nm)}<option value={nm}>{nm}</option>{/each}{:else}<option value="">(biblioteca vacía)</option>{/if}</select><button data-lload={n} onclick={() => cargarLista(n)}>Cargar</button></div><div class="seg sm"><span class="ol">Esquema</span>{#each ['4-3-3', '4-4-2'] as const as f (f)}<button data-form="{n},{f}" class={(t?.formation || '4-3-3') === f ? 'on' : ''} onclick={() => cambiar(S => setFormation(equipo(S, n), f))}>{f}</button>{/each}</div>
