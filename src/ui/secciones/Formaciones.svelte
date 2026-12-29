@@ -5,7 +5,7 @@
   import { equipo, LADOS, XIK, CTK, capital, sinMoverPagina } from '../panel/util';
   import FotoJugador from './FotoJugador.svelte';
   import FotosJugadores from './FotosJugadores.svelte';
-  import { moverFoto } from '../panel/fotos';
+  import { seguirJugador, esCorreccion } from '../panel/fotos';
   const AJ3D = [
     ['f', 'Fondo', [['atardecer', 'Estadio al atardecer'], ['dia', 'Estadio de día'], ['noche', 'Estadio de noche'], ['camara', 'Tu cámara (liviano)']]],
     ['t', 'Tarjeta', [['escudo', 'Escudo'], ['placa', 'Placa'], ['circulo', 'Medalla']]],
@@ -33,7 +33,7 @@
     const [a, b] = fila.querySelectorAll('input'), c = fila.querySelector('select')!;
     cambiar(S => {
       const t = equipo(S, n), lista = plantel(t), q = lista[i]; if (!q) return false;
-      moverFoto(t.name, q.name, b.value.trim() || q.name);
+      seguirJugador(t.name, q.name, b.value.trim() || q.name);
       q.num = numero(a.value); q.name = mayus(b.value.trim()) || q.name; q.pos = c.value;
       t.roster = rosterText(lista);
     }, false);
@@ -86,7 +86,18 @@
   }
   function ponerNombre(n: Lado, u: Ubic, el: HTMLInputElement, fin: boolean): void {
     if (fin) el.value = mayus(el.value.trim());
-    const v = el.value; cambiar(S => { puesto(S, n, u).name = v; }, false);
+    const v = el.value, de = el.dataset.de || '';
+    cambiar(S => {
+      const t = equipo(S, n); puesto(S, n, u).name = v; if (!fin) return;
+      const lista = plantel(t), q = lista.find(p => p.name === de);   // nombre corregido (no otro jugador): también en el plantel, y su foto lo sigue
+      if (esCorreccion(de, v) && !lista.some(p => p.name === v)) { if (q) { q.name = v; t.roster = rosterText(lista); } seguirJugador(t.name, de, v); }
+      el.dataset.de = v;
+    }, false);
+  }
+
+  /** Todos los que pueden llevar foto: el plantel y los escritos a mano en el once o la banca. */
+  function conFoto(t: EquipoConfig): Jugador[] {
+    const pl = plantel(t), X = xiLines(t); return pl.concat(XI_KEYS.flatMap(k => X[k] as Jugador[]).concat(t.subs).filter(x => x.name && !pl.some(p => p.name === x.name)));
   }
 
   // ---- biblioteca de listas: plantel, once y suplentes de cada equipo ----
@@ -120,7 +131,7 @@
       <option value="">{o.vacio}</option>
       {#each o.grupos as g (g.label)}<optgroup label={g.label}>{#each g.items as it (it.v)}<option value={it.v}>{it.txt}</option>{/each}</optgroup>{/each}
       {#if o.actual}<option value="__cur">{o.actual}</option>{/if}
-    </select><input class="num" type="text" inputmode="numeric" maxlength="3" placeholder="N°" value={x.num} oninput={e => ponerNumero(n, u, e.currentTarget)}><input class="nm" type="text" placeholder="Nombre" value={x.name} oninput={e => ponerNombre(n, u, e.currentTarget, false)} onchange={e => ponerNombre(n, u, e.currentTarget, true)}><button class="warn" style="padding:6px 10px" title="Vaciar" onclick={() => vaciar(n, u)}>✕</button>
+    </select><input class="num" type="text" inputmode="numeric" maxlength="3" placeholder="N°" value={x.num} oninput={e => ponerNumero(n, u, e.currentTarget)}><input class="nm" type="text" placeholder="Nombre" value={x.name} onfocus={e => { e.currentTarget.dataset.de = x.name; }} oninput={e => ponerNombre(n, u, e.currentTarget, false)} onchange={e => ponerNombre(n, u, e.currentTarget, true)}><button class="warn" style="padding:6px 10px" title="Vaciar" onclick={() => vaciar(n, u)}>✕</button>
   </div>
 {/snippet}
 
@@ -146,8 +157,8 @@
       </div>
     {/each}
   </div>
-  {#if S?.lineupMode === '3d'}<div class="cat"><div class="cath">Fotos para el estadio 3D <small style="font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)">· una por jugador; al subir varias, el número del archivo (10.jpg) dice de quién es</small></div>
-    {#each LADOS as n (n)}{@const t = equipo(S, n)}<div class="cc"><span class="ctn" data-n={n}>{t.name}</span><FotosJugadores {n} eq={t.name} lista={plantel(t)} /></div>{/each}
+  {#if S?.lineupMode === '3d'}<div class="cat"><div class="cath">Fotos para el estadio 3D <small style="font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)">· al subir varias, 10.jpg va al número 10</small></div>
+    {#each LADOS as n (n)}{@const t = equipo(S, n)}<div class="cc"><span class="ctn" data-n={n}>{t.name}</span><FotosJugadores {n} eq={t.name} lista={conFoto(t)} /></div>{/each}
   </div>
   {:else}
   <div class="cat"><div class="cath">Foto de jugador <small style="font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)">· al costado de la formación, con la camiseta del equipo</small></div>

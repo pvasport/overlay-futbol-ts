@@ -38,9 +38,9 @@ async def main():
         ok('Vista Estadio 3D: ajustes, fotos y cortinas', await cp.locator('[data-l3]').count()==4 and await cp.locator('[data-fj3]').count()==2 and await cp.locator('[data-m3="c0"]').count()>=1 and await cp.locator('[data-m3="pausar"]').count()==0)
         # fotos
         await cp.set_input_files('[data-f3v="1"]',[D+'/10.png',D+'/7-perez.jpg',D+'/99.png']); await cp.wait_for_timeout(1500)
-        f=await cp.evaluate("[L['jug:TRANQUE VERGARA|MATÍAS ROJAS#'],L['jug:TRANQUE VERGARA|JOAQUÍN PÉREZ#'],Object.keys(L).filter(k=>k.startsWith('jug:')).length]")
+        f=await cp.evaluate("[L['jug:TRANQUE VERGARA|MATIAS ROJAS#'],L['jug:TRANQUE VERGARA|JOAQUIN PEREZ#'],Object.keys(L).filter(k=>k.startsWith('jug:')).length]")
         ok('Varias fotos: cada una a su número (el que no existe se avisa), y sabe cuál viene sin fondo', f==['1,0,1','1,0,0',4], f)
-        ok('Foto liviana', await cp.evaluate("L['jug:TRANQUE VERGARA|MATÍAS ROJAS'].length")<60000)
+        ok('Foto liviana', await cp.evaluate("L['jug:TRANQUE VERGARA|MATIAS ROJAS'].length")<60000)
         # al aire
         await cp.click('#tLu1', click_count=2); s=await hasta(ov, lambda s: s['n']==1 and s['t']>.8)
         ok('Local al aire: 1-4-3-3, dos fotos, sin la formación clásica', s and s['tarjetas']==[1,4,3,3] and s['fotos']==2 and not await ov.is_visible('#lineup'), s)
@@ -79,10 +79,25 @@ async def main():
         # vuelta a Cancha: sigue la de siempre
         await cp.click('#tLu1', click_count=2); await hasta(ov, lambda s: not s['corre'], 15000); await clic('[data-lumode="pitch"]'); await cp.wait_for_timeout(300); await cp.click('#tLu1', click_count=2); await ov.wait_for_timeout(1500)
         ok('Vista Cancha: igual que siempre, sin mando 3D', await ov.is_visible('#lineup') and await ov.locator('#luPks .pk').count()==11 and await cp.locator('[data-m3d]').count()==0)
-        # quitar foto y mover con el nombre
-        await clic('[data-lumode="3d"]'); await cp.evaluate("(()=>{const e=document.querySelectorAll('#plst1 .pr')[7].querySelector('.nm'); e.value='MATÍAS LEÓN'; e.dispatchEvent(new Event('change',{bubbles:true}))})()"); await cp.wait_for_timeout(500)
-        ok('Corregir el nombre en el plantel: la foto lo sigue', await cp.evaluate("!!L['jug:TRANQUE VERGARA|MATÍAS LEÓN'] && !L['jug:TRANQUE VERGARA|MATÍAS ROJAS']"))
-        await cp.locator('[data-fj3="1"]').screenshot(path=D+'/panel_fotos.png')
+        # fotos: a quién siguen
+        await clic('[data-lumode="3d"]'); await cp.wait_for_timeout(300); tiene=lambda x: cp.evaluate("x=>!!L[claveFoto(L,'Tranque Vergara',x)]", x)
+        async def fila(i,v): await cp.evaluate("([i,v])=>{const e=document.querySelectorAll('#plst1 .pr')[i].querySelector('.nm'); e.value=v; e.dispatchEvent(new Event('change',{bubbles:true}))}",[i,v]); await cp.wait_for_timeout(500)
+        ok('Los tildes no importan', await tiene('Matias Rojas') and await tiene('MATÍAS ROJAS (C)'))
+        await fila(7,'MATÍAS ROHAS'); ok('Nombre corregido en el plantel: mismo UID y misma foto; con el nombre antiguo (formación guardada) también aparece', await tiene('MATÍAS ROHAS') and await tiene('MATÍAS ROJAS') and await cp.evaluate("uidJugador(L,'Tranque Vergara','Matías Rohas')")=='TRANQUE VERGARA|MATIAS ROJAS')
+        async def once(sel,v):
+            e=cp.locator(sel); await e.focus(); await e.fill(v); await e.press('Tab'); await cp.wait_for_timeout(600)
+        i=await cp.evaluate("[...document.querySelectorAll('#xi1 .nm')].findIndex(e=>e.value.startsWith('JOAQUÍN'))"); cel=f'#xi1 .xr:nth-of-type(n) .nm >> nth={i}'
+        await once(cel,'Joaquín Pérez Lagos'); ok('Corregido en el once: la foto lo sigue y el plantel queda igual', await tiene('JOAQUÍN PÉREZ LAGOS') and await cp.evaluate("S.team1.roster.includes('JOAQUÍN PÉREZ LAGOS')"))
+        await once(cel,'Bastián Reyes'); ok('Otro jugador en ese puesto: NO se lleva la foto ajena', not await tiene('BASTIÁN REYES') and await tiene('JOAQUÍN PÉREZ LAGOS'))
+        ok('Un jugador escrito a mano también puede llevar foto', await cp.locator('[data-fj3="1"] .f3',has_text='REYES').count()==1)
+        await cp.evaluate("S.team1.roster=S.team1.roster.replace('JOAQUÍN PÉREZ LAGOS','EMILIO TAPIA').replace('MATÍAS ROHAS','LUIS VERA'); for(const k of ['mid','fwd']) for(const p of S.team1.xi[k]) if(/ROHAS|ROJAS \\(C|JOAQU/.test(p.name)) p.name=''; commit()"); await cp.wait_for_timeout(500)
+        ok('Fotos sin jugador: se avisan (y dos con el mismo nombre no rompen el panel)', 'sin jugador en este plantel: 2' in await cp.locator('[data-f3s="1"]').inner_text(), await cp.locator('[data-f3s="1"] b').inner_text())
+        await cp.locator('[data-f3s="1"]').locator('xpath=..').screenshot(path=D+'/panel_fotos.png')
+        await cp.locator('[data-f3s="1"] div',has_text='JOAQUIN').locator('select').select_option('EMILIO TAPIA'); await cp.wait_for_timeout(500)
+        ok('Reasignar: la foto pasa al jugador elegido', await tiene('EMILIO TAPIA') and not await tiene('JOAQUÍN PÉREZ LAGOS') and not await tiene('JOAQUÍN PÉREZ'))
+        casos=await cp.evaluate("Object.keys(L).filter(k=>k.startsWith('jug:')).length"); await cp.click('#resetAll'); await cp.wait_for_timeout(300); await cp.click('#resetAll'); await cp.wait_for_timeout(700)
+        ok('Restablecer todo conserva las fotos', casos>0 and await cp.evaluate("Object.keys(L).filter(k=>k.startsWith('jug:')).length")==casos and await cp.evaluate("S.lineupMode")=='list', casos)
+        ok('OBS recibe lo mismo', await ov.evaluate("Object.keys(L).filter(k=>k.startsWith('jug:')).length")==casos)
         ok('Sin errores de JavaScript', not ERRS, ERRS[:3])
         await b.close()
     print(f'\n{sum(RES)}/{len(RES)} pruebas OK')

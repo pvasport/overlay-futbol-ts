@@ -169,8 +169,12 @@ function setFormation(t: EquipoConfig, f: Esquema): void {
 }
 
 // ---- formación en estadio 3D ----
-/** Clave de la foto de un jugador (por equipo y nombre: sirve en todos sus partidos). Encuadre en la misma clave + '#'. */
-const claveFoto = (equipo: string, nombre: string): string => 'jug:' + claveEquipo(equipo) + '|' + claveEquipo(nombre.replace(/\s*\(C\)\s*/i, ' '));
+/** UID de un jugador: nace de su equipo y su nombre (sin tildes ni "(C)") y queda fijo. Si el nombre se corrige, el nuevo
+ *  apunta al mismo UID (L['jid:' + nombre nuevo]) y el antiguo sigue valiendo: las formaciones guardadas no pierden la foto. */
+const nombreJug = (equipo: string, nombre: string): string => [equipo, nombre.replace(/\s*\(C\)\s*/i, ' ')].map(x => sinTildes(claveEquipo(x))).join('|');
+const uidJugador = (L: Logos, equipo: string, nombre: string): string => { const k = nombreJug(equipo, nombre); return String(L['jid:' + k] || k); };
+/** Clave de la foto de un jugador (su encuadre: la misma clave + '#'). */
+const claveFoto = (L: Logos, equipo: string, nombre: string): string => 'jug:' + uidJugador(L, equipo, nombre);
 /** Encuadre de una foto: acercamiento, alto y si viene sin fondo. */
 function encuadreFoto(v: unknown): { z: number; y: number; s: boolean } {
   const [z, y, s] = String(v || '').split(','), n = (x: string, d: number, a: number, b: number) => Number.isFinite(+x) && x ? Math.max(a, Math.min(b, +x)) : d;

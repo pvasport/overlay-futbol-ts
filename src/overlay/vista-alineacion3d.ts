@@ -11,7 +11,7 @@ const coloresPropios = (n: number): [string, string] | null => { const x = color
 function datosA3D(n: number) {
   const t = eqS(n), X = xiLines(t), a = S!.lu3d, s = S!.show;
   return { n, key: n + '|' + t.name, nombre: t.name, esquema: t.formation, logo: teamLogo(S, L, n as Lado), colores: coloresPropios(n),
-    filas: XI_KEYS.map(k => X[k].map(p => { const c = claveFoto(t.name, p.name), e = encuadreFoto(L[c + '#']); return { num: p.num, nombre: p.name, pos: XI_POS[k], foto: p.name ? urlSegura(L[c]) : '', zoom: e.z, dy: e.y, recorte: e.s }; })),
+    filas: XI_KEYS.map(k => X[k].map(p => { const c = claveFoto(L, t.name, p.name), e = encuadreFoto(L[c + '#']); return { num: p.num, nombre: p.name, pos: XI_POS[k], foto: p.name ? urlSegura(L[c]) : '', zoom: e.z, dy: e.y, recorte: e.s }; })),
     fondo: a.f, forma: a.t, cortina: a.c, logoCortina: a.l, lite: !!S!.lite, tiempos: LU3D_LINEAS, at: s.luAt || 0, pos: s.luPos || 0, hasta: s.luHasta || 0, ahora: () => Date.now() - clockSkew };
 }
 /** Pone, actualiza o saca la formación 3D. fresco = llegó recién (no es lo guardado al abrir el overlay). */

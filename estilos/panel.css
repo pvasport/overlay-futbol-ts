@@ -104,29 +104,19 @@
   [data-hg] .gr input { min-width:0; }
   button .tn { display:block; font-size:11.5px; font-weight:700; opacity:.9; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:.3px; }
   .plist { margin-top:6px; }
-  .xi .xh { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin:8px 0 2px; }
-  .xi .xr { display:flex; gap:6px; align-items:center; margin:4px 0; }
+  .xi .xh, .plist .ph { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin:8px 0 2px; }
+  .xi .xr, .plist .pr { display:flex; gap:6px; align-items:center; margin:4px 0; }
   .xi .xr select { width:190px; flex:none; min-width:0; }
   .xi .xr .num { width:54px; flex:none; text-align:center; font-weight:800; }
-  .xi .xr .nm { flex:1; min-width:0; }
+  .xi .xr .nm, .plist .pr .nm { flex:1; min-width:0; }
   .xi .xr.empty select { border-style:dashed; }
-  .plist .ph { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin:8px 0 2px; }
-  .plist .pr { display:flex; gap:6px; align-items:center; margin:4px 0; }
   .plist .pr .num { width:58px; flex:none; text-align:center; font-weight:800; }
   .plist .pr .num:placeholder-shown { border-style:dashed; }
-  .plist .pr .nm { flex:1; min-width:0; }
   .plist .pr .pos { width:150px; flex:none; }
   .cttext { width:100%; min-height:90px; margin:4px 0 6px; }
   [data-hg] .gr select { min-width:0; }
   .hghead { display:flex; gap:6px; font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-top:4px; }
   @media (max-width: 700px) {
-    .plist { margin-top:6px; }
-  .plist .ph { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin:8px 0 2px; }
-  .plist .pr { display:flex; gap:6px; align-items:center; margin:4px 0; }
-  .plist .pr .num { width:58px; flex:none; text-align:center; font-weight:800; }
-  .plist .pr .num:placeholder-shown { border-style:dashed; }
-  .plist .pr .nm { flex:1; min-width:0; }
-  .plist .pr .pos { width:150px; flex:none; }
   .hghead { display:none; }
   .xi .xr { flex-wrap: wrap; } .xi .xr select { width:100% !important; flex:1 1 100% !important; }
     [data-hg] .gr { flex-wrap: wrap; }
@@ -643,5 +633,6 @@ body.locked [data-panel="pre"] section { opacity:.5; pointer-events:none; user-s
 /* formación en estadio 3D: mando al aire y fotos de los jugadores */
 .m3d { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; } .m3d button { flex:1 1 84px; min-height:44px; } .m3d .cie { flex-basis:100%; } .m3d span { font-size:12px; font-weight:700; color:var(--muted); }
 .fj3 { display:grid; grid-template-columns:repeat(auto-fill,minmax(68px,1fr)); gap:8px; } .f3 { text-align:center; } .f3 small { display:block; font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.f3 .cara { display:grid; place-items:center; width:56px; height:56px; margin:auto; padding:0; border-radius:50%; border:1px dashed var(--muted); background:center 15%/cover; font-size:20px; cursor:pointer; }
+.cara { display:grid; place-items:center; width:56px; height:56px; margin:auto; padding:0; border-radius:50%; border:1px dashed var(--muted); background:center 15%/cover; font-size:20px; cursor:pointer; }
 .f3:has(.aj) { grid-column:1/-1; } .f3 .aj { display:grid; gap:6px; max-width:320px; margin:6px auto; } .f3 .aj input { width:100%; }
+.f3s { border:1px solid #d9a441; border-radius:8px; padding:8px; margin:8px 0; font-size:13px; } .f3s div { display:grid; grid-template-columns:36px 1fr auto auto; gap:8px; align-items:center; margin-top:6px; } .f3s .cara { width:36px; height:36px; }
