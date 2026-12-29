@@ -10,16 +10,18 @@ async function sinFondo(src: string): Promise<boolean> {
   const g = cv.getContext('2d')!; g.drawImage(im, 0, 0, 32, 32);
   return g.getImageData(0, 0, 32, 32).data.filter((v, i) => i % 4 === 3 && v < 128).length > 40;
 }
-/** Guarda fotos: [nombre del jugador, archivo]. Devuelve cuántas quedaron. */
-export async function guardarFotos(eq: string, pares: [string, File][]): Promise<number> {
-  const c = panel(); if (!c) return 0; let n = 0;
+/** Guarda fotos ([nombre del jugador, archivo]) y avisa si quedaron en la nube (se leen de vuelta). */
+export async function guardarFotos(eq: string, pares: [string, File][], nota = ''): Promise<void> {
+  const c = panel(); if (!c) return; const ks: string[] = [];
   for (const [nombre, f] of pares) {
     const k = claveFoto(c.L, eq, nombre);
     if (!c.L[k] && Object.keys(c.L).filter(x => x.startsWith('jug:') && !x.endsWith('#')).length >= FOTOS_MAX) { c.toast(`Máximo ${FOTOS_MAX} fotos: quita algunas`); break; }
-    try { const u = await reducirImagen(f, 380, 'webp'); c.L[k + '#'] = '1,0,' + (await sinFondo(u) ? 1 : 0); c.L[k] = u; n++; } catch { c.toast('No se pudo leer esa imagen'); }
+    try { const u = await reducirImagen(f, 380, 'webp', 8e4); c.L[k + '#'] = '1,0,' + (await sinFondo(u) ? 1 : 0); c.L[k] = u; ks.push(k); } catch { c.toast('No se pudo leer esa imagen'); }
   }
-  if (n) c.commitLogos();
-  return n;
+  if (!ks[0]) { if (nota) c.toast(nota); return; }
+  c.commitLogos();
+  const r = await c.nubeComprobar('/logos', d => ks.every(k => d.logos[k] === c.L[k]));
+  c.toast(`Fotos asignadas: ${ks.length} · ${r.msg}${nota}`, r.ok && !nota);
 }
 export function encuadrar(k: string, z: number, y: number): void {
   const c = panel(); if (!c) return; c.L[k + '#'] = [z, y, encuadreFoto(c.L[k + '#']).s ? 1 : 0].join(); c.commitLogos();

@@ -41,6 +41,7 @@ PVA_UI.conectar({
   revision: () => TD_REV,
   tandaGuardado,
   tandaGuardarAhora,
+  nubeComprobar,
   elegirDeBiblioteca: bibPick,
   previsualizar: pvSend,
   revisionTanda: () => {

@@ -1,7 +1,7 @@
 <!-- Fotos de los jugadores de un equipo (formación en estadio 3D): una por jugador, o varias juntas por el número del archivo.
      Las que quedan sin jugador (nómina con otro nombre) se avisan para pasarlas a quien corresponda. -->
 <script lang="ts">
-  import { seguir, panel } from '../panel/contexto.svelte';
+  import { seguir } from '../panel/contexto.svelte';
   import { guardarFotos, encuadrar, quitarFotos, pasarFoto } from '../panel/fotos';
   let { n, eq, lista }: { n: Lado; eq: string; lista: Jugador[] } = $props();
   let abierto = $state('');
@@ -9,11 +9,10 @@
   const con = $derived(fotos.filter(f => f.src));
   const sueltas = $derived(seguir(c => { const pre = 'jug:' + nombreJug(eq, ''); return Object.keys(c.L).filter(k => k.startsWith(pre) && !k.endsWith('#') && !fotos.some(f => f.k === k)).map(k => ({ k, nombre: k.slice(pre.length), src: urlSegura(c.L[k]) })); }) ?? []);
   function archivos(e: Event): File[] { const i = e.currentTarget as HTMLInputElement, f = [...(i.files || [])]; i.value = ''; return f; }
-  async function varias(e: Event): Promise<void> {
+  function varias(e: Event): void {
     const fs = archivos(e), pares: [string, File][] = [], mal: string[] = [];
     for (const f of fs) { const num = /\d+/.exec(f.name)?.[0], p = lista.find(x => !!num && +x.num === +num); if (p) pares.push([p.name, f]); else mal.push(f.name); }
-    const ok = await guardarFotos(eq, pares);
-    panel()?.toast(`Fotos asignadas: ${ok}` + (mal.length ? ` · sin número: ${mal.join(', ')}` : ''), !mal.length);
+    guardarFotos(eq, pares, mal.length ? ' · sin número: ' + mal.join(', ') : '');
   }
 </script>
 

@@ -25,18 +25,20 @@ function tandaGuardado(): { servidor: 'ok' | 'pend' | 'off'; nube: 'ok' | 'pend'
   const e = NUBE.errorDe['/tanda'] || '';
   return { servidor, nube: NUBE.pendiente('/tanda') ? 'pend' : e ? 'error' : 'ok', at: NUBE.guardadoAt['/tanda'] || 0, error: e };
 }
-/** Botón Guardar: envía la tanda ya (servidor y nube) y la comprueba leyéndola de vuelta desde la nube. */
+/** Guarda ya un tema en la nube y lo comprueba leyéndolo de vuelta (botón Guardar de la tanda, fotos de jugadores). */
+async function nubeComprobar(tema: '/tanda' | '/logos', igual: (d: any) => boolean): Promise<{ ok: boolean; msg: string }> {
+  if (!NUBE || !NUBE.sesion || !nubeLista) return { ok: !!online, msg: online ? 'Enviada al servidor (sin sesión: no va a la nube)' : 'Sin conexión: se envía al reconectar' };
+  try {
+    await NUBE.escribir();
+    if (NUBE.errorDe[tema]) return { ok: false, msg: 'No se pudo guardar en la nube: ' + NUBE.errorDe[tema] + ' · se reintenta' };
+    const [raw] = await NUBE.leer([tema]);
+    return raw && igual(JSON.parse(raw)) ? { ok: true, msg: 'Guardada y comprobada en la nube' } : { ok: false, msg: 'La nube tiene otra versión: se reintenta' };
+  } catch (e) { return { ok: false, msg: 'Sin comprobar en la nube: ' + Nube.mensaje(e) }; }
+}
 async function tandaGuardarAhora(): Promise<{ ok: boolean; msg: string }> {
   if (!conn || !TS) return { ok: false, msg: 'Aún no carga la tanda' };
   tdPublish(true);
-  if (!NUBE || !NUBE.sesion || !nubeLista) return { ok: !!online, msg: online ? 'Enviada al servidor (sin sesión: no se guarda en la nube)' : 'Sin conexión: quedó en este equipo y se envía al reconectar' };
-  try {
-    await NUBE.escribir();
-    if (NUBE.errorDe['/tanda']) return { ok: false, msg: 'No se pudo guardar en la nube: ' + NUBE.errorDe['/tanda'] + ' · se reintenta' };
-    const [raw] = await NUBE.leer(['/tanda']), d = raw ? JSON.parse(raw) : null;
-    const igual = !!d && JSON.stringify(d.tanda) === JSON.stringify(TND_paraGuardar(TS));
-    return igual ? { ok: true, msg: 'Guardada y comprobada en la nube' } : { ok: false, msg: 'La nube tiene otra versión: se vuelve a guardar' };
-  } catch (e) { return { ok: false, msg: 'No se pudo comprobar en la nube: ' + Nube.mensaje(e) }; }
+  return nubeComprobar('/tanda', d => JSON.stringify(d.tanda) === JSON.stringify(TND_paraGuardar(TS!)));
 }
 /** Inicio de sesión (pantalla de acceso). Devuelve el error en palabras, o '' si entró. */
 async function nubeEntrar(email: string, clave: string): Promise<string> {
