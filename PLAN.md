@@ -469,6 +469,6 @@ Revisión completa: https://claude.ai/artifact/M3xC9RV7Xo4WTjBz3djxMY
   - Mando al aire (Mando3D.svelte, bajo las teclas de Consola, Táctil y Mostrar en pantalla): Pausar (termina la línea y espera), Siguiente línea, Que siga sola, Cierre con logo, y cortinas sueltas PVA / local / visita. Viaja en S.show (luAt, luPos, luHasta) y S.cort; las paradas, en LU3D_PARADAS.
   - Fotos por jugador (FotosJugadores.svelte, src/ui/panel/fotos.ts): en L['jug:' + UID] y su encuadre en la misma clave + '#'; máximo 80 en total. Sin foto: silueta.
   - "Tu cámara" = sin estadio (fondo transparente); con el modo liviano la imagen queda quieta cuando el equipo está completo.
-  - Presupuesto del panel a 170 KB en la rama: falta autorización del usuario.
+  - Presupuesto del panel a 170 KB, autorizado por el usuario (28-dic-2026).
   - Prueba nueva: pruebas/test_alineacion3d.py.
 - 20261228-03 (rama alineacion-3d): cada jugador tiene un UID (uidJugador): nace del equipo y el nombre sin tildes y queda fijo; un nombre corregido en el plantel o en el once (esCorreccion: hasta 2 letras o un apellido agregado) apunta al mismo UID (L['jid:…']) y el antiguo sigue valiendo. Las fotos van por UID (L['jug:' + uid]). Otro jugador en el mismo puesto no toma la foto; las que quedan sin jugador se avisan para reasignarlas; "Restablecer todo" las conserva; también puede llevar foto quien está escrito a mano en el once.
