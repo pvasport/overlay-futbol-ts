@@ -2,7 +2,7 @@
 // Constantes: valores que nunca cambian mientras corre la aplicación.
 // =====================================================================================
 
-const STATE_VERSION = '20261230-01';   // debe coincidir con ?v= en control.html y overlay.html
+const STATE_VERSION = '20261230-02';   // debe coincidir con ?v= en control.html y overlay.html
 
 // ---- Servidores MQTT ----
 // Públicos (gratis, abiertos: cualquiera puede escuchar) y uno privado (EMQX Serverless, con usuario y clave).
@@ -78,7 +78,7 @@ const DEFAULT_STATE: Estado = {
   show: { bug: true, intro: false, result: false, half: false, pens: false, lineup: 0, holo: 0, champ: 0, lower: false, per: [], perAt: 0 },
   lower: { d: 1 },      // overlay inferior: diseño 1 y todo heredado
   gente: [], per: { d: 1, foto: true, red: true, nr: true, seg: 8 },   // personas de la transmisión y su overlay
-  lite: false,          // modo liviano: sin efectos continuos en holograma e hinchas
+  lite: false,          // modo liviano: sin efectos continuos en holograma y campeón
   lineupMode: 'list',   // 'list' = lista con posición · 'pitch' = cancha con esquema · '3d' = estadio 3D
   lu3d: { f: 'atardecer', t: 'escudo', c: 'arco', l: 'pva', v: 'clasica', m: '', i: '' },
   cort: { id: 0, lg: 0 },

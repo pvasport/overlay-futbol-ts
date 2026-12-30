@@ -66,7 +66,7 @@ const tHash = (s: string): string => { let h = 5381; for (let i = 0; i < s.lengt
 /** Hora en que se abrió esta página (para saber si un bloque ya venía al aire). */
 const T_CARGA = Date.now() - performance.now();
 function tVideos(e: Element | null, desde = 0) { document.querySelectorAll<ElementoUI>('#tblocks .blk').forEach(x => TND_vid(x, x === e, desde)); }   // solo suena/corre el video del bloque al aire
-// bloque "Campeón": muestra el banner de campeón real (cinta, hinchas, fuegos artificiales) mientras está al aire
+// bloque "Campeón": muestra el banner de campeón real (franjas, título, escudos y papel picado) mientras está al aire
 // automático: el ganador del marcador (y de los penales si hay empate); se actualiza si cambia el resultado mientras está al aire
 let tChampK = '';
 function tChampShow(b: BloqueTanda) {

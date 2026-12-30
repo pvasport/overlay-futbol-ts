@@ -1,14 +1,13 @@
 [
- "base",
- "vista-tanda",
- "vista-lower",
- "vista-personas",
- "vista-marcador",
- "vista-hinchas",
- "vista-campeon",
- "vista-alineacion3d",
- "vista-formacion",
- "vista-holograma",
- "animaciones",
- "main"
+  "base",
+  "vista-tanda",
+  "vista-lower",
+  "vista-personas",
+  "vista-marcador",
+  "vista-campeon",
+  "vista-alineacion3d",
+  "vista-formacion",
+  "vista-holograma",
+  "animaciones",
+  "main"
 ]

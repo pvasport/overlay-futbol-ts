@@ -64,7 +64,7 @@ function coloresDelLogo(src: string): Promise<[string, string]> {
   return p;
 }
 const colLogoListo = new Map<string, [string, string]>();
-/** Colores de un equipo para Campeón, Penales, Formación, hinchas y tanda: los del jugador 3D (lo configurado en el
+/** Colores de un equipo para Campeón, Penales, Formación y tanda: los del jugador 3D (lo configurado en el
  *  equipo o, si falta, los de su escudo). c = principal, c2 = más oscuro, ac = detalle (siempre contrasta), fg = letra
  *  legible sobre c. listo = false mientras se leen los colores del escudo (se puede volver a pedir después). */
 interface ColoresEquipo { c: string; c2: string; ac: string; fg: string; listo: boolean }
