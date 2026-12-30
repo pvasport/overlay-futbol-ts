@@ -3,12 +3,13 @@
 const room = roomFromUrl();
 paintLogos();
 if (!room) $('nosala').classList.remove('hidden');
-// Pre-visualización del panel (?pvw): muestra el estado en vivo + el cambio que se está por enviar (llega por postMessage)
+// Pre-visualización del panel (?pvw), como el PREVIO de un switcher de TV: el marcador y solo lo que se está por enviar
+// (llega por postMessage). Al salir al aire se va de aquí: se ve en AL AIRE, sin repetir su entrada.
 const PVW = new URLSearchParams(location.search).has('pvw');
 let PVW_OV: Partial<EnPantalla> | null = null, LIVE_S: Estado | null = null;
 let PVW_TD: TandaAlAire | null = null;   // revisión de un bloque de tanda (solo en la pre-visualización)
 // la tanda solo se ve aquí con la Vista Previa encendida (PVW_TD): la que está al aire se ve en Al Aire y en OBS
-const pvwMerge = (s: Estado): Estado => Object.assign({}, s, PVW_OV ? { show: Object.assign({}, s.show, PVW_OV) } : {}, { tanda: PVW_TD || Object.assign({}, s.tanda, { on: false }) });
+const pvwMerge = (s: Estado): Estado => Object.assign({}, s, { show: Object.assign(sinGraficos(s.show), PVW_OV) }, { tanda: PVW_TD || Object.assign({}, s.tanda, { on: false }) });
 if (PVW) addEventListener('message', e => {
   if (e.origin !== location.origin || e.source !== window.parent) return;   // solo el panel que contiene esta vista (seguridad)
   if (!e.data || e.data.type !== 'pvw') return;

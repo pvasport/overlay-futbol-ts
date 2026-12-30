@@ -118,7 +118,7 @@ async def main():
         ok('…y el anterior ya no se confirma con un toque', not await cp.evaluate("__S().show.holo"))
         await W(10500)
         ok('Sin 2º toque en 10 s: vuelve a la normalidad', 'pv' not in (await cp.get_attribute('#tHg1', 'class')).split() and not await cp.evaluate("__S().show.holo") )
-        ok('…y la pre-visualización vuelve a mostrar lo que está al aire', 'hidden' not in (await f2.locator('#intro').get_attribute('class') or '') and await f2.locator('#hg.on').count() == 0)
+        ok('…y la VISTA PREVIA queda libre: lo que está al aire se ve solo en AL AIRE', 'hidden' in (await f2.locator('#intro').get_attribute('class') or '') and 'hidden' not in (await cp.frame_locator('#pvf').locator('#intro').get_attribute('class') or '') and await f2.locator('#hg.on').count() == 0)
         await cp.click('#tIntro'); await W(400)
         ok('Ocultar algo que está al aire: un solo toque, inmediato', not await cp.evaluate("__S().show.intro") and 'pv' not in (await cp.get_attribute('#tIntro', 'class')).split())
         await ov.wait_for_timeout(1500); ok('…y desaparece de OBS', 'hidden' in (await ov.get_attribute('#intro', 'class') or ''))

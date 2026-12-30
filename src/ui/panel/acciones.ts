@@ -76,7 +76,7 @@ export function sacarTodo(): void {
   const c = panel(); if (!c) return;
   const habia = Object.keys(BOTONES).some(id => id !== 'tBug' && alAire(c.S, id)) || !!c.S.show.per.length;
   cancelarPrevio();
-  conDeshacer('Sacar todo', () => cambiar(S => { if (!habia) return false; S.show = Object.assign({}, S.show, { intro: false, half: false, result: false, pens: false, lineup: 0, holo: 0, champ: 0, lower: false, per: [] }); }));
+  conDeshacer('Sacar todo', () => cambiar(S => { if (!habia) return false; S.show = sinGraficos(S.show); }));
 }
 
 // ---- formación en estadio 3D ----

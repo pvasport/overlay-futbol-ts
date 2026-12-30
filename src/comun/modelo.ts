@@ -180,6 +180,8 @@ function encuadreFoto(v: unknown): { z: number; y: number; s: boolean } {
   const [z, y, s] = String(v || '').split(','), n = (x: string, d: number, a: number, b: number) => Number.isFinite(+x) && x ? Math.max(a, Math.min(b, +x)) : d;
   return { z: n(z, 1, .5, 3), y: n(y, 0, -1, 1), s: s === '1' };
 }
+/** Nada en pantalla salvo el marcador ("Sacar todo", y la base de la VISTA PREVIA). */
+const sinGraficos = (s: EnPantalla): EnPantalla => Object.assign({}, s, { intro: false, half: false, result: false, pens: false, lineup: 0, holo: 0, champ: 0, lower: false, per: [] });
 /** Segundo en que va la formación 3D al aire, y si está detenida esperando la orden de seguir. */
 function vaAlineacion(s: EnPantalla, ahora: number): { t: number; quieta: boolean } {
   const t = (s.luPos || 0) + Math.max(0, ahora - (s.luAt || 0) - (TND_ENTRADA.a === s.luAt ? TND_ENTRADA.l : 0)) / 1000, h = s.luHasta || 0;
