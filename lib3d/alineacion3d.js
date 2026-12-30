@@ -78,14 +78,15 @@ const FORMAS = {
   placa: (g, m) => { const s = 34; g.moveTo(14 + s + m, 20 + m); g.lineTo(350 - m, 20 + m); g.lineTo(346 - s * .35 - m, 432 - m); g.lineTo(10 + m, 432 - m); g.closePath(); },
   circulo: (g, m) => { const r = 164 - m; const a = .62; g.arc(180, 178, r, Math.PI - a + .0, a + Math.PI * 2 - Math.PI * 0, false); const yb = 178 + Math.sin(a) * r, xb = Math.cos(a) * r; g.lineTo(180 + xb + 18, yb); g.lineTo(180 + xb + 18, 410 - m); g.lineTo(180, 440 - m * 1.1); g.lineTo(180 - xb - 18, 410 - m); g.lineTo(180 - xb - 18, yb); g.closePath(); }
 };
-const TW = 360, TH = 450, TE = 1.35;
+const mini = new URLSearchParams(location.search).has('preview');   // vista previa del panel: a la mitad
+const TW = 360, TH = 450, TE = mini ? .8 : 1.35;
 function trazo(g, forma, m) { g.beginPath(); FORMAS[forma](g, m); g.closePath(); }
 function ajustar(g, txt, peso, max, ancho) { let s = max; do { g.font = `${peso} ${s}px ${FU}`; if (g.measureText(txt).width <= ancho) break; s -= 1; } while (s > 14); return s; }
 
 
 /* Estadio 3D original (three.js): gradas con butacas del color del equipo, ciudad y luz. */
-function crearEstadio(ancho, alto) {
-  const r = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+function crearEstadio(ancho, alto, liviano) {   // liviano: vistas previas del panel (mismo aspecto, mucha menos memoria)
+  const r = new T.WebGLRenderer({ antialias: !liviano, alpha: false, powerPreference: 'high-performance' });
   r.setPixelRatio(1); r.setSize(ancho, alto, false);
   r.outputColorSpace = T.SRGBColorSpace; r.toneMapping = T.ACESFilmicToneMapping;
   r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false;
@@ -120,16 +121,21 @@ function crearEstadio(ancho, alto) {
   function azar(n) { let s = n; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
   function lona(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; }
 
+  /** Suelta toda la memoria de video de la escena (también las sombras y los objetos repetidos, que no se liberan solos). */
+  function vaciar() {
+    if (esc) esc.traverse(o => { if (o.dispose) o.dispose(); if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+    esc = null;
+  }
   /** Se vuelve a armar solo si cambian los colores, el ambiente o el texto de las butacas. */
   function construir(pal, amb, texto) {
     const k = [pal.base, pal.medio, pal.claro, pal.acento, amb, texto].join(); if (k === clave) return; clave = k;
-    if (esc) esc.traverse(o => { o.geometry && o.geometry.dispose(); if (o.material) { o.material.map && o.material.map.dispose(); o.material.dispose(); } });
+    vaciar();
     const A = AMB[amb] || AMB.atardecer; esc = new T.Scene();
     esc.background = new T.Color(A.cielo); esc.fog = new T.Fog(A.cielo, amb === 'noche' ? 150 : 190, 620);
     r.toneMappingExposure = A.exp;
     esc.add(new T.HemisphereLight(A.hc, A.hs, A.fh));
     const sol = new T.DirectionalLight(A.sol, A.fs); sol.position.set(...A.dir); sol.castShadow = true;
-    sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .5;
+    sol.shadow.mapSize.setScalar(liviano ? 1024 : 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .5;
     Object.assign(sol.shadow.camera, { left: -125, right: 125, top: 125, bottom: -125, near: 10, far: 420 }); esc.add(sol);
     const mat = (c, o) => new T.MeshLambertMaterial(Object.assign({ color: c }, o));
     const poner = (g, m, x, y, z, som) => { const k = new T.Mesh(g, m); k.position.set(x, y, z); k.receiveShadow = true; k.castShadow = !!som; esc.add(k); return k; };
@@ -209,7 +215,7 @@ function crearEstadio(ancho, alto) {
     r.shadowMap.needsUpdate = true;
   }
   function dibujar(c) { cam.fov = c.fov; cam.position.set(...c.p); cam.up.set(0, 1, 0); cam.lookAt(...c.m); cam.updateProjectionMatrix(); r.render(esc, cam); return r.domElement; }
-  return { construir, dibujar };
+  return { construir, dibujar, perdido: () => r.getContext().isContextLost(), soltar() { vaciar(); r.dispose(); r.forceContextLoss(); } };
 }
 
 /* --- Motor --- */
@@ -221,17 +227,18 @@ const P = { plegar: 2.05 }, PVA = { base: '#0d0d10', medio: '#8f1016', claro: '#
 /** Paleta de un equipo: con sus colores propios si los definió; si no, los de su escudo. */
 function paletaEquipo(img, propios) {
   if (!propios) return paletaDesde(img);
-  const [c, d] = propios; let base = lumi(c) > .3 ? '#121214' : c, i = 0; while (lumi(base) > .022 && i++ < 30) base = mezclar(base, '#05060a', .12);
+  const [c, d] = propios; if (!c) return { ...(img ? paletaDesde(img) : PVA), acento: d };
+  let base = lumi(c) > .3 ? '#121214' : c, i = 0; while (lumi(base) > .022 && i++ < 30) base = mezclar(base, '#05060a', .12);
   return { base, medio: c, claro: '#f6f3ee', acento: d };
 }
 
 const CV = document.createElement('canvas'); CV.id = 'a3d';
 Object.assign(CV.style, { position: 'absolute', left: 0, top: 0, width: W + 'px', height: H + 'px', pointerEvents: 'none', display: 'none', zIndex: 5 });
-const mini = new URLSearchParams(location.search).has('preview'); CV.width = mini ? W / 2 : W; CV.height = mini ? H / 2 : H;   // vista previa del panel: a la mitad
+CV.width = mini ? W / 2 : W; CV.height = mini ? H / 2 : H;
 document.body.appendChild(CV);
 
 const motor = (() => {
-  const g = CV.getContext('2d'); let est = null, pal = PVA, est3 = null, sin3d = false, vivo = 0; const L = {};
+  const g = CV.getContext('2d'); let est = null, pal = PVA, est3 = null, pedido = null, fallas = 0, vivo = 0; const L = {};
   function hacerTarjeta(j, ph) {
     const f = est.forma, fr = lienzo(TW * TE, TH * TE), a = fr.getContext('2d'); a.scale(TE, TE); a.imageSmoothingQuality = 'high';
     
@@ -341,6 +348,7 @@ const motor = (() => {
     if (t > F[3] + 3.2) est.completa = est.completa || vivo;
     const c = camara(u), pr = proyector(c), vis = vista(), cola = []; est.zonas = [];
     if (est.fondo !== 'nada') {
+      if (est3 && est3.perdido()) { est3 = null; if (pedido) estadio(...pedido); }   // el equipo quitó la memoria de video: se arma de nuevo
       if (est3) g.drawImage(est3.dibujar(c), 0, 0, W, H);
       else { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, pal.medio); q.addColorStop(1, pal.base); g.fillStyle = q; g.fillRect(0, 0, W, H); }   // sin WebGL
       const v = g.createRadialGradient(W / 2, H * .5, 420, W / 2, H * .5, 1180); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, rgba(mezclar(pal.base, '#000000', .5), .5)); g.fillStyle = v; g.fillRect(0, 0, W, H);
@@ -433,30 +441,34 @@ const motor = (() => {
   }
 
 
+  function estadio(p, amb, texto) {
+    pedido = [p, amb, texto]; if (fallas > 2) return;   // tres fallas seguidas: queda el fondo de color
+    try { if (est3 && est3.perdido()) est3 = null; if (!est3) { fallas++; est3 = crearEstadio(CV.width, CV.height, mini); } est3.construir(p, amb, texto); if (!est3.perdido()) setTimeout(() => { if (est3 && !est3.perdido()) fallas = 0; }, 5000); }
+    catch (e) { est3 = null; console.warn('Estadio 3D no disponible (en OBS: Ajustes → Avanzado → Aceleración por hardware de la fuente de navegador):', e); }
+  }
   const fijar = (e, p, marca, cort, equipo) => { est = e; pal = p; L.marca = marca; L.cort = cort; L.equipo = equipo; };
   return {
     g, escena, cabecera, cortina, cubrir: t => { cubrir(t); logoAnimado(L.cort, t - .5, ...LOGO, tamDe(L.cort, 760)); }, hacerTarjeta, fijar, CIERRE, reloj: v => { vivo = v; },
-    estadio(p, amb, texto) {
-      if (sin3d) return;
-      try { if (!est3) est3 = crearEstadio(CV.width, CV.height); est3.construir(p, amb, texto); } catch (e) { sin3d = true; est3 = null; console.warn('Estadio 3D no disponible (en OBS: Ajustes → Avanzado → Aceleración por hardware de la fuente de navegador):', e); }
-    }
+    estadio, soltar() { if (est3) est3.soltar(); est3 = pedido = null; fallas = 0; }
   };
 })();
 
 /* --- Lo que está al aire --- */
-let D = null, E0 = null, lag = 0, atVisto = -1, cierreAt = 0, fotoPrev = null, cort = null, corre = false, turno = 0, quietoK = '';
+let D = null, E0 = null, lag = 0, atVisto = -1, llegada = { at: -1 }, visto = '', libre = 0, salta = false, cierreAt = 0, fotoPrev = null, cort = null, corre = false, turno = 0, quietoK = '';
 const seg = () => performance.now() / 1000, logos = new Map();
 const logo = s => { let p = logos.get(s); if (!p) { p = prepararLogo(s); logos.set(s, p); p.catch(() => logos.delete(s)); } return p; };
-/** Segundo de la alineación: avanza solo y se detiene en "hasta" (0 = no se detiene). */
+/** Segundo de la alineación: avanza solo y se detiene en "hasta" (0 = no se detiene). Manda OBS: las vistas del panel
+ *  descuentan la demora que informó OBS (D.entrada), no la propia, y así van en el mismo segundo. */
 function tiempo() {
-  let t = D.pos + Math.max(0, D.ahora() - D.at - lag) / 1000; if (D.hasta) t = Math.min(t, Math.max(D.hasta, D.pos)); return t;
+  let t = D.pos + Math.max(0, D.ahora() - D.at - (D.entrada() ?? lag)) / 1000; if (D.hasta) t = Math.min(t, Math.max(D.hasta, D.pos)); return t;
 }
 async function armar(d) {
   try { await Promise.all([800, 700, 500].map(p => document.fonts.load(p + ' 40px Poppins', 'ÁÑ'))); } catch { /* letra de respaldo */ }
   const [marca, equipo] = await Promise.all([logo('pva'), logo(d.logo).catch(() => null)]), pal = equipo || d.colores ? paletaEquipo(equipo && await cargarImg(d.logo), d.colores) : PVA;
   const e = { key: d.key, equipo: d.nombre, titulo: 'Formación', formacion: d.esquema, vista: d.vista, derecha: d.derecha, mueve: d.mueve && !d.lite, completa: E0 && E0.key === d.key ? E0.completa : 0, zonas: [], forma: d.forma, cortina: d.cortina, fondo: d.fondo === 'camara' ? 'nada' : 'estadio', logoCortina: d.logoCortina, tiempos: d.tiempos, pal, marca, escudo: equipo, cort: d.logoCortina === 'equipo' && equipo || marca, filas: [] };
   const previos = E0 && E0.key === d.key ? E0.filas : null, pl = [d.forma, d.cortina, pal.base, pal.medio, pal.claro, pal.acento].join();
-  const fotos = new Map(); await Promise.all(d.filas.flat().filter(p => p.foto).map(async p => fotos.set(p.foto, await cargarImg(p.foto).catch(() => null))));   // sin foto (o dañada): silueta
+  const igual = (p, i, n) => { const a = previos && previos[i] && previos[i][n]; return a && a.k === JSON.stringify([p, pl]) ? a : null; }, fotos = new Map();
+  await Promise.all(d.filas.flatMap((f, i) => f.filter((p, n) => p.foto && !igual(p, i, n))).map(async p => fotos.set(p.foto, await cargarImg(p.foto).catch(() => null))));   // sin foto (o dañada): silueta
   usar(e);   // desde aquí, sin esperas: el dibujo en curso usa los colores de su propia alineación
   e.filas = d.filas.map((f, i) => f.map((p, n) => {
     const [x, y] = PUESTOS[d.esquema][i][n], cap = /\(C\)/i.test(p.nombre), nombre = p.nombre.replace(/\s*\(C\)\s*/i, ' ').trim(), k = JSON.stringify([p, pl]), a = previos && previos[i] && previos[i][n];
@@ -476,8 +488,8 @@ function cuadro() {
   const g = motor.g, ahora = seg(), t = D && E0 ? tiempo() : 0, tc = cierreAt ? ahora - cierreAt : -1; motor.reloj(D && D.lite ? 0 : ahora);
   if (tc > motor.CIERRE) { D = E0 = null; cierreAt = 0; }
   if (cort && ahora - cort.at > motor.CIERRE) cort = null;
-  if (!E0 && !cort) { corre = false; fotoPrev = null; CV.style.display = 'none'; document.body.classList.remove('a3d'); return; }
-  requestAnimationFrame(cuadro);
+  if (!E0 && !cort) { corre = false; fotoPrev = null; CV.style.display = 'none'; document.body.classList.remove('a3d'); if (mini) libre = setTimeout(motor.soltar, 4000); return; }
+  requestAnimationFrame(cuadro); if (mini && (salta = !salta)) return;   // vistas del panel: la mitad de los cuadros
   // modo liviano: con el equipo completo y nada moviéndose, la imagen queda quieta (no se redibuja)
   const k = D && D.lite && !cort && tc < 0 && t > D.tiempos[3] + 3.4 && !E0.filas.some(f => f.some(j => ahora - j.cambio < 1.2)) ? 'q' + E0.n : ''; if (k && k === quietoK) return; quietoK = k;
   g.setTransform(CV.width / W, 0, 0, CV.height / H, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.imageSmoothingQuality = 'high';
@@ -491,19 +503,24 @@ function cuadro() {
   // el marcador se oculta mientras la cabecera de la alineación ocupa su lugar
   document.body.classList.toggle('a3d', !!E0 && t > .7 && tc < 1);
 }
-function andar() { CV.style.display = 'block'; quietoK = ''; if (!corre) { corre = true; requestAnimationFrame(cuadro); } }
+function andar() { clearTimeout(libre); CV.style.display = 'block'; quietoK = ''; if (!corre) { corre = true; requestAnimationFrame(cuadro); } }
 
 let nArmado = 0;
+/** Lo que tardó en llegar (y en armarse) no se descuenta: la alineación parte desde su primer cuadro. */
+function partir(d) {
+  if (d.at === atVisto) return; const x = d.ahora() - d.at; atVisto = d.at; lag = llegada.fresco && x > 0 && x < 19000 ? x : 0; d.partio(lag);
+}
 async function set(d, fresco) {
   if (!d) { turno++; if (D && E0 && !cierreAt) { cierreAt = seg(); andar(); } else if (!E0) D = null; return; }
-  const nueva = !D || D.key !== d.key || !!cierreAt || !E0, mio = ++turno;
-  if (nueva) atVisto = -1;
+  if (d.at !== llegada.at) llegada = { at: d.at, fresco };   // si algo cambia mientras se arma, sigue siendo la misma salida al aire
+  const { at, pos, hasta, ...resto } = d, k = JSON.stringify(resto), nueva = !D || D.key !== d.key || !!cierreAt || !E0;
+  const mio = ++turno;   // (lo que se estuviera armando ya no vale)
+  if (!nueva && k === visto) { partir(d); D = d; andar(); return; }   // solo pausar o seguir: no hay nada que armar
+  clearTimeout(libre);
   let e; try { e = await armar(d); } catch (err) { console.error('alineación 3D:', err); return; }
   if (mio !== turno) return;
   if (nueva && E0) fotoPrev = copia();
-  // lo que tardó en llegar (y en armarse) no se descuenta: la alineación parte desde su primer cuadro
-  if (d.at !== atVisto) { const x = d.ahora() - d.at; lag = fresco && x > 0 && x < 19000 ? x : 0; atVisto = d.at; }
-  e.n = ++nArmado; D = d; E0 = e; cierreAt = 0; andar();
+  partir(d); visto = k; e.n = ++nArmado; D = d; E0 = e; cierreAt = 0; andar();
 }
 async function cortina({ logo: l, colores }) {
   const x = await logo(l).catch(() => null); if (!x) return;

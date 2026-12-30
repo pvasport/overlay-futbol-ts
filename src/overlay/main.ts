@@ -144,7 +144,7 @@ addEventListener('unhandledrejection', e => anotarFallo(e.reason));
 function musReport(force?: boolean) {   // informa al panel si el audio está sonando de verdad (solo el overlay de OBS, no la vista previa)
   if (!conn || PREVIEW) return;
   const st: { [k: string]: any; med?: InformeMedios } = { state: MUS.status.state, ctx: MUS.ctxState, track: MUS.trackId, err: MUS.status.err, pos: +MUS.position().toFixed(1), ready: MUS.ready, total: MUS_TRACKS.length,
-    seq: MUS.seq, shift: MUS.shift, te: TND_ENTRADA.k ? [TND_ENTRADA.k, Math.round(TND_ENTRADA.ms)] : 0, loadMs: MUS.status.loadMs, fx: MUS.fxId, amb: MUS.ambId, rtt: conn.rtt(), br: conn.brokers().map(b => b.connected ? 1 : 0) };
+    seq: MUS.seq, shift: MUS.shift, te: TND_ENTRADA.k ? [TND_ENTRADA.k, Math.round(TND_ENTRADA.ms)] : 0, a3: { a: TND_ENTRADA.a, l: TND_ENTRADA.l }, loadMs: MUS.status.loadMs, fx: MUS.fxId, amb: MUS.ambId, rtt: conn.rtt(), br: conn.brokers().map(b => b.connected ? 1 : 0) };
   const all = TND_mediaAll(), miss = TND_vidMiss();
   st.med = { musOk: MUS.rawIds, musDec: MUS.decIds, vidOk: all.length - miss.length, vidTot: all.length, vidMiss: miss,
     lastVid: TND_MEDIA.last, disk: SWINFO.mb, ver: SWINFO.ver, sw: SWOK,

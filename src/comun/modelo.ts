@@ -182,7 +182,7 @@ function encuadreFoto(v: unknown): { z: number; y: number; s: boolean } {
 }
 /** Segundo en que va la formación 3D al aire, y si está detenida esperando la orden de seguir. */
 function vaAlineacion(s: EnPantalla, ahora: number): { t: number; quieta: boolean } {
-  const t = (s.luPos || 0) + Math.max(0, ahora - (s.luAt || 0)) / 1000, h = s.luHasta || 0;
+  const t = (s.luPos || 0) + Math.max(0, ahora - (s.luAt || 0) - (TND_ENTRADA.a === s.luAt ? TND_ENTRADA.l : 0)) / 1000, h = s.luHasta || 0;
   return h && t >= h ? { t: h, quieta: true } : { t, quieta: false };
 }
 

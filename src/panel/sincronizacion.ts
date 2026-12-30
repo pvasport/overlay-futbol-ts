@@ -15,7 +15,9 @@ const pendingKeys = () => SYNC_KEYS.filter(k => !SY[k].ok);
 /** Antes de terminar la carga: queda pendiente, pero sin ganarle a lo que llegue (se envía al terminar la carga). */
 const pendienteSinPrioridad = (k: string) => { if (SY[k].ok) { SY[k] = { t: 0, ok: false }; saveSY(); } };
 const markDirty = (k: string) => { if (!cargaLista) { pendienteSinPrioridad(k); return; } SY[k] = { t: marca(), ok: false }; saveSY(); paintSync(); };
-const remoteWins = (k: string, sentAt: number) => SY[k].ok || !(SY[k].t > (sentAt || 0));   // lo del servidor solo gana si es más nuevo que lo pendiente
+/** Lo que llega solo gana si es más nuevo que lo de este equipo: lo pendiente, y también lo ya confirmado si está en la
+ *  copia con que se abrió (la nube puede ir atrasada, y el servidor en vivo haber perdido los datos). */
+const remoteWins = (k: string, sentAt: number) => (SY[k].ok && SY[k].t > (LOCAL0?.savedAt || 0)) || !(SY[k].t > (sentAt || 0));
 function paintSync() {
   const e = document.getElementById('syncSt'); if (!e) return;
   const n = pendingKeys().length;
@@ -76,7 +78,7 @@ const conn = ESPERA ? null : connectRoom(room!, {
     }
     tdOnRemote(t);
   },
-  onMusicSt: (st, from, sentAt) => { const te = st && (st as { te?: [string, number] }).te; if (te) { TND_ENTRADA.k = te[0]; TND_ENTRADA.ms = te[1]; } if (st && !(st as { pv?: boolean }).pv) notarObs(sentAt, from); muOnSt(st, from); },   // (desfase con OBS y entrada de la tanda)   // (desfase con OBS)
+  onMusicSt: (st, from, sentAt) => { const { te, a3 } = (st || {}) as { te?: [string, number]; a3?: { a: number; l: number } }; if (te) [TND_ENTRADA.k, TND_ENTRADA.ms] = te; Object.assign(TND_ENTRADA, a3); if (st && !(st as { pv?: boolean }).pv) notarObs(sentAt, from); muOnSt(st, from); },   // (desfase con OBS y entrada de la tanda)   // (desfase con OBS)
   onAck: (a, from) => cxOnAck(a, from),
   onCuenta: () => { ajustesSincronizar(); },
   onStatus: (t, ok) => { online = ok; $('status').textContent = t; $('status').className = 'st' + (ok ? ' ok' : ''); paintSync(); }

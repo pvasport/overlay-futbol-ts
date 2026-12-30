@@ -150,7 +150,7 @@ const TND_SEG = new Map<string, SeguimientoTanda>();
 /** Entrada de la tanda al aire: lo que tardó OBS en mostrar el primer bloque (espera de la música + cortina). Para esa
  *  tanda (k = su ancla) todo el plan se corre ese tiempo, así el primer bloque se ve completo. La mide el overlay de OBS
  *  y la avisa al panel (y a la vista previa) en su estado /musicst. */
-const TND_ENTRADA = { k: '', ms: 0 };
+const TND_ENTRADA = { k: '', ms: 0, a: 0, l: 0 };   // (a, l: hora y demora de la formación 3D)
 /** Desde el ancla, con la lista actual (al encender, o al abrir la página con la tanda ya corriendo). */
 function TND_desdeAncla(B: BloqueTanda[], S: Estado | null | undefined, i: number, start: number, now: number): { i: number; start: number } | null {
   for (let guard = 0, t = now - start; guard < 500; guard++) {

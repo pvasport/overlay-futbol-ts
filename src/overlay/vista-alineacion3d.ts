@@ -6,13 +6,15 @@ let a3dCarga: Promise<unknown> | null = null, a3dEspera = 0, a3dVisto = '';
 function cargarA3D(): Promise<unknown> {
   return a3dCarga || (a3dCarga = import(new URL('lib3d/alineacion3d.js?v=' + STATE_VERSION, document.baseURI).href).catch(e => { a3dCarga = null; console.warn('Estadio 3D no disponible:', e); }));
 }
-/** Colores propios del equipo (los del jugador 3D), o null: salen de su escudo. */
-const coloresPropios = (n: number): [string, string] | null => { const x = colores3dDe(L, eqS(n).name); return x.cam.c ? [x.cam.c, x.det || paletaEquipo(n).ac] : null; };
+/** Colores propios del equipo [camiseta, detalles] (los del jugador 3D; '' = el del escudo), o null: todos de su escudo. */
+const coloresPropios = (n: number): [string, string] | null => { const x = colores3dDe(L, eqS(n).name); return x.cam.c ? [x.cam.c, x.det || paletaEquipo(n).ac] : x.det ? ['', x.det] : null; };
 function datosA3D(n: number) {
   const t = eqS(n), X = xiLines(t), a = S!.lu3d, s = S!.show;
   return { n, key: n + '|' + t.name, nombre: t.name, esquema: t.formation, logo: teamLogo(S, L, n as Lado), colores: coloresPropios(n),
     filas: XI_KEYS.map(k => X[k].map(p => { const c = claveFoto(L, t.name, p.name), e = encuadreFoto(L[c + '#']); return { num: p.num, nombre: p.name, pos: XI_POS[k], foto: p.name ? urlSegura(L[c]) : '', zoom: e.z, dy: e.y, recorte: e.s }; })),
-    fondo: a.f, forma: a.t, cortina: a.c, logoCortina: a.l, vista: a.v, mueve: !!a.m, derecha: (n === 2) !== !!a.i, lite: !!S!.lite, tiempos: LU3D_LINEAS, at: s.luAt || 0, pos: s.luPos || 0, hasta: s.luHasta || 0, ahora: () => Date.now() - clockSkew };
+    fondo: a.f, forma: a.t, cortina: a.c, logoCortina: a.l, vista: a.v, mueve: !!a.m, derecha: (n === 2) !== !!a.i, lite: !!S!.lite, tiempos: LU3D_LINEAS, at: s.luAt || 0, pos: s.luPos || 0, hasta: s.luHasta || 0, ahora: () => Date.now() - clockSkew,
+    // la demora con que partió en OBS: OBS la informa y las vistas del panel la usan (como la entrada de la tanda)
+    entrada: () => (PREVIEW && TND_ENTRADA.a === s.luAt ? TND_ENTRADA.l : null), partio: (l: number) => { if (!PREVIEW) { TND_ENTRADA.a = s.luAt || 0; TND_ENTRADA.l = l; musReport(true); } } };
 }
 /** Pone, actualiza o saca la formación 3D. fresco = llegó recién (no es lo guardado al abrir el overlay). */
 function syncA3D(fresco: boolean, P: Estado | null) {
