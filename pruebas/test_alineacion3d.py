@@ -83,7 +83,7 @@ async def main():
             for esq in ('4-4-2','4-3-3'):
                 for v in vistas:
                     for i in (('','1') if 'ateral' in v else ('',)):
-                        await cp.evaluate("([eq,esq,v,i])=>{S.lu3d=Object.assign({},S.lu3d,{f:'camara',t:'escudo',v,i,m:''}); S.lite=true; S.team1.formation=S.team2.formation=esq; S.team2.xi=structuredClone(S.team1.xi); S.show=Object.assign({},S.show,{lineup:eq,luAt:Date.now()-20000,luPos:0,luHasta:0}); commit()}",[eq,esq,v,i])
+                        await cp.evaluate("([eq,esq,v,i])=>{S.lu3d=Object.assign({},S.lu3d,{f:'camara',t:'escudo',v,i,m:''}); S.lite=true; S.team1.formation=S.team2.formation=esq; S.team2.xi=structuredClone(S.team1.xi); S.show=Object.assign({},S.show,{lineup:eq,luAt:Date.now(),luPos:20,luHasta:0}); commit()}",[eq,esq,v,i])
                         s=await hasta(ov, lambda s: s['n']==eq and s['vista']==v and sum(s['tarjetas'])==11 and len(s['zonas'])==11 and s['t']>13, 9000); await ov.wait_for_timeout(250); s=await ov.evaluate(ST); nv+=1
                         z=s['zonas']; arr=min(y-h for x,y,h in z); aba=max(y for x,y,h in z); lado=min(min(x-h*.4,1920-x-h*.4) for x,y,h in z)
                         if len(z)!=11 or arr<150 or aba>1082 or lado<0: mal.append((eq,esq,v,i,round(arr),round(aba),round(lado)))

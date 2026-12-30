@@ -467,15 +467,16 @@ const ultimaMarca = (): number => marcaMax;
 // Las horas que van en el estado (inicio de la tanda, del reloj del partido, de la música, efectos) se escriben en la
 // hora de OBS, que es quien las muestra. El overlay de OBS usa su propio reloj (clockSkew = 0); cada panel estima su
 // desfase con OBS a partir de sus avisos de estado (/musicst), tomando el menor de los últimos (el de menos demora de
-// red): así no salta con cada mensaje ni depende de qué otro equipo habló último. La vista previa usa el del panel.
+// red): así no salta con cada mensaje. Si hay más de un overlay (OBS, YoloBox, otra pestaña), la referencia es uno solo
+// mientras siga avisando: sus relojes pueden no coincidir. La vista previa usa el del panel.
 let clockSkew = 0;
-const MUESTRAS_OBS: { d: number; t: number; de: string }[] = [];
-function notarObs(sentAt: number | undefined, de: string): void {
-  if (!sentAt) return;
-  const t = Date.now(), d = t - sentAt; if (Math.abs(d) > 864e5) return;
-  // (si hay más de un OBS, vale el que avisó último)
+let MUESTRAS_OBS: { d: number; t: number; de: string }[] = [];
+/** Anota un aviso de estado. true = viene del overlay de referencia (cambia solo si este lleva 20 s callado). */
+function notarObs(sentAt: number | undefined, de: string): boolean {
+  const t = Date.now(), d = t - (sentAt || 0), u = MUESTRAS_OBS[MUESTRAS_OBS.length - 1]; if (Math.abs(d) > 864e5) return false;
+  if (u && u.de !== de) { if (t - u.t < 20000) return false; MUESTRAS_OBS = []; }
   MUESTRAS_OBS.push({ d, t, de }); while (MUESTRAS_OBS.length > 40 || (MUESTRAS_OBS.length && t - MUESTRAS_OBS[0].t > 120000)) MUESTRAS_OBS.shift();
-  clockSkew = Math.min(...MUESTRAS_OBS.filter(x => x.de === de).map(x => x.d));
+  clockSkew = Math.min(...MUESTRAS_OBS.map(x => x.d)); return true;
 }
 function clockMs(c: Reloj): number {
   return c.baseMs + (c.running ? (Date.now() - clockSkew) - c.startedAt : 0);

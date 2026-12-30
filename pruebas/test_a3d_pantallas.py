@@ -61,6 +61,17 @@ async def main():
         await cp.click('#tLu1'); await cp.wait_for_timeout(10000)
         ok('Al terminar, las vistas del panel sueltan el 3D', all([await v.evaluate("__gl.isContextLost()") for v in (V['aire'],PV)])); ok('…y OBS lo deja listo para la próxima', not await obs.evaluate("__gl.isContextLost()"))
         await cp.click('#tLu2'); await cp.wait_for_timeout(2500); await cp.click('#tLu2'); await comparar('El otro equipo después')
+        # segundo overlay (YoloBox, otra pestaña) con la hora corrida: AL AIRE quedaba en blanco esperando la hora del otro
+        await cp.click('#tLu2'); await cp.wait_for_timeout(6000); await obs.goto('about:blank')
+        for ms in (-45000, 12000):
+            C=await b.new_context(viewport={'width':640,'height':360}); await C.add_init_script("(()=>{const D=Date,n=D.now.bind(D);Date=class extends D{constructor(...a){a.length?super(...a):super(n()+%d)}static now(){return n()+%d}}})()"%(ms,ms)); await setup(C)
+            o=await C.new_page(); await o.goto(U+'/overlay.html?sala=pant3d&nosw'); V['reloj %+d s'%(ms//1000)]=o
+        del V['obs']; await cp.wait_for_timeout(9000); await cp.click('#tLu1'); await cp.wait_for_timeout(1500); await cp.click('#tLu1'); r={k:[] for k in V}
+        for _ in range(8):
+            await cp.wait_for_timeout(1000)
+            for k,v in V.items(): r[k].append((await v.evaluate(ST) or {}).get('t'))
+        for k,x in r.items(): x=[t or 0 for t in x]; ok('Dos overlays con la hora distinta: la formación corre desde el comienzo en '+k, x[0]<6 and x[-1]>4 and all(q>=p for p,q in zip(x,x[1:])), x)
+        cargas[:]=[c for c in cargas if 'blank' not in c]
         ok('Ninguna página se recargó', not cargas, cargas); ok('Sin errores de JavaScript', not ERRS, ERRS[:3]); await b.close()
     print(f'{sum(RES)}/{len(RES)}')
 asyncio.run(main())

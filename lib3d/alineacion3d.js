@@ -454,13 +454,14 @@ const motor = (() => {
 })();
 
 /* --- Lo que está al aire --- */
-let D = null, E0 = null, lag = 0, atVisto = -1, llegada = { at: -1 }, visto = '', libre = 0, salta = false, cierreAt = 0, fotoPrev = null, cort = null, corre = false, turno = 0, quietoK = '';
+let D = null, E0 = null, lag = 0, base = 0, atVisto = -1, llegada = { at: -1 }, visto = '', libre = 0, salta = false, cierreAt = 0, fotoPrev = null, cort = null, corre = false, turno = 0, quietoK = '';
 const seg = () => performance.now() / 1000, logos = new Map();
 const logo = s => { let p = logos.get(s); if (!p) { p = prepararLogo(s); logos.set(s, p); p.catch(() => logos.delete(s)); } return p; };
 /** Segundo de la alineación: avanza solo y se detiene en "hasta" (0 = no se detiene). Manda OBS: las vistas del panel
- *  descuentan la demora que informó OBS (D.entrada), no la propia, y así van en el mismo segundo. */
+ *  descuentan la demora que informó OBS (D.entrada), no la propia, y así van en el mismo segundo; si difiere en más de
+ *  3 s (OBS lento o con otra hora) vale la propia. Corre con el cronómetro de la página: el reloj solo se mira al partir. */
 function tiempo() {
-  let t = D.pos + Math.max(0, D.ahora() - D.at - (D.entrada() ?? lag)) / 1000; if (D.hasta) t = Math.min(t, Math.max(D.hasta, D.pos)); return t;
+  const l = D.entrada(); let t = D.pos + Math.max(0, base + performance.now() - (l != null && Math.abs(l - lag) < 3000 ? l : lag)) / 1000; if (D.hasta) t = Math.min(t, Math.max(D.hasta, D.pos)); return t;
 }
 async function armar(d) {
   try { await Promise.all([800, 700, 500].map(p => document.fonts.load(p + ' 40px Poppins', 'ÁÑ'))); } catch { /* letra de respaldo */ }
@@ -508,7 +509,8 @@ function andar() { clearTimeout(libre); CV.style.display = 'block'; quietoK = ''
 let nArmado = 0;
 /** Lo que tardó en llegar (y en armarse) no se descuenta: la alineación parte desde su primer cuadro. */
 function partir(d) {
-  if (d.at === atVisto) return; const x = d.ahora() - d.at; atVisto = d.at; lag = llegada.fresco && x > 0 && x < 19000 ? x : 0; d.partio(lag);
+  if (d.at === atVisto) return; const x = d.ahora() - d.at; atVisto = d.at; base = x - performance.now();
+  lag = llegada.fresco || x < 0 ? x : 0; d.partio(lag);   // (x < 0: este equipo tiene la hora atrasada; igual parte ahora)
 }
 async function set(d, fresco) {
   if (!d) { turno++; if (D && E0 && !cierreAt) { cierreAt = seg(); andar(); } else if (!E0) D = null; return; }

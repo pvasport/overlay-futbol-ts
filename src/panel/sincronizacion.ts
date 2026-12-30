@@ -78,7 +78,7 @@ const conn = ESPERA ? null : connectRoom(room!, {
     }
     tdOnRemote(t);
   },
-  onMusicSt: (st, from, sentAt) => { const { te, a3 } = (st || {}) as { te?: [string, number]; a3?: { a: number; l: number } }; if (te) [TND_ENTRADA.k, TND_ENTRADA.ms] = te; Object.assign(TND_ENTRADA, a3); if (st && !(st as { pv?: boolean }).pv) notarObs(sentAt, from); muOnSt(st, from); },   // (desfase con OBS y entrada de la tanda)   // (desfase con OBS)
+  onMusicSt: (st, from, sentAt) => { const { te, a3, pv } = (st || {}) as { te?: [string, number]; a3?: { a: number; l: number }; pv?: boolean }; if (st && !pv && notarObs(sentAt, from)) { if (te) [TND_ENTRADA.k, TND_ENTRADA.ms] = te; Object.assign(TND_ENTRADA, a3); } muOnSt(st, from); },   // (desfase con OBS, entrada de la tanda y de la formación 3D: solo las del overlay de referencia)
   onAck: (a, from) => cxOnAck(a, from),
   onCuenta: () => { ajustesSincronizar(); },
   onStatus: (t, ok) => { online = ok; $('status').textContent = t; $('status').className = 'st' + (ok ? ' ok' : ''); paintSync(); }
