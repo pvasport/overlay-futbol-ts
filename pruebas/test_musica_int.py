@@ -32,13 +32,13 @@ async def main():
         # --- pestaña
         tabs = await cp.eval_on_selector_all('.tabs [data-tab]', 'e=>e.map(x=>x.textContent.trim())')
         ok('Pestaña', 'Existe la pestaña 🎵 Música junto a las demás', any('Música' in t for t in tabs), tabs)
-        ok('Pestaña', 'Muestra 3 perfiles y 7 temas (con el himno)', await cp.locator('#muk .mugrp').count() == 3 and await cp.locator('#muk .mut').count() == 7)
-        await ov.wait_for_function('MUS.ready === 7', timeout=30000)
-        ok('Siempre listo', 'El overlay descarga los 7 temas por adelantado', await OV('MUS.ready') == 7)
+        ok('Pestaña', 'Muestra 3 perfiles y 8 temas (con el himno)', await cp.locator('#muk .mugrp').count() == 3 and await cp.locator('#muk .mut').count() == 8)
+        await ov.wait_for_function('MUS.ready === 8', timeout=30000)
+        ok('Siempre listo', 'El overlay descarga los 8 temas por adelantado', await OV('MUS.ready') == 8)
         ok('Siempre listo', 'El audio de OBS queda encendido sin esperar la primera orden', await OV('MUS.ctxState') == 'running', await OV('MUS.ctxState'))
         await W(4500)
         ok('Estado OBS', 'El panel detecta el overlay de OBS conectado', 'conectado' in (await st()), await st())
-        ok('Estado OBS', 'El panel muestra que los 7 temas están listos en OBS', '7/7 temas listos' in (await st()), await st())
+        ok('Estado OBS', 'El panel muestra que los 8 temas están listos en OBS', '8/8 temas listos' in (await st()), await st())
         # --- reproducir
         await cp.click('#muPlay'); await ov.wait_for_function('MUS.playing', timeout=20000); await W(2500)
         r = await OV('MUS.rms()')
@@ -89,6 +89,11 @@ async def main():
         ok('Modo', 'Loop → Completo: OBS sigue desde donde iba (no reinicia)', p1 > p0 and not lp, f'{p0:.2f}s → {p1:.2f}s, loop {lp}')
         p0 = p1; await cp.click('[data-mumode="loop"]'); await W(700); p1 = await OV('MUS.position()'); lp = await OV('MUS._debug().live.loop')
         ok('Modo', 'Completo → Loop: sigue desde donde iba', p1 > p0 and lp, f'{p0:.2f}s → {p1:.2f}s, loop {lp}')
+        # --- Cortina CDF: el archivo ya viene empalmado; el loop sigue igual que la pista, sin subir el volumen en la unión
+        r = await OV("""(async()=>{const t=MUS_TRACKS.find(x=>x.id==='ini4'),b=await MUS.audio().decodeAudioData(await(await fetch(t.file)).arrayBuffer()),T=async lp=>{const o=new OfflineAudioContext(1,192000,48000),s=o.createBufferSource();
+          s.buffer=lp?MUS.loopBuffer(t,b):b;s.loop=lp;s.loopStart=t.ls;s.loopEnd=t.le;s.connect(o.destination);s.start(0,t.le-2);return(await o.startRendering()).getChannelData(0)},x=await T(true),y=await T(false);
+          let q=0,p=0;for(let k=76800;k<132000;k++){q+=(x[k]-y[k])**2;p+=y[k]**2}return [10*Math.log10(q/p),b.duration-t.dur]})()""")
+        ok('Cortina CDF', 'La unión del loop es idéntica a la continuación de la pista', r[0] < -20 and abs(r[1]) < .1, r)
         # --- cambio de tema
         await cp.click('[data-mut="ent2"]'); await W(3500)
         ok('Cambio de tema', 'Elegir otro tema mientras suena: OBS cambia con fundido al nuevo', await OV('MUS.trackId') == 'ent2' and await OV('MUS.rms()') > 0.005, await OV('MUS.trackId'))

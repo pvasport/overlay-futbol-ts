@@ -124,5 +124,5 @@ export function efectoTocar(id: string): void { cambiar((S, c) => { const o = S.
 export function efectoVolumen(v: number): void { cambiar(S => { S.fx = Object.assign({ id: '', seq: 0, at: 0 }, S.fx, { vol: Math.max(0, Math.min(100, v)) / 100 }); }, false); }
 /** Un toque enciende ese ambiente (o cruza a él); otro toque lo apaga. */
 export function ambienteAlternar(id: string): void { cambiar(S => ambPoner(S, S.amb?.id === id ? '' : id)); }
-/** Volumen del ambiente, 0–100 (uno solo para los tres). */
+/** Volumen del ambiente, 0–100 (uno solo para todos). */
 export function ambienteVolumen(v: number): void { cambiar(S => { S.amb = Object.assign({ id: '' }, S.amb, { vol: Math.max(0, Math.min(100, v)) / 100 }); }, false); }

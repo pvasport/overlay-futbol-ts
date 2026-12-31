@@ -5,12 +5,14 @@
 // encontrada por análisis (dos momentos que suenan igual), dur = duración total.
 // =====================================================================================
 
-/** unaVez: suena una sola vez, solo cuando se pide (nunca en loop ni con la música automática de la tanda). */
-interface TemaMusica { id: IdTema; prof: PerfilTanda; ic: string; name: string; by: string; desc: string; file: Url; ls: number; le: number; dur: number; unaVez?: true }
+/** unaVez: suena una sola vez, solo cuando se pide (nunca en loop ni con la música automática de la tanda).
+ *  empalmado: el archivo ya trae el loop unido (lo que sigue a "le" es igual a lo que sigue a "ls"): va sin MUS_XF, que lo subiría 3 dB. */
+interface TemaMusica { id: IdTema; prof: PerfilTanda; ic: string; name: string; by: string; desc: string; file: Url; ls: number; le: number; dur: number; unaVez?: true; empalmado?: true }
 const MUS_TRACKS: readonly TemaMusica[] = [
   { id: 'ini1', prof: 'ini', ic: '🏟️', name: 'Epic Sport', by: 'Tunetank', desc: 'Épico orquestal', file: 'musica/epic-sport.mp3', ls: 45.9523, le: 135.4068, dur: 149.4988 },
   { id: 'ini2', prof: 'ini', ic: '🎺', name: 'Sport Motivational', by: 'The_Mountain', desc: 'Orquestal motivador', file: 'musica/sport-motivational.mp3', ls: 10.24, le: 100.24, dur: 111.4645 },
   { id: 'ini3', prof: 'ini', ic: '🇨🇱', name: 'Himno del Campeonato Nacional', by: 'ANFP', desc: 'Himno oficial (derechos de la ANFP)', file: 'musica/himno-campeonato-nacional.mp3', ls: 0.5, le: 96.0, dur: 96.5486, unaVez: true },
+  { id: 'ini4', prof: 'ini', ic: '📺', name: 'Cortina CDF', by: 'CDF', desc: 'Electrónica', file: 'musica/cortina-cdf.mp3', ls: 2, le: 70.788753, dur: 106.1831, empalmado: true },
   { id: 'ent1', prof: 'ent', ic: '⚡', name: 'Energetic Action Sport', by: 'AlexGrohl', desc: 'Rock de acción', file: 'musica/energetic-action-sport.mp3', ls: 24.0327, le: 91.2327, dur: 106.24 },
   { id: 'ent2', prof: 'ent', ic: '🎸', name: 'Action Rock', by: 'The_Mountain', desc: 'Hard rock', file: 'musica/action-rock.mp3', ls: 21.4785, le: 107.7706, dur: 124.7608 },
   { id: 'fin1', prof: 'fin', ic: '🏆', name: 'Winner Champions Victory', by: 'MFCC', desc: 'Triunfal alegre', file: 'musica/winner-champions-victory.mp3', ls: 25.1008, le: 110.9955, dur: 121.7045 },
@@ -77,6 +79,7 @@ function musTandaLevel(m: Musica | undefined, S: Estado | null | undefined, T: T
 interface Efecto { id: string; ic: string; name: string; audio: Url; video?: Url; dur: number }
 const FX_LISTA: readonly Efecto[] = [
   { id: 'piro', ic: '🎆', name: 'Pirotecnia', audio: 'efectos/pirotecnia.mp3', video: 'efectos/pirotecnia.webm', dur: 8 },
+  { id: 'piroreal', ic: '🎇', name: 'Pirotecnia real', audio: 'efectos/pirotecnia-real.mp3', dur: 18 },
 ];
 const FX_VOL = 0.8;   // volumen de efectos por omisión
 const fxDe = (id: string): Efecto | undefined => FX_LISTA.find(f => f.id === id);
@@ -106,6 +109,7 @@ const AMB_LISTA: readonly Ambiente[] = [
   { id: 'neutro1', ic: '🏟️', name: 'Ambiente neutro 1', c: 'Neutro 1', audio: 'efectos/ambiente-neutro-1.mp3', ls: 3, le: 83 },
   { id: 'neutro2', ic: '🏟️', name: 'Ambiente neutro 2', c: 'Neutro 2', audio: 'efectos/ambiente-neutro-2.mp3', ls: 3, le: 83 },
   { id: 'barra', ic: '🥁', name: 'Barra con bombo', c: 'Bombo', audio: 'efectos/ambiente-barra.mp3', ls: 3.184, le: 128.297 },   // lleva el neutro 2 debajo: el público no desaparece al cambiar
+  { id: 'leon', ic: '📣', name: 'Sale León', c: 'Sale León', audio: 'efectos/ambiente-sale-leon.mp3', ls: 3, le: 122.063991 },
 ];
 const AMB_FADE = 1.5, AMB_CRUCE = 6, AMB_FADE_TANDA = 4;
 /** Video del túnel con "🔊 Con ambiente" (en cualquier tanda): al empezar a reproducirse entra este ambiente, a este volumen. */
@@ -250,6 +254,7 @@ class MotorMusica {
     this.loading.set(t.id, pr); return pr;
   }
   private loopBuffer(t: TemaMusica, buf: AudioBuffer): AudioBuffer {
+    if (t.empalmado) return buf;
     const hit = this.loopBufs.get(t.id); if (hit) return hit;
     const b = this.ctx!.createBuffer(buf.numberOfChannels, buf.length, buf.sampleRate), sr = buf.sampleRate;
     const a = Math.round(t.ls * sr), e = Math.round(t.le * sr), f = Math.round(MUS_XF * sr);

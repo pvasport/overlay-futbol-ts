@@ -27,7 +27,7 @@ async def main():
         tab = lambda t: cp.evaluate(f"document.querySelector('.tabs [data-tab=\"{t}\"]').click()")
         G = 'MUS.ambSon ? MUS.ambSon.g.gain.value : -1'
         await ov.wait_for_function('MUS.ctxState === "running"', timeout=20000); await W(6000)
-        ok('Botones', 'Están los tres ambientes, apagados', await cp.locator('#fxk [data-amb]').count() == 3 and await cp.locator('#fxk [data-amb].on').count() == 0)
+        ok('Botones', 'Están los cuatro ambientes, apagados', await cp.locator('#fxk [data-amb]').count() == 4 and await cp.locator('#fxk [data-amb].on').count() == 0)
         ok('Botones', 'Al abrir no suena nada', await OV('MUS.ambId') == '')
 
         # --- a mano, junto con la música y la pirotecnia
@@ -51,7 +51,7 @@ async def main():
         # --- cambio, unión del loop, recarga y apagado
         await cp.click('[data-amb="neutro2"]'); await ov.wait_for_function('MUS.ambId==="neutro2"', timeout=8000); await W(400)
         ok('Cambiar', 'El otro ambiente reemplaza al primero (uno a la vez)', await cp.locator('#fxk [data-amb].on').count() == 1)
-        for a in ('neutro1', 'neutro2', 'barra'):
+        for a in ('neutro1', 'neutro2', 'barra', 'leon'):
             r = await OV("""(async()=>{const f=ambDe('%s'),b=await MUS.audio().decodeAudioData(await(await fetch(f.audio)).arrayBuffer()),T=async lp=>{const o=new OfflineAudioContext(1,48000*4,48000),s=o.createBufferSource();
               s.buffer=b;s.loop=lp;s.loopStart=f.ls;s.loopEnd=f.le;s.connect(o.destination);s.start(0,f.le-2);return(await o.startRendering()).getChannelData(0)},x=await T(true),y=await T(false);
               let q=0,p=0;for(let k=96000;k<96000+36000;k++){q+=(x[k]-y[k])**2;p+=y[k]**2}let j=0,m=0;for(let k=1;k<x.length;k++){const d=Math.abs(x[k]-x[k-1]);if(Math.abs(k-96000)<200)j=Math.max(j,d);else m=Math.max(m,d)}
@@ -59,7 +59,7 @@ async def main():
             ok('Loop', f'{a}: la unión es idéntica a la continuación de la pista y sin clic', r[0] < -20 and r[1] <= r[2], [round(v, 3) for v in r])
         # --- cruce de 6 s: parejo, y desde donde va si se cambia a la mitad
         await W(4500)
-        for de, a in (('neutro2', 'barra'), ('barra', 'neutro1'), ('neutro1', 'neutro2')):
+        for de, a in (('neutro2', 'barra'), ('barra', 'neutro1'), ('neutro1', 'leon'), ('leon', 'neutro2')):
             await OV("window.__h=[];window.__a=MUS.ambSon;window.__iv=setInterval(()=>{const b=MUS.ambSon;if(b&&b!==__a)__h.push([performance.now(),__a.g.gain.value,b.g.gain.value])},40);0")
             await cp.click(f'[data-amb="{a}"]'); await ov.wait_for_function(f'MUS.ambId==="{a}"', timeout=10000); await W(6600)
             h = await OV('clearInterval(__iv),__h'); e = [x[1] ** 2 + x[2] ** 2 for x in h if x[2] > .02]

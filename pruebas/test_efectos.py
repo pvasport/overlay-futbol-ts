@@ -80,6 +80,14 @@ async def main():
         await W(400)
         ok('Detener', '"Detener" vuelve a quedar desactivado', await cp.is_disabled('#fxStop'))
 
+        # --- Pirotecnia real (solo audio) encima de la que trae video: el video se oculta y no queda pegado
+        await cp.click('#fxk [data-fx="piro"]'); await ov.wait_for_function("document.getElementById('fx').classList.contains('show')", timeout=8000)
+        await cp.click('#fxk [data-fx="piroreal"]'); await ov.wait_for_function('MUS.fxId === "piroreal"', timeout=8000); await ov.wait_for_timeout(600)
+        ok('Pirotecnia real', 'Suena en OBS, sola y sin video', not await OV("document.getElementById('fx').classList.contains('show')") and '18 s' in await cp.inner_text('#fxk [data-fx="piroreal"]'))
+        await ov.wait_for_timeout(9500); ok('Pirotecnia real', 'Sigue sonando después de los 8 s', await OV('MUS.fxId') == 'piroreal' and await OV('MUS.playing'))
+        await ov.wait_for_function('MUS.fxId === ""', timeout=11000); await W(500); ok('Pirotecnia real', 'Termina sola a los 18 s', await cp.is_disabled('#fxStop'))
+        ok('Gol', 'Con cada gol sigue saliendo la Pirotecnia con video', await cp.evaluate("(()=>{const s={fx:{seq:1}};fxConGol(s,0);return s.fx.id})()") == 'piro')
+
         # --- termina solo a los 10 s
         await cp.click('#fxk [data-fx="piro"]'); await ov.wait_for_function('MUS.fxId === "piro"', timeout=8000)
         t0 = await OV('performance.now()')

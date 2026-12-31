@@ -65,10 +65,10 @@
   <div class="ambchips">
     {#each AMB_LISTA as a (a.id)}
       {@const on = amb?.id === a.id}
-      <button class="ambc" class:on data-amb={a.id} aria-pressed={on} onclick={() => ambiente(a.id)} title="{a.name}: un toque lo enciende y otro lo apaga">{a.ic} {a.c}<small>{on ? (all.some(x => x.amb === a.id) ? '🔊 en OBS' : '⏳ enviando…') : 'loop'}</small></button>
+      <button class="ambc" class:on data-amb={a.id} aria-pressed={on} onclick={() => ambiente(a.id)} title="{a.name}: un toque lo enciende y otro lo apaga">{a.ic}<b>{a.c}</b><small>{on ? (all.some(x => x.amb === a.id) ? '🔊 en OBS' : 'enviando…') : 'loop'}</small></button>
     {/each}
   </div>
   <MezcladorAmbiente />
-  <div class="hint">Suena junto con la música, en su propio canal. Al tocar otro ambiente, los dos se cruzan en 6 s sin que baje el volumen. Al encender <b>cualquier tanda</b> se desvanece en 4 s sobre la música que entra; un video del túnel con <b>🔊 Con ambiente</b> lo vuelve a encender (Neutro 1 al 50 %) justo cuando empieza: vuelve a encenderlo cuando quieras.</div>
-  <div class="hint">Los efectos salen por el overlay de OBS <b>encima de la música y la tanda, sin cortarlas</b>, con su propio volumen. Todos quedan al mismo nivel y este volumen vale para todos. El medidor de Música también los muestra.</div>
+  <div class="hint">Canal propio, junto con la música. Al tocar otro, se cruzan en 6 s sin bajar el volumen. Al encender <b>cualquier tanda</b> se desvanece en 4 s; un video del túnel con <b>🔊 Con ambiente</b> lo vuelve a encender (Neutro 1 al 50 %).</div>
+  <div class="hint">Los efectos salen por OBS <b>sin cortar la música ni la tanda</b>, con un volumen para todos.</div>
 </div>

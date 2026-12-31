@@ -19,4 +19,4 @@
 </div>
 <label class="dz-auto"><input type="checkbox" id="dzAuto" checked={diseno.auto} onchange={e => disenoAuto(e.currentTarget.checked)}> En pantallas angostas (celular) usar siempre <b>Táctil</b></label>
 {#if activo !== diseno.d}<div class="hint">Ahora se ve <b>Táctil</b> porque esta pantalla mide menos de {ANCHO_CELULAR} px.</div>{/if}
-<div class="hint">El marcador, la tanda, la música y el overlay funcionan igual en los tres diseños: solo cambia cómo se ven los botones. Se guarda en este equipo, así el celular puede usar uno y el notebook otro. El modo día/noche se combina con cualquiera.</div>
+<div class="hint">Los tres diseños funcionan igual: solo cambia cómo se ven los botones. Se guarda en este equipo, así el celular puede usar uno y el notebook otro, de día o de noche.</div>

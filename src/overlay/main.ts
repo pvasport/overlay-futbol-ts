@@ -113,7 +113,7 @@ function playFx(e: Estado['fx']) {
   MUS.fx(f, pos()).catch(e => console.error('efecto:', e)).finally(() => {
     const p = pos(); if (p < 0 || S!.fx.seq !== e.seq) return;
     clearTimeout(fxT); clearInterval(fxSync);
-    if (!f.video) return;
+    if (!f.video) { fin(); return; }   // solo audio: oculta el video del efecto anterior, si lo había
     const src = FXV[f.video] || f.video; if (v.dataset.src !== f.video) { v.src = src; v.dataset.src = f.video; }
     const alDia = () => { const q = vpos(); if (pos() >= 0 && Math.abs(v.currentTime - q) > 0.08) v.currentTime = q + 0.08; };   // 0,08 s: lo que tarda en partir
     v.playbackRate = 1; v.currentTime = vpos(); caja.classList.add('show');

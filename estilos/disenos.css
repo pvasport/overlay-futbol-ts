@@ -173,7 +173,8 @@ main.dz-modo-tactil .dz-desliza { position:sticky; bottom:calc(78px + env(safe-a
 .dz-tsg i { flex:1; height:5px; border-radius:2px; background:linear-gradient(90deg, var(--vd) calc(var(--p) * 100%), var(--gr) 0); }
 :root[data-tema="dia"] .dz-k3 { --vd:#1e7a43; --gr:#d5d9de; } :root[data-tema="dia"] .dz-k3b, :root[data-tema="dia"] .dz-consola .dz-k3b.on { background:#fff; color:#111; }
 /* Efectos (Consola en teléfono/iPad y Táctil): ambientes, volúmenes con − y +, botonera */
-.dz-amb3 .dz-k3b { min-height:70px; padding-bottom:10px; }
+.dz-amb { grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; }
+.dz-amb .dz-k3b { min-height:70px; padding:10px 2px; }
 .dz-vol { display:grid; grid-template-columns:64px 48px minmax(0,1fr) 48px; gap:8px; align-items:center; margin-top:8px; font-size:13px; font-weight:700; color:var(--muted); }
 .dz-vol button { height:44px; padding:0; font-size:24px; font-weight:800; }
 .dz-vol b { position:relative; height:44px; border-radius:10px; overflow:hidden; display:grid; place-items:center; background:var(--dz-key, var(--in)); border:2px solid var(--dz-keyb, var(--line)); color:var(--txt); }

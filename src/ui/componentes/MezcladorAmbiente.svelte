@@ -1,5 +1,5 @@
 <!-- Mezclador del ambiente: medidor estéreo horizontal con el nivel real que sale de OBS, pico en dB y volumen con − y +
-     (uno solo para los tres ambientes). El volumen muestra lo que suena de verdad (baja solo al 30 % con el himno y vuelve
+     (uno solo para todos los ambientes). El volumen muestra lo que suena de verdad (baja solo al 30 % con el himno y vuelve
      de a poco). -->
 <script lang="ts">
   import { onMount } from 'svelte';

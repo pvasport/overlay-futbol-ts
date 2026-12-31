@@ -575,8 +575,8 @@ body.locked [data-panel="pre"] section { opacity:.5; pointer-events:none; user-s
 .prow .pbtn { display:flex; gap:6px; flex-wrap:nowrap; } .prow .pbtn button { white-space:nowrap; }
 .verrow { gap:18px; flex-wrap:wrap; } #verPub.nueva { color:var(--yel); }
 /* mezclador del ambiente (como una columna del mezclador de audio de OBS) */
-#fxk .ambchips { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
-.ambc { display:flex; flex-direction:column; align-items:center; gap:1px; padding:7px 4px; font-size:14px; font-weight:700; white-space:nowrap; min-width:0; }
+#fxk .ambchips { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; }
+.ambc { display:flex; flex-direction:column; align-items:center; gap:1px; padding:5px 2px; font-size:14px; font-weight:700; white-space:nowrap; min-width:0; }
 .ambc small { font-size:11px; font-weight:600; color:var(--muted); } #fxk .ambc.on { background:var(--in); color:var(--txt); border-color:#4cc27a; box-shadow:0 0 0 2px #4cc27a inset; } .ambc.on small { color:#4cc27a; }
 .mez { margin-top:10px; background:#1b1d22; border:1px solid #2c3038; border-radius:8px; padding:8px 10px; display:flex; flex-direction:column; gap:4px; }
 .mezh { display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:#6b7380; } .mez.on .mezh { color:#9ab4ff; }
