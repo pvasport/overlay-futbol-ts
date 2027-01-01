@@ -10,6 +10,7 @@ import { confirmar } from './panel/confirmacion.svelte';
 import { cambioAjeno } from './panel/intrusos.svelte';
 import { acceso } from './panel/acceso.svelte';
 import { EQUIPO_LIVIANO } from './panel/motor-musica';
+import './panel/registro.svelte';   // caja negra: lo que pasa en el panel, guardado en el equipo
 
 window.PVA_UI = {
   estado: ui,
