@@ -12,6 +12,8 @@ interface CacheVideos {
   started?: boolean;
   again?: boolean;
   done?: boolean;
+  /** Vista previa en un celular: los bloques con video muestran un cartel y no cargan el video (memoria). */
+  sinVideo?: boolean;
 }
 const TND_MEDIA: CacheVideos = { url: {}, st: {}, ms: {}, last: null };
 const TND_mediaAll = (): Url[] => [...Object.keys(TND_CLIPS).filter(c => !TND_UCLIPS[c]).map(c => 'videos/clips/' + c + '.mp4'), ...TND_VIDEOS, ...Object.values(TND_UCLIPS)];
@@ -64,6 +66,7 @@ type CajaPromo = HTMLElement & { _init?: boolean; _k?: number };
  * · pantalla inclinada de la autopromoción: dos reproductores alternados en secuencia y bucle (sin cortes negros).
  */
 function TND_vid(e: Element | null, play: boolean, desde = 0): void {
+  if (TND_MEDIA.sinVideo) return;
   const cv = e && e.querySelector<VideoClip>('video.clipv');
   if (cv) {
     if (!play) { cv.pause(); cv._go = (cv._go || 0) + 1; return; }   // invalida un arranque pendiente (no vuelve a 0: si no, el próximo arranque se confunde con el anterior y el video queda detenido)

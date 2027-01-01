@@ -54,6 +54,7 @@ if (conn) {
 }
 // ===== Música de fondo: el overlay de OBS es el que suena; la vista previa del panel queda en silencio =====
 const PREVIEW = new URLSearchParams(location.search).has('preview');
+if (PREVIEW && new URLSearchParams(location.search).has('liviano')) TND_MEDIA.sinVideo = true;   // vista previa en un celular: sin videos (memoria)
 // vista previa dentro del panel: la hora de OBS según el panel (las horas del estado vienen en la hora de OBS)
 if (PREVIEW) { const sk = () => { try { const w = parent as unknown as { desfaseObs?: () => number; entradaTanda?: () => typeof TND_ENTRADA }, f = w.desfaseObs; if (f && parent !== window) { clockSkew = f(); Object.assign(TND_ENTRADA, w.entradaTanda?.()); } } catch { /* sin panel */ } }; sk(); setInterval(sk, 500); }   // (reloj y entrada de la tanda: los de OBS, vía el panel)
 // la vista previa del panel no descarga ni reproduce audio (el panel tiene su propio monitor y medidor)
@@ -113,7 +114,7 @@ function playFx(e: Estado['fx']) {
   MUS.fx(f, pos()).catch(e => console.error('efecto:', e)).finally(() => {
     const p = pos(); if (p < 0 || S!.fx.seq !== e.seq) return;
     clearTimeout(fxT); clearInterval(fxSync);
-    if (!f.video) { fin(); return; }   // solo audio: oculta el video del efecto anterior, si lo había
+    if (!f.video || TND_MEDIA.sinVideo) { fin(); return; }   // solo audio: oculta el video del efecto anterior, si lo había
     const src = FXV[f.video] || f.video; if (v.dataset.src !== f.video) { v.src = src; v.dataset.src = f.video; }
     const alDia = () => { const q = vpos(); if (pos() >= 0 && Math.abs(v.currentTime - q) > 0.08) v.currentTime = q + 0.08; };   // 0,08 s: lo que tarda en partir
     v.playbackRate = 1; v.currentTime = vpos(); caja.classList.add('show');

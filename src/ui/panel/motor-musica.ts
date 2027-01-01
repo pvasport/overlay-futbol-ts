@@ -19,7 +19,7 @@ export function motorMusica(): MotorMusica {
   if (motor && motorVisual !== visual) { motor.cerrar(); motor = null; }   // "Escuchar aquí" cambió en un celular
   if (!motor) {
     // con la música apagada, el tema (~3 MB) solo se descarga si se escucha aquí: el medidor parte cuando suena
-    motor = MusicEngine({ visual, muted: !ui.muMon, now: () => panel()?.ahora() ?? Date.now(), precargar: () => !!ui.muMon, onChange: temaEnPantalla });
+    motor = MusicEngine({ visual, liviano: EQUIPO_LIVIANO, muted: !ui.muMon, now: () => panel()?.ahora() ?? Date.now(), precargar: () => !!ui.muMon, onChange: temaEnPantalla });
     motorVisual = visual;
     (window as Window & { MUE?: MotorMusica }).MUE = motor;   // (las pruebas lo leen)
     const c = panel(); if (c && c.S.music) motor.apply(c.S.music, c.ahora());

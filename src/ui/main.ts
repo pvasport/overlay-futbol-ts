@@ -9,11 +9,12 @@ import { avisarTanda } from './panel/tanda.svelte';
 import { confirmar } from './panel/confirmacion.svelte';
 import { cambioAjeno } from './panel/intrusos.svelte';
 import { acceso } from './panel/acceso.svelte';
+import { EQUIPO_LIVIANO } from './panel/motor-musica';
 
 window.PVA_UI = {
   estado: ui,
   guardar: guardarUI,
-  ponerVista(n, url) { vistas[n] = url; flushSync(); },
+  ponerVista(n, url) { vistas[n] = EQUIPO_LIVIANO ? url.replace('?preview', '?preview&liviano') : url; flushSync(); },   // celular: vistas sin videos
   conectar,
   avisar,
   avisarTanda,

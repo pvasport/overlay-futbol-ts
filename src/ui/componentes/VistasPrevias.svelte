@@ -13,12 +13,16 @@
   const revision = $derived.by(() => { void ahora; return !!panel()?.revisionTanda(); });
 
   // En celulares y tablets parten ocultas (cada una es un overlay completo: videos, 3D…, y con la tanda al aire
-  // el teléfono se quedaba sin memoria). Si las muestras, se recuerda.
+  // el teléfono se quedaba sin memoria). Si las muestras, se recuerda; ahí van sin videos y de a una.
   const oculta = (v: boolean | undefined) => v === false || (v === undefined && EQUIPO_LIVIANO);
   const oculta1 = $derived(oculta(ui.pv));
-  const oculta2 = $derived(oculta(ui.pv2));
+  const oculta2 = $derived(oculta(ui.pv2) || (EQUIPO_LIVIANO && !oculta1));
 
-  function alternar(k: 'pv' | 'pv2'): void { ui[k] = oculta(ui[k]); guardarUI(); }
+  // en el celular, una sola a la vez: abrir una cierra la otra
+  function alternar(k: 'pv' | 'pv2'): void {
+    if ((ui[k] = oculta(ui[k])) && EQUIPO_LIVIANO) ui[k === 'pv' ? 'pv2' : 'pv'] = false;
+    guardarUI();
+  }
 
   /** Cambiar el ancho arrastrando la esquina izquierda (cada ventana por separado). */
   function arrastrar(e: PointerEvent, n: 1 | 2): void {
@@ -36,7 +40,7 @@
   <div class="pvbox" id="pvBox1" class:off={oculta1} style:width={ancho(ui.pvw1)}>
     <div class="pvhead"><b><i class="pvdot live"></i>AL AIRE</b><button id="pvTg" onclick={() => alternar('pv')}>{oculta1 ? 'Mostrar' : 'Ocultar'}</button></div>
     <div class="preview" id="pv"><iframe id="pvf" title="preview" src={!oculta1 && vistas[1] ? vistas[1] : undefined}></iframe></div>
-    <div class="pvoff hint" id="pvOff">AL AIRE oculta (ahorra recursos en este equipo{EQUIPO_LIVIANO ? '; en el celular parte oculta para no agotar la memoria' : ''}).</div>
+    <div class="pvoff hint" id="pvOff">AL AIRE oculta (ahorra memoria).</div>
     <div class="pvgrip" data-grip="1" title="Arrastra para cambiar el tamaño" role="separator" aria-orientation="vertical" onpointerdown={e => arrastrar(e, 1)}>⋮</div>
   </div>
   <div class="pvbox pvw" id="pvBox2" class:off={oculta2} style:width={ancho(ui.pvw2)}>

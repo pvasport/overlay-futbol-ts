@@ -31,7 +31,7 @@ function TND_segsCuenta(b: BloqueTanda): number {
 const TND_mmss = (s: number): string => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 const TND_sigM = (b: BloqueTanda, S: Estado, m: DatosEquipoTanda[]): string => JSON.stringify(m);
 const TND_segVideo = (b: BloqueTanda): number => TND_CLIPS[b.clip] || TND_CLIPS[TND_def(b.type).base.clip] || 5;
-const TND_htmlVideo = (b: BloqueTanda, e: CtxBloque[0]): string => { const u = TND_clipSrc(b); if (!u) return `<div class="novid">📚 Elige un video de Recursos para este bloque</div>`; return `<video class="clipv" muted playsinline preload="auto" data-src="${e(u)}" src="${e(urlSegura(TND_src(u)))}"></video>`; };
+const TND_htmlVideo = (b: BloqueTanda, e: CtxBloque[0]): string => { const u = TND_clipSrc(b); if (!u) return `<div class="novid">📚 Elige un video de Recursos para este bloque</div>`; if (TND_MEDIA.sinVideo) return `<div class="novid">🎬 ${e(nombreVideo(u))}</div>`; return `<video class="clipv" muted playsinline preload="auto" data-src="${e(u)}" src="${e(urlSegura(TND_src(u)))}"></video>`; };
 const TND_TYPES = {
   open: {
     name: 'Cortina de entrada', f: [['title', 'Título', 'text'], ['sub', 'Subtítulo', 'text'], ['logo', 'Logo (vacío = logo de la liga)', 'img'], ['logo2', 'Segundo logo (opcional)', 'img'], ['c1', 'Color franja 1', 'color'], ['c2', 'Color franja 2', 'color']],
@@ -151,7 +151,7 @@ const TND_TYPES = {
     firma: (b, S, m, L) => TND_media(b) === 'draw' ? m.map(x => x.abbr + x.score).join('|') + (leagueLogo(S, L) ? 'L' : '') : '',
     html: (b, e, img, _br, m, _S1, S, L) => `<div class="q">${e(b.q1)} <em>${e(b.q2)}</em></div>
       <ul>${TND_lines(b.items).map((l, i) => `<li style="animation-delay:${.8 + i * .2}s">${e(l)}</li>`).join('')}</ul>
-      ${TND_media(b) === 'video' ? `<div class="mock vid"><video muted playsinline preload="auto"></video><video muted playsinline preload="auto"></video><div class="rec">● EN VIVO</div></div>`
+      ${TND_media(b) === 'video' ? `<div class="mock vid">${TND_MEDIA.sinVideo ? '' : '<video muted playsinline preload="auto"></video><video muted playsinline preload="auto"></video>'}<div class="rec">● EN VIVO</div></div>`
         : TND_media(b) === 'photo' && b.img ? `<div class="mock photo">${img(b.img)}</div>` : `<div class="mock"><div class="pitch"></div><div class="mb"><i class="y">${leagueLogo(S, L) ? `<img src="${e(leagueLogo(S, L))}" alt="" style="height:30px">` : 'LIGA'}</i><i>${e(m[0].abbr)}</i><i class="y">${e(m[0].score)} - ${e(m[1].score)}</i><i>${e(m[1].abbr)}</i><i class="d">45:00</i></div><div class="rec">● EN VIVO</div><div class="pl">⚽</div></div>`}
       <div class="ct">${b.ig ? `<div><img class="ic" src="icons/instagram.png" alt="Instagram">${e(b.ig)}</div>` : ''}${b.wa ? `<div><img class="ic" src="icons/whatsapp.png" alt="WhatsApp">${e(b.wa)}</div>` : ''}</div>`
   },

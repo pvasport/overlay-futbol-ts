@@ -150,6 +150,8 @@ interface OpcionesMotor {
   onChange?: () => void;
   /** ¿Dejar listo el tema elegido mientras la música está apagada? (el overlay sí; el panel solo si se escucha ahí) */
   precargar?: () => boolean;
+  /** Celular o tablet ("Escuchar aquí"): audio a 24 kHz (la mitad de memoria), un solo tema de reserva y los efectos se sueltan al terminar. */
+  liviano?: boolean;
 }
 interface Son { id: string; s: AudioBufferSourceNode; g: GainNode }   // efecto o ambiente sonando
 interface Sonando { t: TemaMusica; s: AudioBufferSourceNode; g: GainNode; when: number; off: number; loop: boolean; seq: number; fadeStart?: number }
@@ -199,7 +201,8 @@ class MotorMusica {
   private audio(): AudioContext {
     if (this.ctx) return this.ctx;
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = this.ctx = new AC();
+    let ctx: AudioContext; try { ctx = new AC(this.o.liviano ? { sampleRate: 24000 } : undefined); } catch { ctx = new AC(); }
+    this.ctx = ctx;
     this.master = ctx.createGain(); this.duckG = ctx.createGain(); this.tandaG = ctx.createGain(); this.outG = ctx.createGain();
     const an = this.an = ctx.createAnalyser(); an.fftSize = 128;
     this.master.gain.value = this.cfg.vol; this.duckG.gain.value = this.cfg.duck ? MUS_DUCK : 1; this.tandaG.gain.value = this.tLvl; this.outG.gain.value = this.o.muted ? 0 : 1;
@@ -242,8 +245,8 @@ class MotorMusica {
       .then(ab => this.audio().decodeAudioData(ab.slice(0)))   // copia: decodificar consume el original
       .then(b => {
         this.bufs.set(t.id, b); this.loading.delete(t.id);
-        // como máximo 3 temas decodificados (cada uno ocupa bastante memoria); nunca se descarta el que suena ni el elegido
-        while (this.bufs.size > 3) {
+        // como máximo 3 temas decodificados (1 en el celular; cada uno ocupa bastante memoria); nunca se descarta el que suena ni el elegido
+        while (this.bufs.size > (this.o.liviano ? 1 : 3)) {
           const keep = new Set([this.live && this.live.t.id, this.cfg.track]);
           const k = [...this.bufs.keys()].find(k => !keep.has(k)); if (!k) break;
           this.bufs.delete(k); this.loopBufs.delete(k);
@@ -436,7 +439,7 @@ class MotorMusica {
     if (dormido(ctx)) ctx.resume().catch(() => {});
     const o = Math.max(0, off); if (o >= b.duration - 0.05) return;
     const son = this.fxSon = this.nuevoSon(f.id, b, this.fxG), s = son.s; s.start(ctx.currentTime, o);
-    s.onended = () => { if (this.fxSon === son) { this.fxSon = null; this.avisar(); } };
+    s.onended = () => { if (this.o.liviano) this.fxBufs.delete(f.id); if (this.fxSon === son) { this.fxSon = null; this.avisar(); } };
     this.avisar();
   }
   /** Corta el efecto con un desvanecido corto. */

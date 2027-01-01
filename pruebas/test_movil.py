@@ -128,6 +128,22 @@ async def main():
                 await cp.click('.tabs [data-tab="live"]'); await W(400)
                 ok('Reproducir en una sola línea', await E("(()=>{const b=document.querySelector('[data-dz=musica]');return b.getBoundingClientRect().height<70})()"))
             await A.close()
+        # memoria en el celular: vistas previas de a una y sin videos, "Escuchar aquí" liviano
+        A=await b.new_context(viewport={'width':440,'height':956}, is_mobile=True, has_touch=True); await setup(A); await A.add_init_script(INI)
+        cp=await A.new_page(); cp.on('pageerror',lambda e:ERRS.append('CP '+str(e)))
+        await cp.goto(U+'/control.html?nolock&sala=mvmem&debug'); await cp.wait_for_timeout(3000)
+        E=cp.evaluate; W=cp.wait_for_timeout
+        ok('Celular: las dos vistas parten ocultas', not await E("!!document.getElementById('pvf').getAttribute('src')") and not await E("!!document.getElementById('pvf2').getAttribute('src')"))
+        await E("document.getElementById('pvTg').click()"); await W(300)
+        await E("document.getElementById('pvTg2').click()"); await W(300)
+        ok('Celular: abrir Vista previa cierra AL AIRE (una a la vez)', await E("!!document.getElementById('pvf2').getAttribute('src')") and not await E("!!document.getElementById('pvf').getAttribute('src')"))
+        await E("document.getElementById('pvTg').click()"); await W(2500)
+        ok('Celular: abrir AL AIRE cierra Vista previa; la vista va sin videos (&liviano)', 'liviano' in (await E("document.getElementById('pvf').getAttribute('src')") or '') and not await E("!!document.getElementById('pvf2').getAttribute('src')"))
+        await cp.click('.dz-k3b[data-tk="ent"]'); await W(300); await cp.click('.dz-tanda .dz-tpw'); await W(5000)
+        nv=await cp.evaluate("(()=>{const d=document.getElementById('pvf').contentDocument;return d?[d.querySelectorAll('#tanda video').length, d.querySelectorAll('#tanda .blk').length]:null})()")
+        ok('Celular: con la tanda de Entretiempo la vista no carga ningún video', nv and nv[0]==0 and nv[1]>0, nv)
+        ok('Celular: el motor de "Escuchar aquí" va liviano', await E("!!MUE.o.liviano"))
+        await A.close()
         # computador: igual que antes
         A=await b.new_context(viewport={'width':1400,'height':900}); await setup(A); await A.add_init_script(INI)
         cp=await A.new_page(); await cp.goto(U+'/control.html?nolock&sala=mv1400&debug'); await cp.wait_for_timeout(3000)
@@ -137,6 +153,7 @@ async def main():
         ok('Computador: cabecera en una fila, botón 🌙 y "Pre-Live editable"', await E("document.querySelector('header').getBoundingClientRect().height")<70 and await cp.inner_text('#temaBtn')=='🌙' and 'Pre-Live editable' in await cp.inner_text('#lockBtn'))
         ok('Computador: OBS con puntos y estado "Conectado"; sin círculos', '●' in await cp.inner_text('#obsSt') and 'Conectado' in await cp.inner_text('#status') and not await E(VIS,'.cab-srv'))
         per=await E("[...document.querySelectorAll('.dz-per-c button')].filter(e=>e.getClientRects().length).map(e=>e.textContent)")
+        ok('Computador: vista previa con videos y motor normal', 'liviano' not in (await E("document.getElementById('pvf').getAttribute('src')") or '') and not await E("!!MUE.o.liviano"))
         ok('Computador: la Consola mantiene todos los periodos', 'Entretiempo' in per and 'Final' in per, per)
         await E("(()=>{const S=__S(); S.team1.score=2; S.team1.goals=[{min:'10',name:'A'},{min:'20',name:'B'}]; commit()})()"); await cp.wait_for_timeout(400)
         await cp.click('.tabs [data-tab="all"]') if await cp.locator('.tabs [data-tab="all"]').count() else None
