@@ -35,7 +35,7 @@ const memoria = () => { const p = performance as Performance & { memory?: { used
 // ---- al abrir: ¿la vez anterior se cortó sola? ----
 try {
   const a = JSON.parse(localStorage.getItem(KV) || 'null') as { t: number; ok?: boolean; f?: string } | null;
-  if (a && !a.ok) anotar(`⚠ REINICIO INESPERADO: la página se cortó sola; última señal ${hora(a.t)} · ${a.f || ''}`);
+  if (a && !a.ok) anotar(`⚠ REINICIO INESPERADO · última señal ${hora(a.t)} · ${a.f || ''}`);
 } catch { /* sin señal anterior */ }
 anotar(`── Panel abierto · v${typeof STATE_VERSION === 'string' ? STATE_VERSION : '?'} · ${innerWidth}x${innerHeight}@${devicePixelRatio} · ${EQUIPO_LIVIANO ? 'celular' : 'computador'} · ${navigator.userAgent}`);
 
@@ -56,11 +56,9 @@ addEventListener('click', e => {
 }, true);
 addEventListener('error', e => anotar(`✖ error: ${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})`));
 addEventListener('unhandledrejection', e => anotar('✖ promesa: ' + String(e.reason && (e.reason as Error).message || e.reason).slice(0, 200)));
-addEventListener('visibilitychange', () => anotar('pantalla: ' + document.visibilityState));
-addEventListener('online', () => anotar('red: con internet'));
-addEventListener('offline', () => anotar('red: sin internet'));
-addEventListener('pageshow', e => { cerrada = false; if (e.persisted) anotar('volvió desde la memoria del navegador'); });
-addEventListener('pagehide', () => { cerrada = true; anotar('página cerrada o recargada a mano'); try { localStorage.setItem(KV, JSON.stringify({ t: Date.now(), ok: true })); } catch { /* */ } });
+for (const k of ['visibilitychange', 'online', 'offline']) addEventListener(k, () => anotar(k + ' ' + document.visibilityState + (navigator.onLine ? '' : ' sin internet')));
+addEventListener('pageshow', e => { cerrada = false; if (e.persisted) anotar('volvió (bfcache)'); });
+addEventListener('pagehide', () => { cerrada = true; anotar('cierre normal'); try { localStorage.setItem(KV, JSON.stringify({ t: Date.now(), ok: true })); } catch { /* */ } });
 
 /** Descarga el registro como archivo de texto. */
 export function descargarRegistro(): void {

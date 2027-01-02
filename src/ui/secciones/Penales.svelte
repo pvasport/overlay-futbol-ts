@@ -40,4 +40,4 @@
   <BotonConfirmar id="penReset" class="warn" accion={() => cambiar(S => { S.pens = { t1: [], t2: [], slots: 5 }; })}>Reiniciar penales</BotonConfirmar>
   <button id="penShow" class="grow {S?.show.pens ? 'on' : ''}" onclick={() => cambiar(S => { S.show.pens = !S.show.pens; })}>Mostrar / ocultar penales</button>
 </div>
-<div class="hint">"✓ Gol" y "✕ Falló" marcan el siguiente lanzamiento. También puedes hacer clic en un círculo para cambiarlo (vacío → gol → falló → vacío). Si se completan las posiciones, se agrega una nueva automáticamente.</div>
+<div class="hint">"✓ Gol" y "✕ Falló" marcan el siguiente lanzamiento; un círculo se cambia tocándolo (vacío → gol → falló). Al completarse se agrega otra posición.</div>

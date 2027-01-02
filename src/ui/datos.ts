@@ -22,7 +22,7 @@ import Sala from './secciones/Sala.svelte';
 import Respaldo from './secciones/Respaldo.svelte';
 import Rendimiento from './secciones/Rendimiento.svelte';
 import Diseno from './secciones/Diseno.svelte';
-import Comentarista from './secciones/Comentarista.svelte';
+import Formacion from './secciones/Formacion.svelte';
 
 export interface DefSeccion {
   /** Clave (data-sec): se usa para recordar si está plegada y para el resumen (#sum-clave). */
@@ -56,8 +56,8 @@ export const PESTANAS: DefPestana[] = [
     { clave: 'penales', titulo: 'Penales', clase: 'wide', componente: Penales, visible: S => partidoActivo(S).pen },
     { clave: 'campeon', titulo: 'Campeón', clase: 'wide', componente: Campeon, visible: S => lleva(S, 'camp') },
   ] },
-  { clave: 'com', etiqueta: '🎙 Comentarista', secciones: [
-    { clave: 'comentarista', titulo: 'Formaciones en cancha: cambios y tarjetas', clase: 'wide', componente: Comentarista },
+  { clave: 'com', etiqueta: '⚽ Formación', secciones: [
+    { clave: 'formacion', titulo: 'Formación', clase: 'wide', componente: Formacion, sinMarco: true },
   ] },
   { clave: 'tanda', etiqueta: '📺 Tanda', aire: 'Tanda al aire', secciones: [
     { clave: 'tandas', titulo: 'Tandas', clase: 'wide', componente: Tandas, sinMarco: true },

@@ -5,4 +5,4 @@
 </script>
 
 <div class="row"><button id="liteTg" class="grow {S?.lite ? 'on' : ''}" onclick={() => cambiar(S => { S.lite = !S.lite; })}>⚡ Modo liviano</button></div>
-<div class="hint">Apaga los efectos continuos del holograma (escaneo, parpadeo, giro y flotación) y del campeón (destello y onda; el papel picado se reduce). Las entradas y salidas se mantienen. Úsalo si el computador o OBS se ponen lentos. En OBS también ayuda: fuente de navegador a 30 FPS, "Apagar la fuente cuando no está visible" y aceleración por hardware activada.</div>
+<div class="hint">Apaga los efectos continuos del holograma y del campeón (el papel picado se reduce); entradas y salidas se mantienen. Úsalo si el computador u OBS van lentos. En OBS ayuda: navegador a 30 FPS, "Apagar la fuente cuando no está visible" y aceleración por hardware.</div>

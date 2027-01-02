@@ -42,5 +42,5 @@
   {/each}
   <div class="palsave"><input type="text" id="palName" maxlength="24" placeholder="Nombre de la paleta" bind:value={nombre} bind:this={campoNombre}><button id="palSave" onclick={guardar}>💾 Guardar como paleta</button></div>
 </div>
-<div class="hint">La paleta cambia los colores de todo: marcador, presentación, resultado, entretiempo y la tanda completa. Ajusta los tres colores a mano y guárdalos como una paleta propia para usarla otra vez.</div>
+<div class="hint">La paleta cambia los colores de todo (marcador, presentación, resultado, entretiempo y tanda). Ajusta los tres colores y guárdalos como paleta propia.</div>
 <div class="row" style="margin-top:14px"><BotonConfirmar class="warn grow" id="resetAll" accion={() => panel()?.reiniciarTodo()}>Restablecer todo a los valores iniciales</BotonConfirmar></div>

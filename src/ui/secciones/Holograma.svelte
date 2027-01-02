@@ -138,4 +138,4 @@
     </div>
   {/each}
 </div>
-<div class="hint">El jugador 3D usa la camiseta y el escudo del equipo ("Colores 3D" en Equipos). GF y GC: goles del equipo y del rival; "Penales" (ej. 4-3) solo si se definió así. Cuerpo técnico: pega la lista, una persona por línea; el cargo se detecta si viene en la línea (DT, PF, AT, PA, Kine) o lo eliges. Los goleadores se eligen de la formación. Con "Orden de las filas" eliges qué va arriba y qué abajo, y puedes ocultar una fila.</div>
+<div class="hint">El jugador 3D usa la camiseta y el escudo del equipo ("Colores 3D" en Equipos). GF/GC: goles a favor y en contra; "Penales" (ej. 4-3) solo si se definió así. Cuerpo técnico: una persona por línea; el cargo (DT, PF, AT, PA, Kine) se detecta o lo eliges. Los goleadores se eligen de la formación. Con "Orden de las filas" eliges qué va arriba y qué abajo, y puedes ocultar una fila.</div>

@@ -13,7 +13,6 @@
   import Seccion from '../componentes/Seccion.svelte';
   import FilaPlegable from '../componentes/FilaPlegable.svelte';
   import Equipos from './Equipos.svelte';
-  import Formaciones from './Formaciones.svelte';
   import Holograma from './Holograma.svelte';
   import Textos from './Textos.svelte';
   import Lower from './Lower.svelte';
@@ -99,12 +98,11 @@
         <span class="ptnom">{#if p.def}<span class="ptdef">DEFAULT</span> {/if}{nombrePartido(d)}</span>
         {#if activo}<span class="ptbadge">● Activo</span>{:else}<button class="go" data-ptactivar={i} onclick={e => { e.stopPropagation(); activar(p); }}>Activar</button>{/if}{/snippet}
       <Seccion clave="equipos" titulo="Partido y equipos" clase="wide">{@render ajustesPartido(p, i, d, activo)}<Equipos /></Seccion>
-      {#if p.form !== false}<Seccion clave="formaciones" titulo="Formaciones" clase="wide"><Formaciones /></Seccion>{/if}
       {#if p.holo !== false}<Seccion clave="holograma" titulo="Holograma (camino a la final)" clase="wide"><Holograma /></Seccion>{/if}
       <Seccion clave="textos" titulo="Textos" clase="wide"><Textos /></Seccion>
       <Seccion clave="lower" titulo="Lower (overlay inferior)" clase="wide"><Lower /></Seccion>
       <Seccion clave="colores" titulo="Colores" clase="wide"><Colores /></Seccion>
     </FilaPlegable>
   {/each}
-  <div class="hint">Cada fila es un partido con todos sus ajustes; ábrela para editarlo (una a la vez). Solo un partido está activo: el que usan el panel, OBS y las tandas; al activar otro, el actual guarda todo como quedó. Al elegir un equipo se cargan solos su nombre, su abreviatura y su logo (Recursos → Logos). Si un partido no lleva formaciones, holograma o campeonato, sus botones no aparecen en "OnLive" y la tanda salta esos bloques. El partido DEFAULT no se puede borrar. Los minutos por tiempo solo marcan cuándo se congela el reloj y empieza el descuento.</div>
+  <div class="hint">Cada fila es un partido; ábrela para editarlo (su formación, en la pestaña Formación). Solo uno está activo (el de panel, OBS y tandas); al activar otro, el actual queda guardado. Al elegir un equipo se cargan nombre, abreviatura y logo. Sin formaciones, holograma o campeonato, sus botones no salen en OnLive y la tanda salta esos bloques. El DEFAULT no se borra. Los minutos por tiempo marcan cuándo se congela el reloj.</div>
 </section>

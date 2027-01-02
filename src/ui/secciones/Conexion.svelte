@@ -35,5 +35,5 @@
   </details>
   <div class="row" style="margin-top:8px"><button id="cxResend" onclick={() => panel()?.reenviarTodo()}>🔄 Reenviar todo a OBS</button>
   <span class="hint" style="margin:0">Vuelve a enviar marcador, logos, planteles y tanda. Úsalo si en OBS ves algo distinto a lo que muestra este panel.</span></div>
-  <div class="hint">Cada cambio sale por todos los servidores en uso a la vez; si uno se cae, los otros siguen funcionando. OBS guarda la música y los videos en el disco de ese computador, así al aire no depende de la red; confirma cada cambio y, cada 3 minutos, vuelve a pedir todos los datos.</div>
+  <div class="hint">Cada cambio sale por todos los servidores a la vez; si uno se cae, siguen los otros. OBS guarda música y videos en su disco (al aire no depende de la red), confirma cada cambio y cada 3 min vuelve a pedir todo.</div>
 </div>

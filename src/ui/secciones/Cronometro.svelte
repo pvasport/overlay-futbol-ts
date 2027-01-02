@@ -64,4 +64,4 @@
   {#each S ? periodosDe(S) : [] as [k, txt] (k)}<button data-per={k} class={S?.period === k ? 'on' : ''} onclick={() => fijarPeriodo(k)}>{txt}</button>{/each}
   <input type="text" id="period" style="width:110px" value={S?.period ?? ''} oninput={e => cambiar(S => { S.period = e.currentTarget.value; }, false)}>
 </div>
-<div class="hint">Al tocar un tiempo (1T, 2T, Extra Tiempo) el reloj queda listo en su minuto de inicio: toca Iniciar al pitazo. Al terminar el tiempo el reloj se congela y corre el descuento (+mm:ss), salvo que pongas el tiempo agregado a mano. Atajo: barra espaciadora = iniciar/pausar (cuando no estás escribiendo).</div>
+<div class="hint">Al tocar un tiempo (1T, 2T, Extra) el reloj queda en su minuto de inicio: toca Iniciar al pitazo. Al terminar se congela y corre el descuento (+mm:ss), salvo tiempo agregado a mano. Barra espaciadora = iniciar/pausar.</div>

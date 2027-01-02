@@ -76,7 +76,7 @@ const TND_TYPES = {
   },
   xi: {
     req: 'form',
-    name: 'Formación titular', sync: 'Titulares, esquema y DT desde Pre-Live → Formaciones y Holograma.', f: [['team', 'Equipo', 'sel', [['1', 'Equipo 1 (local)'], ['2', 'Equipo 2 (visita)']]], ['title', 'Título', 'text']],
+    name: 'Formación titular', sync: 'Titulares, esquema y DT desde Formación → Prepartido y Holograma.', f: [['team', 'Equipo', 'sel', [['1', 'Equipo 1 (local)'], ['2', 'Equipo 2 (visita)']]], ['title', 'Título', 'text']],
     ic: '📋',
     base: { dur: 12, team: '1', title: 'FORMACIÓN TITULAR' },
     min: 8,

@@ -32,5 +32,5 @@
       <Seccion clave="tanda" titulo="Tanda comercial" clase="wide"><Tanda /></Seccion>
     </FilaPlegable>
   {/each}
-  <div class="hint solopc">Cada partido tiene su tanda (se crea y se borra con el partido, en Pre-Live; un partido nuevo parte con una copia de la tanda DEFAULT). Solo la tanda del partido activo sale al aire; las demás se pueden preparar y revisar en la Pre-visualización. Las imágenes, videos y datos que usan se guardan en Recursos.</div>
+  <div class="hint solopc">Cada partido tiene su tanda (nace con el partido, copiando la DEFAULT). Solo la del partido activo sale al aire; las demás se preparan y revisan en la Pre-visualización. Imágenes, videos y datos están en Recursos.</div>
 </section>

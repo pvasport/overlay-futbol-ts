@@ -75,7 +75,7 @@
                 {#if e.o}▼ {/if}<b>{p.num}</b> {p.name}{#if e.y}<i class="cmy">{e.y > 1 ? e.y : ''}</i>{/if}{#if e.r}<i class="cmr"></i>{/if}
               </button>
             {/if}
-          {:else}<small>Sin suplentes: agrégalos en Pre-Live → Formaciones.</small>{/each}
+          {:else}<small>Sin suplentes: agrégalos en Prepartido.</small>{/each}
         </div></div>
         {#if sel && sel.n === n && selP && selP.name}
           {@const u = sel.u}
@@ -95,5 +95,5 @@
       </div>
     {/each}
   </div>
-  <div class="hint">Partido al aire. Toca un jugador para cambiarlo o mostrar una tarjeta: el cambio, la roja y la 2.ª amarilla se confirman con un segundo toque. Dos amarillas o una roja lo expulsan: pasa a la banca y ya no se puede elegir. El cambio muestra «SUSTITUCIÓN» 10 s en pantalla y las tarjetas, el aviso bajo el marcador con el jugador. ▼ = salió de la cancha (puede volver a entrar).</div>
+  <div class="hint">Partido al aire. Toca un jugador para cambiarlo o darle tarjeta; el cambio, la roja y la 2.ª amarilla se confirman con otro toque. Expulsado pasa a la banca. El cambio muestra «SUSTITUCIÓN» 10 s y la tarjeta, el aviso bajo el marcador. ▼ = salió (puede volver).</div>
 {/if}

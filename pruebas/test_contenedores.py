@@ -25,7 +25,7 @@ async def main():
         await tab('pre'); await W(300)
 
         # ---- filas ----
-        ok('Pre-partido: solo la lista de partidos; el DEFAULT (activo) viene abierto con sus 6 partes', await cp.locator('[data-panel="pre"] > section[data-sec]').count() == 1 and await E("[...document.querySelectorAll('[data-partido=\"0\"] section[data-sec]')].map(s=>s.dataset.sec).join()") == 'equipos,formaciones,holograma,textos,lower,colores')
+        ok('Pre-partido: solo la lista de partidos; el DEFAULT (activo) viene abierto con sus 5 partes (la formación, en su pestaña)', await cp.locator('[data-panel="pre"] > section[data-sec]').count() == 1 and await E("[...document.querySelectorAll('[data-partido=\"0\"] section[data-sec]')].map(s=>s.dataset.sec).join()") == 'equipos,holograma,textos,lower,colores')
         ok('＋ Crear partido y ⇕ en la barra (un solo botón para expandir y contraer)', await cp.is_visible('.uibar #ptNuevo') and await cp.locator('.uibar #expandAll').count() == 1 and await cp.locator('#collapseAll').count() == 0)
         await cp.click('section[data-sec="colores"] [data-pal="3"]'); await W(500)
         cDef = await E("JSON.stringify(__S().colors)")

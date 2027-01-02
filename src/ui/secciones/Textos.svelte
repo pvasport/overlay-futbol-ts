@@ -29,4 +29,4 @@
     <div class="lg{x.id === gal.actual ? ' on' : ''}" data-lgi={i} title={x.n} onclick={() => usar(x)}>{#if x.id === LOGO_NINGUNO}<span class="lgno">🚫</span>{:else}<img alt="" src={srcLogo(x)}>{/if}{#if x.pre}<small>{x.n}</small>{/if}</div>
   {/each}
 </div>
-<div class="hint">Toca un logo para usarlo (borde verde = el que está en pantalla). «Sin asociación» deja el partido sin logo de torneo. Para sumar el logo de otra asociación o torneo, pídelo: se agrega al código del marcador.</div>
+<div class="hint">Toca un logo para usarlo (borde verde = en pantalla). «Sin asociación» deja el partido sin logo de torneo. Otro logo de torneo se agrega al código: pídelo.</div>
