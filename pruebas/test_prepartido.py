@@ -34,6 +34,7 @@ async def main():
         # ── Formación y Holograma: categorías alineadas entre equipos ──
         mis = await cp.evaluate("""(()=>{const bad=[]; document.querySelectorAll('.cats .cat:not(.head)').forEach(c=>{const cc=c.querySelectorAll(':scope > .cc'); if(cc.length===2){const a=cc[0].getBoundingClientRect().top,b=cc[1].getBoundingClientRect().top; if(Math.abs(a-b)>1) bad.push(c.querySelector('.cath').textContent)}}); return bad})()""")
         ok('Formación y Holograma: cada categoría empieza a la misma altura en ambos equipos', not mis, mis)
+        await cp.click('[data-tab="com"]'); await cp.click('[data-fmv="pre"]'); await W(300)   # la formación está en su pestaña
         await cp.fill('#ro1', '1 JUAN PÉREZ - ARQUERO\n2 DIEGO SOTO - DEFENSA\n3 LUIS VERA - DEFENSA'); await cp.press('#ro1', 'Tab'); await W(500)
         h = await cp.evaluate("""(()=>{const c=[...document.querySelectorAll('.cats .cat')].find(x=>/Foto de jugador/.test(x.textContent)); const cc=c.querySelectorAll(':scope > .cc'); return [cc[0].getBoundingClientRect().top, cc[1].getBoundingClientRect().top]})()""")
         ok('Si un equipo tiene más datos, el otro queda igualado (siguiente fila alineada)', abs(h[0] - h[1]) < 1, h)
@@ -41,6 +42,7 @@ async def main():
         ok('Línea de separación entre categorías', seps)
 
         # ── Holograma: orden de filas, 5 goleadores ──
+        await cp.click('[data-tab="pre"]'); await W(300)
         await cp.evaluate("""(()=>{const S=__S(); S.team1.holo.path[0]={round:'OCTAVOS',rival:'LA CALERA',gf:'3',gc:'1',pen:''};
           S.team1.holo.scorers=[1,2,3,4,5].map(i=>({name:'GOLEADOR '+i,goals:String(i)})); S.team1.holo.staff=[{role:'DIRECTOR TÉCNICO',name:'LUIS PÉREZ'}]; __commit();})()""")
         await cp.click('[data-hrmv="staff,-1"]'); await W(300); await cp.click('[data-hrmv="staff,-1"]'); await W(300)

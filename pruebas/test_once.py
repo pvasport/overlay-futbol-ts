@@ -11,7 +11,7 @@ async def main():
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
         A = await br.new_context(viewport={'width': 1600, 'height': 900}); await setup(A)
-        await A.add_init_script("try{localStorage.setItem('pva2_ui_v1',JSON.stringify({tab:'pre',secs:{holograma:false,textos:false,colores:false}}))}catch(e){}")
+        await A.add_init_script("try{localStorage.setItem('pva2_ui_v1',JSON.stringify({tab:'com',fmv:'pre',secs:{holograma:false,textos:false,colores:false}}))}catch(e){}")
         cp = await A.new_page(); cp.on('pageerror', lambda e: ERRS.append('CP ' + str(e)))
         await cp.goto(U + '/control.html?sala=once01&debug'); await cp.wait_for_timeout(3000)
         W = cp.wait_for_timeout

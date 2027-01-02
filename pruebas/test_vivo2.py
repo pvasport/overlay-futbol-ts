@@ -64,6 +64,7 @@ async def main():
         ok('Colores', 'Ya no está "Colores de Campeón, Penales y Formación"', await cp.locator('[data-kit]').count() == 0)
         await cp.select_option('[data-ptliga="0"]', 'aso/forestal'); await W(400)
         await cp.select_option('[data-eqsel="1"]', 'eq/forestal/tranque-vergara'); await W(800)
+        await cp.evaluate("PVA_UI.estado.tab='com'; PVA_UI.estado.fmv='pre'; PVA_UI.guardar()"); await W(600)   # Formación → Prepartido
         await cp.select_option('[data-j3d="1"]', 'domina'); await W(800)
         await cp.evaluate("(()=>{const S=__S(); S.show.lineup=1; commit()})()"); await ov.wait_for_timeout(2500)
         w = await OV('JSON.stringify({t:p3dW.team, m:p3dW.modo, s:p3dW.side})')
